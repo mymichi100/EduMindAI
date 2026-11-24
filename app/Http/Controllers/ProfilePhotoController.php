@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class ProfilePhotoController extends Controller
+{
+    public function update(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'avatar.required' => 'Pilih foto terlebih dahulu.',
+            'avatar.image' => 'File yang dipilih harus berupa gambar.',
+            'avatar.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
+            'avatar.max' => 'Ukuran foto maksimal 2 MB.',
+            'avatar.uploaded' => 'Foto gagal diunggah. Pastikan ukurannya tidak melebihi 2 MB.',
+        ]);
+
+        $user = $request->user();
+        $previousPath = $user->avatar_path;
+
+        $path = $request->file('avatar')->store('avatars', 'public');
+
+        $user->update(['avatar_path' => $path]);
+
+        if ($previousPath) {
+            Storage::disk('public')->delete($previousPath);
+        }
+
+        return back()->with('status', 'Foto profil berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->avatar_path) {
+            Storage::disk('public')->delete($user->avatar_path);
+            $user->update(['avatar_path' => null]);
+        }
+
+        return back()->with('status', 'Foto profil berhasil dihapus.');
+    }
+}

@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="PdJng494z6fWKbpx6zcrCHjR9QdcC5DFTEpybVyW">
+    <meta name="theme-color" content="#0B1120">
+    <meta name="description" content="Dashboard belajar EduMindAI.">
+
+    <title>Profil Saya — EduMindAI</title>
+
+    <script>
+    (() => {
+        const key = 'edumind-theme';
+        const root = document.documentElement;
+
+        try {
+            const stored = localStorage.getItem(key);
+            const preference = ['light', 'dark', 'system'].includes(stored) ? stored : 'dark';
+            const isLight = preference === 'light'
+                || (preference === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
+
+            root.classList.toggle('light', isLight);
+            root.classList.toggle('dark', !isLight);
+            root.style.colorScheme = isLight ? 'light' : 'dark';
+
+            document.querySelector('meta[name="theme-color"]')
+                ?.setAttribute('content', isLight ? '#F4F5FA' : '#0B1120');
+        } catch (error) {
+            root.classList.add('dark');
+        }
+    })();
+</script>
+
+    <link rel="preload" as="style" href="http://127.0.0.1:8000/build/assets/app-B4_2EX9a.css" /><link rel="modulepreload" as="script" href="http://127.0.0.1:8000/build/assets/app-M6mbGVLW.js" /><link rel="stylesheet" href="http://127.0.0.1:8000/build/assets/app-B4_2EX9a.css" /><script type="module" src="http://127.0.0.1:8000/build/assets/app-M6mbGVLW.js"></script><script id="browser-logger-active">
+(function() {
+    const ENDPOINT = 'http://127.0.0.1:8000/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+    const captureTypes = ["error","warning","info","log","debug","table"];
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        debug: console.debug,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
+    function toSafeValue(value, seen) {
+        if (value === null || typeof value !== 'object') {
+            return value;
+        }
+        if (value instanceof Error) {
+            return { name: value.name, message: value.message, stack: value.stack };
+        }
+        // Date has no own enumerable keys, so the walk below would collapse it to {}.
+        if (value instanceof Date) {
+            return value.toISOString();
+        }
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+        seen.add(value);
+        if (Array.isArray(value)) {
+            return value.map((item) => toSafeValue(item, seen));
+        }
+        const plain = {};
+        for (const key of Object.keys(value)) {
+            if (key === 'toJSON') continue;
+            try {
+                plain[key] = toSafeValue(value[key], seen);
+            } catch (e) {
+                plain[key] = '[Unreadable]';
+            }
+        }
+        return plain;
+    }
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        return JSON.stringify(toSafeValue(obj, new WeakSet()));
+    }
+
+    // Normalize log type for consistency (e.g., 'warn' to 'warning')
+    function normalizeType(type) {
+        return type === 'warn' ? 'warning' : type;
+    }
+
+    // Determine if a log type should be captured based on configured levels
+    function shouldCapture(type) {
+        return captureTypes.includes(normalizeType(type));
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                if (!shouldCapture(method)) {
+                    return;
+                }
+
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            if (shouldCapture('error')) {
+                logQueue.push({
+                    type: 'uncaught_error',
+                    timestamp: new Date().toISOString(),
+                    data: [{
+                        message: errorMsg,
+                        filename: url,
+                        lineno: lineNumber,
+                        colno: colNumber,
+                        error: error ? {
+                            name: error.name,
+                            message: error.message,
+                            stack: error.stack
+                        } : null
+                    }],
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            }
+
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: toSafeValue(event.reason, new WeakSet())
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+</head>
+<body class="min-h-screen bg-night-950 font-sans text-ink">
+    <div
+        x-data="{
+            sidebarOpen: false,
+            profileOpen: false,
+            toastMessage: '',
+            toastVisible: false,
+            toastTimer: null,
+            notify(message = 'Fitur sedang dalam pengembangan') {
+                this.toastMessage = message;
+                this.toastVisible = true;
+                clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => { this.toastVisible = false; }, 2800);
+            },
+        }"
+        x-on:toast.window="notify($event.detail?.message)"
+        x-on:keydown.escape.window="sidebarOpen = false; profileOpen = false"
+        class="relative min-h-screen"
+    >
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+            <div class="absolute -top-40 right-[-10%] size-[34rem] rounded-full bg-brand-700/15 blur-[140px]"></div>
+            <div class="absolute bottom-[-20%] left-[-10%] size-[28rem] rounded-full bg-brand-500/10 blur-[140px]"></div>
+        </div>
+
+        
+        <div
+            x-show="sidebarOpen"
+            x-cloak
+            x-transition.opacity
+            x-on:click="sidebarOpen = false"
+            aria-hidden="true"
+            class="fixed inset-0 z-40 bg-night-950/80 backdrop-blur-sm lg:hidden"
+        ></div>
+
+        <aside
+    id="app-sidebar"
+    x-cloak
+    x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+    class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-white/5 bg-night-900/95 backdrop-blur-xl transition-transform duration-300 ease-out lg:translate-x-0"
+>
+    <div class="flex items-center justify-between gap-3 border-b border-white/5 px-5 py-5">
+        <a
+    href="http://127.0.0.1:8000/dashboard"
+    class="group inline-flex items-center gap-3 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-4 focus-visible:ring-offset-night-950"
+>
+    <span class="grid size-11 place-items-center rounded-2xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 shadow-lg shadow-brand-700/30 ring-1 ring-white/20 transition duration-300 group-hover:shadow-brand-500/40">
+        <svg viewBox="0 0 24 24" fill="none" class="size-6 text-white" aria-hidden="true">
+            <path
+                d="M12 2.4c.72 4.62 3.26 6.9 7.6 7.6-4.34.7-6.88 2.98-7.6 7.6-.72-4.62-3.26-6.9-7.6-7.6 4.34-.7 6.88-2.98 7.6-7.6Z"
+                fill="currentColor"
+            />
+            <circle cx="18.6" cy="17.9" r="2.1" fill="currentColor" opacity=".7" />
+        </svg>
+    </span>
+
+    <span class="flex flex-col leading-none">
+        <span class="text-lg font-semibold tracking-tight text-ink">EduMindAI</span>
+        <span class="mt-1 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-muted">AI-Powered Learning Platform</span>
+    </span>
+</a>
+
+        <button
+            type="button"
+            x-on:click="sidebarOpen = false"
+            aria-label="Tutup menu navigasi"
+            class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:hidden"
+        >
+            <i data-lucide="x" class="size-4.5"></i>
+        </button>
+    </div>
+
+    <nav aria-label="Navigasi utama" class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+                    <div class="space-y-1.5">
+                <p class="px-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted/50">
+                    Menu Utama
+                </p>
+
+                <div class="space-y-1">
+                                            <a href="http://127.0.0.1:8000/dashboard"  class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 text-muted hover:bg-white/5 hover:text-ink focus-visible:bg-white/5 focus-visible:text-ink">
+                <i data-lucide="layout-dashboard" class="size-[1.1rem] shrink-0 transition text-muted/80 group-hover:text-brand-300"></i>
+        <span class="truncate">Dashboard</span>
+    </a>
+                                    </div>
+            </div>
+                    <div class="space-y-1.5">
+                <p class="px-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted/50">
+                    Belajar
+                </p>
+
+                <div class="space-y-1">
+                                            <button
+        type="button"
+        x-on:click="$dispatch('toast', { message: 'Fitur sedang dalam pengembangan' })"
+        class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 text-muted hover:bg-white/5 hover:text-ink focus-visible:bg-white/5 focus-visible:text-ink w-full text-left"
+    >
+        <i data-lucide="sparkles" class="size-[1.1rem] shrink-0 transition text-muted/80 group-hover:text-brand-300"></i>
+        <span class="truncate">AI Assistant</span>
+        <span class="ml-auto shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/50 opacity-0 transition group-hover:opacity-100">
+            Soon
+        </span>
+    </button>
+                                            <button
+        type="button"
+        x-on:click="$dispatch('toast', { message: 'Fitur sedang dalam pengembangan' })"
+        class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 text-muted hover:bg-white/5 hover:text-ink focus-visible:bg-white/5 focus-visible:text-ink w-full text-left"
+    >
+        <i data-lucide="book-open" class="size-[1.1rem] shrink-0 transition text-muted/80 group-hover:text-brand-300"></i>
+        <span class="truncate">Materi Belajar</span>
+        <span class="ml-auto shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/50 opacity-0 transition group-hover:opacity-100">
+            Soon
+        </span>
+    </button>
+                                            <button
+        type="button"
+        x-on:click="$dispatch('toast', { message: 'Fitur sedang dalam pengembangan' })"
+        class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 text-muted hover:bg-white/5 hover:text-ink focus-visible:bg-white/5 focus-visible:text-ink w-full text-left"
+    >
+        <i data-lucide="notebook-pen" class="size-[1.1rem] shrink-0 transition text-muted/80 group-hover:text-brand-300"></i>
+        <span class="truncate">Rangkuman</span>
+        <span class="ml-auto shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/50 opacity-0 transition group-hover:opacity-100">
+            Soon
+        </span>
+    </button>
+                                            <button
+        type="button"
+        x-on:click="$dispatch('toast', { message: 'Fitur sedang dalam pengembangan' })"
+        class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 text-muted hover:bg-white/5 hover:text-ink focus-visible:bg-white/5 focus-visible:text-ink w-full text-left"
+    >
+        <i data-lucide="list-checks" class="size-[1.1rem] shrink-0 transition text-muted/80 group-hover:text-brand-300"></i>
+        <span class="truncate">Latihan Soal</span>
+        <span class="ml-auto shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/50 opacity-0 transition group-hover:opacity-100">
+            Soon
+        </span>
+    </button>
+                                            <button
+        type="button"
+        x-on:click="$dispatch('toast', { message: 'Fitur sedang dalam pengembangan' })"
+        class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 text-muted hover:bg-white/5 hover:text-ink focus-visible:bg-white/5 focus-visible:text-ink w-full text-left"
+    >
+        <i data-lucide="chart-column" class="size-[1.1rem] shrink-0 transition text-muted/80 group-hover:text-brand-300"></i>
+        <span class="truncate">Statistik Belajar</span>
+        <span class="ml-auto shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/50 opacity-0 transition group-hover:opacity-100">
+            Soon
+        </span>
+    </button>
+                                            <button
+        type="button"
+        x-on:click="$dispatch('toast', { message: 'Fitur sedang dalam pengembangan' })"
+        class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 text-muted hover:bg-white/5 hover:text-ink focus-visible:bg-white/5 focus-visible:text-ink w-full text-left"
+    >
+        <i data-lucide="calendar-days" class="size-[1.1rem] shrink-0 transition text-muted/80 group-hover:text-brand-300"></i>
+        <span class="truncate">Study Planner</span>
+        <span class="ml-auto shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/50 opacity-0 transition group-hover:opacity-100">
+            Soon
+        </span>
+    </button>
+                                    </div>
+            </div>
+                    <div class="space-y-1.5">
+                <p class="px-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted/50">
+                    Akun
+                </p>
+
+                <div class="space-y-1">
+                                            <a href="http://127.0.0.1:8000/settings"  class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 text-muted hover:bg-white/5 hover:text-ink focus-visible:bg-white/5 focus-visible:text-ink">
+                <i data-lucide="settings" class="size-[1.1rem] shrink-0 transition text-muted/80 group-hover:text-brand-300"></i>
+        <span class="truncate">Pengaturan</span>
+    </a>
+                                            <a href="http://127.0.0.1:8000/profile"  aria-current="page"  class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 bg-linear-to-r from-brand-500/25 via-brand-500/10 to-transparent text-ink ring-1 ring-brand-400/20">
+                    <span aria-hidden="true" class="absolute inset-y-2 left-0 w-0.5 rounded-full bg-brand-300"></span>
+                <i data-lucide="user-round" class="size-[1.1rem] shrink-0 transition text-brand-300"></i>
+        <span class="truncate">Profil Pengguna</span>
+    </a>
+                                    </div>
+            </div>
+            </nav>
+
+    <div class="border-t border-white/5 p-3">
+        <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-950/50 p-3">
+            <span class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-sm font-semibold text-white ring-1 ring-white/20">
+                                    M
+                            </span>
+
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-ink">Michi O&#039;Brien Pratama</p>
+                <p class="truncate text-xs text-muted">profilecheck@example.com</p>
+            </div>
+
+            <form method="POST" action="http://127.0.0.1:8000/logout">
+                <input type="hidden" name="_token" value="PdJng494z6fWKbpx6zcrCHjR9QdcC5DFTEpybVyW" autocomplete="off">                <button
+                    type="submit"
+                    aria-label="Keluar dari akun"
+                    title="Keluar"
+                    class="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-rose-400/10 hover:text-rose-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
+                >
+                    <i data-lucide="log-out" class="size-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</aside>
+
+        <div class="relative lg:pl-72">
+            <header class="sticky top-0 z-30 border-b border-white/5 bg-night-950/80 backdrop-blur-xl">
+                <div class="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-6 lg:px-8">
+                    <button
+                        type="button"
+                        x-on:click="sidebarOpen = true"
+                        aria-label="Buka menu navigasi"
+                        class="grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:hidden"
+                    >
+                        <i data-lucide="menu" class="size-5"></i>
+                    </button>
+
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[0.62rem] font-medium uppercase tracking-[0.08em] text-muted/70 sm:text-[0.7rem] sm:tracking-[0.16em]">
+                            Selamat Datang Kembali!
+                        </p>
+                        <p class="truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
+                            Michi O&#039;Brien Pratama
+                        </p>
+                    </div>
+
+                    <div class="order-last w-full sm:order-none sm:w-auto sm:min-w-[15rem] md:min-w-[19rem]">
+                        <label for="dashboard-search" class="sr-only">Cari materi</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-muted/70">
+                                <i data-lucide="search" class="size-4"></i>
+                            </span>
+                            <input
+                                id="dashboard-search"
+                                type="search"
+                                placeholder="Cari materi, topik, atau pertanyaan..."
+                                autocomplete="off"
+                                class="w-full rounded-xl border border-white/10 bg-night-900/60 py-2.5 pl-10 pr-3 text-sm text-ink outline-none transition placeholder:text-muted/50 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <button
+                            type="button"
+                            x-on:click="$dispatch('toast', { message: 'Belum ada notifikasi baru.' })"
+                            aria-label="Notifikasi"
+                            class="relative grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                        >
+                            <i data-lucide="bell" class="size-4.5"></i>
+                            <span class="absolute right-2.5 top-2.5 size-1.5 rounded-full bg-brand-300"></span>
+                        </button>
+
+                        <div class="relative" x-on:click.outside="profileOpen = false">
+                            <button
+                                type="button"
+                                x-on:click="profileOpen = ! profileOpen"
+                                x-bind:aria-expanded="profileOpen ? 'true' : 'false'"
+                                aria-haspopup="menu"
+                                class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1 pr-2.5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                            >
+                                <span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-sm font-semibold text-white ring-1 ring-white/20">
+                                                                            M
+                                                                    </span>
+                                <i data-lucide="chevron-down" class="size-4 transition" x-bind:class="profileOpen ? 'rotate-180' : ''"></i>
+                                <span class="sr-only">Menu profil</span>
+                            </button>
+
+                            <div
+                                x-show="profileOpen"
+                                x-cloak
+                                x-transition.origin.top.right
+                                role="menu"
+                                class="absolute right-0 top-full z-40 mt-2 w-60 overflow-hidden rounded-2xl border border-white/10 bg-night-800/95 p-1.5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+                            >
+                                <div class="border-b border-white/5 px-3 py-2.5">
+                                    <p class="truncate text-sm font-medium text-ink">Michi O&#039;Brien Pratama</p>
+                                    <p class="truncate text-xs text-muted">profilecheck@example.com</p>
+                                </div>
+
+                                <a
+                                    href="http://127.0.0.1:8000/profile"
+                                    role="menuitem"
+                                    class="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:bg-white/5 focus-visible:text-ink"
+                                >
+                                    <i data-lucide="user-round" class="size-4"></i>
+                                    Profil Saya
+                                </a>
+
+                                <a
+                                    href="http://127.0.0.1:8000/settings"
+                                    role="menuitem"
+                                    class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:bg-white/5 focus-visible:text-ink"
+                                >
+                                    <i data-lucide="settings" class="size-4"></i>
+                                    Pengaturan
+                                </a>
+
+                                <form method="POST" action="http://127.0.0.1:8000/logout" class="mt-1 border-t border-white/5 pt-1">
+                                    <input type="hidden" name="_token" value="PdJng494z6fWKbpx6zcrCHjR9QdcC5DFTEpybVyW" autocomplete="off">                                    <button
+                                        type="submit"
+                                        role="menuitem"
+                                        class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-rose-300 transition hover:bg-rose-400/10 focus:outline-none focus-visible:bg-rose-400/10"
+                                    >
+                                        <i data-lucide="log-out" class="size-4"></i>
+                                        Keluar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="relative px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+                <div class="mx-auto w-full max-w-[85rem]">
+                    <div
+        role="status"
+        class="mb-6 flex items-start gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200"
+    >
+        <i data-lucide="circle-check" class="mt-0.5 size-4 shrink-0"></i>
+        <p class="leading-relaxed">Foto profil berhasil dihapus.</p>
+    </div>
+
+
+                        
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="http://127.0.0.1:8000/dashboard" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+        <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
+        <span aria-current="page" class="text-brand-200">Profil Saya</span>
+    </nav>
+
+    <div class="mt-3">
+        <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Profil Saya</h1>
+        <p class="mt-1.5 text-sm text-muted">Kelola informasi pribadi dan akun EduMindAI kamu.</p>
+    </div>
+
+    
+    <div class="mt-5 flex items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-400/[0.06] px-4 py-3.5">
+        <i data-lucide="circle-alert" class="mt-0.5 size-4.5 shrink-0 text-amber-300"></i>
+        <div class="min-w-0">
+            <p class="text-sm font-medium text-amber-100">Tahap tampilan</p>
+            <p class="mt-0.5 text-xs leading-relaxed text-amber-100/70">
+                Nama, email, tanggal bergabung, dan foto profil diambil langsung dari akunmu. Kolom lainnya masih placeholder dan belum tersimpan ke database.
+            </p>
+        </div>
+    </div>
+
+    <div
+        x-data="{
+            editing: false,
+            snapshot: null,
+            form: {
+                name: '',
+                username: '',
+                email: '',
+                phone: '',
+                education: '',
+                school: '',
+                bio: '',
+                subjects: [],
+                goal: '',
+            },
+            init() {
+                this.form.name = this.$el.dataset.name;
+                this.form.email = this.$el.dataset.email;
+                this.snapshot = JSON.parse(JSON.stringify(this.form));
+            },
+            initials() {
+                const parts = this.form.name.trim().split(/\s+/).filter(Boolean);
+                return parts.slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || 'U';
+            },
+            toggleSubject(subject) {
+                if (! this.editing) return;
+                const index = this.form.subjects.indexOf(subject);
+                index === -1 ? this.form.subjects.push(subject) : this.form.subjects.splice(index, 1);
+            },
+            startEditing() {
+                this.snapshot = JSON.parse(JSON.stringify(this.form));
+                this.editing = true;
+            },
+            cancelEditing() {
+                this.form = JSON.parse(JSON.stringify(this.snapshot));
+                this.editing = false;
+            },
+            saveProfile() {
+                this.snapshot = JSON.parse(JSON.stringify(this.form));
+                this.editing = false;
+                this.$dispatch('toast', { message: 'Perubahan belum disimpan ke database — integrasi profil belum tersedia.' });
+            },
+        }"
+        data-name="Michi O&#039;Brien Pratama"
+        data-email="profilecheck@example.com"
+        class="mt-6 grid gap-5 lg:grid-cols-12 lg:items-start"
+    >
+        
+        <aside aria-labelledby="identitas-pengguna" class="lg:sticky lg:top-24 lg:col-span-5 xl:col-span-4">
+            <div class="overflow-hidden rounded-3xl border border-white/10 bg-night-800/60 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+                <div aria-hidden="true" class="relative h-24 overflow-hidden bg-linear-to-r from-brand-700/50 via-brand-600/20 to-night-800/10">
+                    <div class="absolute -right-10 -top-16 size-44 rounded-full border border-white/10"></div>
+                    <div class="absolute -right-4 -top-10 size-32 rounded-full border border-dashed border-white/10"></div>
+                    <div class="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-brand-300/50 to-transparent"></div>
+                </div>
+
+                <div class="relative px-5 pb-6 sm:px-6">
+                    <div class="-mt-11 flex items-end justify-between gap-3">
+                        <div class="relative shrink-0">
+                            <div class="relative grid size-20 place-items-center overflow-hidden rounded-3xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-2xl font-semibold text-white shadow-xl shadow-brand-900/40 ring-4 ring-night-800">
+                                                                    <span id="profile-avatar-initials" x-text="initials()">MO</span>
+                                                            </div>
+                            <span class="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full border-4 border-night-800 bg-emerald-400 text-night-950">
+                                <i data-lucide="check" class="size-3.5"></i>
+                                <span class="sr-only">Akun aktif</span>
+                            </span>
+                        </div>
+
+                        <span class="mb-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
+                            <span class="size-1.5 rounded-full bg-emerald-300"></span>
+                            Aktif
+                        </span>
+                    </div>
+
+                    <h2 id="identitas-pengguna" class="mt-4 text-lg font-semibold tracking-tight text-ink" x-text="form.name">Michi O&#039;Brien Pratama</h2>
+                    <p class="mt-1 flex items-center gap-2 text-sm text-muted">
+                        <i data-lucide="mail" class="size-4 shrink-0 text-muted/60"></i>
+                        <span class="truncate" x-text="form.email">profilecheck@example.com</span>
+                    </p>
+
+                    <dl class="mt-5 space-y-3 border-t border-white/5 pt-5">
+                        <div class="flex items-center justify-between gap-3">
+                            <dt class="flex items-center gap-2 text-xs text-muted/70">
+                                <i data-lucide="at-sign" class="size-4 text-muted/50"></i>
+                                Username
+                            </dt>
+                            <dd class="min-w-0 truncate text-sm font-medium" x-bind:class="form.username ? 'text-ink' : 'text-muted/60'" x-text="form.username ? '@' + form.username : 'Belum diatur'">Belum diatur</dd>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3">
+                            <dt class="flex items-center gap-2 text-xs text-muted/70">
+                                <i data-lucide="calendar-days" class="size-4 text-muted/50"></i>
+                                Bergabung
+                            </dt>
+                            <dd class="text-sm font-medium text-ink">23 November 2026</dd>
+                        </div>
+                    </dl>
+
+                    <form method="POST" action="http://127.0.0.1:8000/profile/avatar" enctype="multipart/form-data" class="mt-5">
+                        <input type="hidden" name="_token" value="PdJng494z6fWKbpx6zcrCHjR9QdcC5DFTEpybVyW" autocomplete="off">                        <input id="profile-avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="this.form.submit()">
+                        <button
+                            type="button"
+                            onclick="document.getElementById('profile-avatar').click()"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                        >
+                            <i data-lucide="camera" class="size-4"></i>
+                            Ubah Foto Profil
+                        </button>
+                    </form>
+
+                    
+                    
+                    <p class="mt-3 text-center text-[0.68rem] leading-relaxed text-muted/50">
+                        JPG, PNG, atau WebP. Maksimal 2 MB.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        
+        <form x-on:submit.prevent="saveProfile()" class="space-y-5 lg:col-span-7 xl:col-span-8">
+            
+            <section aria-labelledby="informasi-pribadi" class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
+                <div class="flex items-start gap-3 border-b border-white/5 pb-4">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-brand-400/20 bg-brand-500/10 text-brand-200">
+                        <i data-lucide="user-round" class="size-4.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 id="informasi-pribadi" class="text-base font-semibold tracking-tight text-ink">Informasi Pribadi</h2>
+                        <p class="mt-0.5 text-xs leading-relaxed text-muted">Data dasar yang digunakan untuk mengenali akunmu.</p>
+                    </div>
+                </div>
+
+                <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div class="space-y-1.5">
+    <label for="profile-name" class="flex items-center gap-1.5 text-xs font-medium text-muted">
+        Nama lengkap
+            </label>
+
+    <input id="profile-name" name="name" type="text" autocomplete="name" required x-model="form.name" x-bind:disabled="! editing" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40" placeholder="Belum diisi">
+
+    </div>
+
+                    <div class="space-y-1.5">
+    <label for="profile-username" class="flex items-center gap-1.5 text-xs font-medium text-muted">
+        Username
+            </label>
+
+    <input id="profile-username" name="username" type="text" autocomplete="username" x-model="form.username" x-bind:disabled="! editing" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40" placeholder="Belum diisi">
+
+            <p class="text-[0.7rem] leading-relaxed text-muted/60">Username belum tersimpan di database.</p>
+    </div>
+
+                    <div class="space-y-1.5">
+    <label for="profile-email" class="flex items-center gap-1.5 text-xs font-medium text-muted">
+        Email
+            </label>
+
+    <input id="profile-email" name="email" type="email" autocomplete="email" required x-model="form.email" x-bind:disabled="! editing" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40" placeholder="Belum diisi">
+
+            <p class="text-[0.7rem] leading-relaxed text-muted/60">Email akun yang digunakan untuk masuk.</p>
+    </div>
+
+                    <div class="space-y-1.5">
+    <label for="profile-phone" class="flex items-center gap-1.5 text-xs font-medium text-muted">
+        Nomor telepon
+                    <span class="font-normal text-muted/50">(opsional)</span>
+            </label>
+
+    <input id="profile-phone" name="phone" type="tel" autocomplete="tel" x-model="form.phone" x-bind:disabled="! editing" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40" placeholder="Belum diisi">
+
+    </div>
+
+                    <div class="space-y-1.5">
+    <label for="profile-education" class="flex items-center gap-1.5 text-xs font-medium text-muted">
+        Jenjang pendidikan
+            </label>
+
+    <div class="relative">
+                            <select id="profile-education" name="education" x-model="form.education" x-bind:disabled="! editing" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40 appearance-none pr-10 disabled:opacity-100">
+                                <option value="">Belum diisi</option>
+                                <option value="SD">SD</option>
+                                <option value="SMP">SMP</option>
+                                <option value="SMA/SMK">SMA/SMK</option>
+                                <option value="Mahasiswa">Mahasiswa</option>
+                                <option value="Umum">Umum</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted/60"></i>
+                        </div>
+
+    </div>
+
+                    <div class="space-y-1.5">
+    <label for="profile-school" class="flex items-center gap-1.5 text-xs font-medium text-muted">
+        Asal sekolah / institusi
+            </label>
+
+    <input id="profile-school" name="school" type="text" autocomplete="organization" x-model="form.school" x-bind:disabled="! editing" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40" placeholder="Belum diisi">
+
+    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="space-y-1.5">
+    <label for="profile-bio" class="flex items-center gap-1.5 text-xs font-medium text-muted">
+        Bio singkat
+            </label>
+
+    <div class="relative">
+                                <textarea id="profile-bio" name="bio" rows="3" maxlength="240" x-model="form.bio" x-bind:disabled="! editing" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40 resize-none pb-7" placeholder="Belum diisi"></textarea>
+                                <span class="pointer-events-none absolute bottom-2.5 right-3.5 text-[0.68rem] tabular-nums text-muted/50" x-text="form.bio.length + ' / 240'">0 / 240</span>
+                            </div>
+
+    </div>
+                    </div>
+                </div>
+            </section>
+
+            
+            <section aria-labelledby="informasi-pembelajaran" class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
+                <div class="flex items-start gap-3 border-b border-white/5 pb-4">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-brand-400/20 bg-brand-500/10 text-brand-200">
+                        <i data-lucide="sparkles" class="size-4.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 id="informasi-pembelajaran" class="text-base font-semibold tracking-tight text-ink">Informasi Pembelajaran</h2>
+                        <p class="mt-0.5 text-xs leading-relaxed text-muted">Akan dipakai AI Assistant untuk menyesuaikan rekomendasi belajar.</p>
+                    </div>
+                </div>
+
+                <div class="mt-5 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-3">
+                        <span class="flex items-center gap-2 text-xs text-muted/70">
+                            <i data-lucide="graduation-cap" class="size-4 text-muted/50"></i>
+                            Jenjang pendidikan
+                        </span>
+                        <span class="text-sm font-medium text-ink" x-text="form.education || 'Belum diisi'">Belum diisi</span>
+                    </div>
+
+                    <div>
+                        <p id="subjects-label" class="text-xs font-medium text-muted">Mata pelajaran yang diminati</p>
+                        <div role="group" aria-labelledby="subjects-label" class="mt-2 flex flex-wrap gap-2">
+                                                            <button
+                                    type="button"
+                                    x-on:click="toggleSubject('Matematika')"
+                                    x-bind:disabled="! editing"
+                                    x-bind:aria-pressed="form.subjects.includes('Matematika') ? 'true' : 'false'"
+                                    x-bind:class="form.subjects.includes('Matematika')
+                                        ? 'border-brand-400/50 bg-brand-500/20 text-brand-100'
+                                        : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink'"
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-default"
+                                >
+                                    <span x-show="form.subjects.includes('Matematika')"><i data-lucide="check" class="size-3"></i></span>
+                                    Matematika
+                                </button>
+                                                            <button
+                                    type="button"
+                                    x-on:click="toggleSubject('Fisika')"
+                                    x-bind:disabled="! editing"
+                                    x-bind:aria-pressed="form.subjects.includes('Fisika') ? 'true' : 'false'"
+                                    x-bind:class="form.subjects.includes('Fisika')
+                                        ? 'border-brand-400/50 bg-brand-500/20 text-brand-100'
+                                        : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink'"
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-default"
+                                >
+                                    <span x-show="form.subjects.includes('Fisika')"><i data-lucide="check" class="size-3"></i></span>
+                                    Fisika
+                                </button>
+                                                            <button
+                                    type="button"
+                                    x-on:click="toggleSubject('Kimia')"
+                                    x-bind:disabled="! editing"
+                                    x-bind:aria-pressed="form.subjects.includes('Kimia') ? 'true' : 'false'"
+                                    x-bind:class="form.subjects.includes('Kimia')
+                                        ? 'border-brand-400/50 bg-brand-500/20 text-brand-100'
+                                        : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink'"
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-default"
+                                >
+                                    <span x-show="form.subjects.includes('Kimia')"><i data-lucide="check" class="size-3"></i></span>
+                                    Kimia
+                                </button>
+                                                            <button
+                                    type="button"
+                                    x-on:click="toggleSubject('Biologi')"
+                                    x-bind:disabled="! editing"
+                                    x-bind:aria-pressed="form.subjects.includes('Biologi') ? 'true' : 'false'"
+                                    x-bind:class="form.subjects.includes('Biologi')
+                                        ? 'border-brand-400/50 bg-brand-500/20 text-brand-100'
+                                        : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink'"
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-default"
+                                >
+                                    <span x-show="form.subjects.includes('Biologi')"><i data-lucide="check" class="size-3"></i></span>
+                                    Biologi
+                                </button>
+                                                            <button
+                                    type="button"
+                                    x-on:click="toggleSubject('Bahasa Inggris')"
+                                    x-bind:disabled="! editing"
+                                    x-bind:aria-pressed="form.subjects.includes('Bahasa Inggris') ? 'true' : 'false'"
+                                    x-bind:class="form.subjects.includes('Bahasa Inggris')
+                                        ? 'border-brand-400/50 bg-brand-500/20 text-brand-100'
+                                        : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink'"
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-default"
+                                >
+                                    <span x-show="form.subjects.includes('Bahasa Inggris')"><i data-lucide="check" class="size-3"></i></span>
+                                    Bahasa Inggris
+                                </button>
+                                                            <button
+                                    type="button"
+                                    x-on:click="toggleSubject('Bahasa Indonesia')"
+                                    x-bind:disabled="! editing"
+                                    x-bind:aria-pressed="form.subjects.includes('Bahasa Indonesia') ? 'true' : 'false'"
+                                    x-bind:class="form.subjects.includes('Bahasa Indonesia')
+                                        ? 'border-brand-400/50 bg-brand-500/20 text-brand-100'
+                                        : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink'"
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-default"
+                                >
+                                    <span x-show="form.subjects.includes('Bahasa Indonesia')"><i data-lucide="check" class="size-3"></i></span>
+                                    Bahasa Indonesia
+                                </button>
+                                                            <button
+                                    type="button"
+                                    x-on:click="toggleSubject('Sejarah')"
+                                    x-bind:disabled="! editing"
+                                    x-bind:aria-pressed="form.subjects.includes('Sejarah') ? 'true' : 'false'"
+                                    x-bind:class="form.subjects.includes('Sejarah')
+                                        ? 'border-brand-400/50 bg-brand-500/20 text-brand-100'
+                                        : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink'"
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-default"
+                                >
+                                    <span x-show="form.subjects.includes('Sejarah')"><i data-lucide="check" class="size-3"></i></span>
+                                    Sejarah
+                                </button>
+                                                            <button
+                                    type="button"
+                                    x-on:click="toggleSubject('Ekonomi')"
+                                    x-bind:disabled="! editing"
+                                    x-bind:aria-pressed="form.subjects.includes('Ekonomi') ? 'true' : 'false'"
+                                    x-bind:class="form.subjects.includes('Ekonomi')
+                                        ? 'border-brand-400/50 bg-brand-500/20 text-brand-100'
+                                        : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink'"
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-default"
+                                >
+                                    <span x-show="form.subjects.includes('Ekonomi')"><i data-lucide="check" class="size-3"></i></span>
+                                    Ekonomi
+                                </button>
+                                                            <button
+                                    type="button"
+                                    x-on:click="toggleSubject('Informatika')"
+                                    x-bind:disabled="! editing"
+                                    x-bind:aria-pressed="form.subjects.includes('Informatika') ? 'true' : 'false'"
+                                    x-bind:class="form.subjects.includes('Informatika')
+                                        ? 'border-brand-400/50 bg-brand-500/20 text-brand-100'
+                                        : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink'"
+                                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-default"
+                                >
+                                    <span x-show="form.subjects.includes('Informatika')"><i data-lucide="check" class="size-3"></i></span>
+                                    Informatika
+                                </button>
+                                                    </div>
+                        <p x-show="! editing && ! form.subjects.length" class="mt-2 text-[0.7rem] text-muted/60">Belum ada mata pelajaran yang dipilih.</p>
+                    </div>
+
+                    <div>
+                        <div class="space-y-1.5">
+    <label for="profile-goal" class="flex items-center gap-1.5 text-xs font-medium text-muted">
+        Tujuan belajar
+            </label>
+
+    <div class="relative">
+                                <select id="profile-goal" name="goal" x-model="form.goal" x-bind:disabled="! editing" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40 appearance-none pr-10 disabled:opacity-100">
+                                    <option value="">Belum diisi</option>
+                                    <option value="Mempersiapkan ujian">Mempersiapkan ujian</option>
+                                    <option value="Meningkatkan nilai">Meningkatkan nilai</option>
+                                    <option value="Memahami materi sekolah">Memahami materi sekolah</option>
+                                    <option value="Belajar mandiri">Belajar mandiri</option>
+                                    <option value="Persiapan kuliah">Persiapan kuliah</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted/60"></i>
+                            </div>
+
+    </div>
+                    </div>
+
+                    <p class="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-3 text-[0.7rem] leading-relaxed text-muted/70">
+                        <i data-lucide="circle-alert" class="mt-0.5 size-3.5 shrink-0 text-muted/50"></i>
+                        Pilihan di atas masih placeholder tampilan. Rekomendasi AI akan memakainya setelah backend profil tersedia.
+                    </p>
+                </div>
+            </section>
+
+            
+            <div class="flex flex-col gap-3 rounded-2xl border border-white/10 bg-night-800/50 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                <p class="text-xs leading-relaxed text-muted/60 sm:max-w-xs">
+                    Perubahan hanya tersimpan sementara di halaman ini sampai integrasi profil tersedia.
+                </p>
+
+                <div class="flex flex-col gap-2 sm:flex-row">
+                    <button type="button" x-on:click="startEditing()" x-show="! editing" class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900">
+                        <i data-lucide="pencil" class="size-4"></i>
+                        Edit Profil
+                    </button>
+
+                    <button type="submit" x-show="editing" x-cloak class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900">
+                        <i data-lucide="save" class="size-4"></i>
+                        Simpan Perubahan
+                    </button>
+
+                    <button type="button" x-on:click="cancelEditing()" x-show="editing" x-cloak class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60">
+                        <i data-lucide="x" class="size-4"></i>
+                        Batalkan
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+                    <p class="mt-10 text-center text-xs text-muted/60">
+                        &copy; 2026 EduMindAI. Seluruh hak cipta dilindungi.
+                    </p>
+                </div>
+            </main>
+        </div>
+
+        
+        <div
+            x-show="toastVisible"
+            x-cloak
+            x-transition:enter="transition duration-300 ease-out"
+            x-transition:enter-start="translate-y-4 opacity-0"
+            x-transition:enter-end="translate-y-0 opacity-100"
+            x-transition:leave="transition duration-200 ease-in"
+            x-transition:leave-start="translate-y-0 opacity-100"
+            x-transition:leave-end="translate-y-4 opacity-0"
+            class="pointer-events-none fixed inset-x-4 bottom-5 z-50 flex justify-center sm:inset-x-auto sm:bottom-6 sm:right-6 sm:justify-end"
+        >
+            <div
+                role="status"
+                aria-live="polite"
+                class="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-brand-400/25 bg-night-800/95 px-4 py-3 text-sm text-brand-100 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+            >
+                <i data-lucide="sparkles" class="size-4 shrink-0 text-brand-300"></i>
+                <span x-text="toastMessage">Fitur sedang dalam pengembangan</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
