@@ -11,8 +11,8 @@
         </svg>
     </div>
 
-    <div class="relative z-10 px-10 pt-10 xl:px-14">
-        <x-auth.logo />
+    <div class="relative z-10 px-10 pt-8 xl:px-14">
+        <x-auth.logo size="lg" :tagline="true" />
     </div>
 
     <div class="relative z-10 flex flex-1 flex-col justify-center gap-10 px-10 py-10 xl:px-14">

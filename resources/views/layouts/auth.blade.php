@@ -25,7 +25,7 @@
 
             <div class="relative w-full max-w-[27rem] animate-fade-up">
                 <div class="mb-8 flex justify-center lg:hidden">
-                    <x-auth.logo />
+                    <x-auth.logo size="md" :tagline="true" />
                 </div>
 
                 @yield('content')

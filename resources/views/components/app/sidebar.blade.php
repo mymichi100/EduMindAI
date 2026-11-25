@@ -33,8 +33,8 @@
     x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
     class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-white/5 bg-night-900/95 backdrop-blur-xl transition-transform duration-300 ease-out lg:translate-x-0"
 >
-    <div class="flex items-center justify-between gap-3 border-b border-white/5 px-5 py-5">
-        <x-auth.logo :href="route('dashboard')" class="min-w-0" />
+    <div class="flex items-center justify-between gap-3 border-b border-white/5 px-4 py-4">
+        <x-auth.logo :href="route('dashboard')" size="sm" :tagline="true" class="min-w-0" />
 
         <button
             type="button"
@@ -66,33 +66,4 @@
             </div>
         @endforeach
     </nav>
-
-    <div class="border-t border-white/5 p-3">
-        <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-950/50 p-3">
-            <span class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-sm font-semibold text-white ring-1 ring-white/20">
-                @if (auth()->user()->avatar_path)
-                    <img src="{{ auth()->user()->avatarUrl() }}" alt="Foto profil {{ auth()->user()->name }}" class="size-full object-cover">
-                @else
-                    {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
-                @endif
-            </span>
-
-            <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium text-ink">{{ auth()->user()->name }}</p>
-                <p class="truncate text-xs text-muted">{{ auth()->user()->email }}</p>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button
-                    type="submit"
-                    aria-label="Keluar dari akun"
-                    title="Keluar"
-                    class="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-rose-400/10 hover:text-rose-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
-                >
-                    <i data-lucide="log-out" class="size-4"></i>
-                </button>
-            </form>
-        </div>
-    </div>
 </aside>

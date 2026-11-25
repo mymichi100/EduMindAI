@@ -9,7 +9,7 @@ use App\Http\Controllers\StudyAnalyticsController;
 use App\Http\Controllers\StudyPlannerController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/login');
+Route::view('/', 'landing')->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
