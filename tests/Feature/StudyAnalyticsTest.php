@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\StudyGoal;
 use App\Models\StudyTask;
 use App\Models\User;
 use Carbon\Carbon;
@@ -12,6 +11,13 @@ use Tests\TestCase;
 class StudyAnalyticsTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Carbon::setTestNow(Carbon::parse('2026-11-26 10:00:00'));
+    }
 
     protected function tearDown(): void
     {
@@ -25,7 +31,47 @@ class StudyAnalyticsTest extends TestCase
         $this->get('/study-analytics')->assertRedirect('/login');
     }
 
-    public function test_it_summarizes_only_the_authenticated_users_activity(): void
+    public function test_it_builds_every_indicator_and_summary_card_from_the_users_activity(): void
+    {
+        $user = User::factory()->create();
+        $this->createActivity($user);
+
+        $response = $this->actingAs($user)->withoutVite()->get('/study-analytics');
+
+        $response->assertOk();
+        $response->assertViewHas('range', 'harian');
+        $response->assertViewHas('rangeLabel', 'Harian');
+
+        $indicators = $response->viewData('indicators');
+
+        $this->assertSame(['activity', 'subject', 'tasks', 'goals'], array_keys($indicators));
+        $this->assertSame(['brand', 'sky', 'emerald', 'amber'], array_values(array_map(
+            fn (array $indicator): string => $indicator['tone'],
+            $indicators,
+        )));
+
+        $this->assertSame(135, $this->seriesTotal($indicators['activity']['series']));
+        $this->assertSame(2, $this->seriesTotal($indicators['tasks']['series']));
+        $this->assertSame(135, $this->seriesTotal($indicators['subject']['series']));
+        $this->assertSame(100, $this->seriesTotal($indicators['goals']['series']));
+
+        $this->assertSame('Matematika', $indicators['subject']['series'][0]['label']);
+        $this->assertSame(75, $indicators['subject']['series'][0]['value']);
+        $this->assertSame([100], collect($indicators['goals']['series'])->pluck('value')->filter()->values()->all());
+
+        $cards = collect($response->viewData('cards'))->keyBy('label');
+
+        $this->assertSame('2j 15m', $cards['Total Durasi Belajar']['value']);
+        $this->assertSame('2', $cards['Tugas Selesai']['value']);
+        $this->assertSame('33', $cards['Target Tercapai']['value']);
+        $this->assertSame('2', $cards['Mata Pelajaran']['value']);
+
+        $response->assertSee('Statistik Belajar');
+        $response->assertSee('Matematika');
+        $response->assertSee('Grafik Statistik Belajar');
+    }
+
+    public function test_it_never_includes_another_users_activity(): void
     {
         $user = User::factory()->create();
         $this->createActivity($user);
@@ -47,153 +93,126 @@ class StudyAnalyticsTest extends TestCase
             'completed_at' => '2026-11-24 08:00:00',
         ]);
 
-        $response = $this->actingAs($user)
-            ->withoutVite()
-            ->get('/study-analytics?period=7');
+        $response = $this->actingAs($user)->withoutVite()->get('/study-analytics');
 
         $response->assertOk();
-
-        $response->assertViewHas('summary', fn (array $summary): bool => $summary === [
-            'total_minutes' => 75,
-            'total_sessions' => 2,
-            'completed_tasks' => 1,
-            'pending_tasks' => 2,
-            'goal_achievement' => 50,
-            'active_days' => 2,
-        ]);
-
-        $response->assertViewHas('subjects', function (array $subjects): bool {
-            return count($subjects) === 1
-                && $subjects[0]['name'] === 'Matematika'
-                && $subjects[0]['minutes'] === 75
-                && $subjects[0]['sessions'] === 2;
-        });
-
-        $response->assertViewHas('taskStats', fn (array $stats): bool => $stats['total'] === 3
-            && $stats['done'] === 1
-            && $stats['in_progress'] === 1
-            && $stats['todo'] === 1
-            && $stats['overdue'] === 1
-            && $stats['completion'] === 33);
-
-        $response->assertViewHas('goalStats', fn (array $stats): bool => $stats['total'] === 2
-            && $stats['achieved'] === 1
-            && $stats['running'] === 1
-            && $stats['missed'] === 0
-            && $stats['achievement'] === 50);
-
-        $response->assertSee('Statistik Belajar');
-        $response->assertSee('Matematika');
         $response->assertDontSee('Astronomi');
         $response->assertDontSee('Tugas Pengguna Lain');
+
+        $cards = collect($response->viewData('cards'))->keyBy('label');
+
+        $this->assertSame('2j 15m', $cards['Total Durasi Belajar']['value']);
+        $this->assertSame('2', $cards['Tugas Selesai']['value']);
     }
 
-    public function test_period_filter_scopes_every_statistic(): void
+    public function test_range_filter_rebuilds_the_chart_and_the_summary_cards(): void
     {
         $user = User::factory()->create();
         $this->createActivity($user);
 
         $expected = [
-            '30' => [
-                'summary' => [
-                    'total_minutes' => 195,
-                    'total_sessions' => 3,
-                    'completed_tasks' => 1,
-                    'pending_tasks' => 3,
-                    'goal_achievement' => 50,
-                    'active_days' => 3,
-                ],
-                'top_subject' => 'Fisika',
+            'mingguan' => [
+                'bucket_count' => 12,
+                'minutes' => 225,
+                'tasks' => 3,
+                'achievement' => '25',
+                'duration' => '3j 45m',
             ],
-            '90' => [
-                'summary' => [
-                    'total_minutes' => 255,
-                    'total_sessions' => 4,
-                    'completed_tasks' => 2,
-                    'pending_tasks' => 3,
-                    'goal_achievement' => 33,
-                    'active_days' => 4,
-                ],
-                'top_subject' => 'Fisika',
-            ],
-            'all' => [
-                'summary' => [
-                    'total_minutes' => 345,
-                    'total_sessions' => 5,
-                    'completed_tasks' => 2,
-                    'pending_tasks' => 3,
-                    'goal_achievement' => 33,
-                    'active_days' => 5,
-                ],
-                'top_subject' => 'Fisika',
+            'bulanan' => [
+                'bucket_count' => 12,
+                'minutes' => 345,
+                'tasks' => 3,
+                'achievement' => '25',
+                'duration' => '5j 45m',
             ],
         ];
 
-        foreach ($expected as $period => $values) {
-            $response = $this->actingAs($user)
-                ->withoutVite()
-                ->get('/study-analytics?period='.$period);
+        foreach ($expected as $range => $values) {
+            $response = $this->actingAs($user)->withoutVite()->get('/study-analytics?range='.$range);
 
             $response->assertOk();
-            $response->assertViewHas('summary', fn (array $summary): bool => $summary === $values['summary']);
-            $response->assertViewHas('subjects', fn (array $subjects): bool => ($subjects[0]['name'] ?? null) === $values['top_subject']);
-            $response->assertViewHas('period', fn (string $active): bool => $active === (string) $period);
+            $response->assertViewHas('range', $range);
+
+            $indicators = $response->viewData('indicators');
+
+            $this->assertCount($values['bucket_count'], $indicators['activity']['series'], $range);
+            $this->assertSame($values['minutes'], $this->seriesTotal($indicators['activity']['series']), $range);
+            $this->assertSame($values['tasks'], $this->seriesTotal($indicators['tasks']['series']), $range);
+
+            $cards = collect($response->viewData('cards'))->keyBy('label');
+
+            $this->assertSame($values['duration'], $cards['Total Durasi Belajar']['value'], $range);
+            $this->assertSame((string) $values['tasks'], $cards['Tugas Selesai']['value'], $range);
+            $this->assertSame($values['achievement'], $cards['Target Tercapai']['value'], $range);
         }
     }
 
-    public function test_activity_history_can_be_filtered_by_type_and_date(): void
+    public function test_goal_indicator_only_scores_goals_that_end_inside_the_range(): void
     {
         $user = User::factory()->create();
         $this->createActivity($user);
 
-        $response = $this->actingAs($user)->withoutVite()->get('/study-analytics?period=7');
-        $response->assertViewHas('history', fn (array $history): bool => $history['count'] === 4);
+        $daily = $this->actingAs($user)->withoutVite()->get('/study-analytics');
+        $dailyGoals = $daily->viewData('indicators')['goals'];
 
-        $response = $this->actingAs($user)->withoutVite()->get('/study-analytics?period=7&history_type=focus');
-        $response->assertViewHas('history', fn (array $history): bool => $history['count'] === 2
-            && $history['events'][0]['type'] === 'focus');
+        $this->assertSame(100, $this->seriesTotal($dailyGoals['series']));
+        $this->assertSame(100, $dailyGoals['max']);
 
-        $response = $this->actingAs($user)->withoutVite()->get('/study-analytics?period=7&history_type=task');
-        $response->assertViewHas('history', fn (array $history): bool => $history['count'] === 1
-            && $history['events'][0]['type'] === 'task');
+        $monthly = $this->actingAs($user)->withoutVite()->get('/study-analytics?range=bulanan');
+        $monthlyGoals = $monthly->viewData('indicators')['goals'];
 
-        $response = $this->actingAs($user)->withoutVite()->get('/study-analytics?period=7&history_type=goal');
-        $response->assertViewHas('history', fn (array $history): bool => $history['count'] === 1
-            && $history['events'][0]['type'] === 'goal');
+        $valuesByLabel = collect($monthlyGoals['series'])->mapWithKeys(
+            fn (array $point): array => [$point['label'] => $point['value']],
+        )->all();
 
-        $response = $this->actingAs($user)->withoutVite()->get('/study-analytics?period=7&history_type=all&history_from=2026-10-01&history_to=2026-10-31');
-        $response->assertViewHas('history', fn (array $history): bool => $history['count'] === 1
-            && $history['events'][0]['type'] === 'task'
-            && $history['events'][0]['title'] === 'Tugas Lama');
+        // November: target 20 Nov 100% dan target 28 Nov 50% (rata-rata 75).
+        // Oktober: satu target belum bergerak (0%). Target Desember belum masuk rentang.
+        $this->assertSame(75, $valuesByLabel['Nov 2026']);
+        $this->assertSame(0, $valuesByLabel['Okt 2026']);
+        $this->assertSame(75, $this->seriesTotal($monthlyGoals['series']));
     }
 
-    public function test_invalid_period_falls_back_to_seven_days(): void
+    public function test_invalid_range_falls_back_to_daily(): void
     {
         $user = User::factory()->create();
         $this->createActivity($user);
 
-        $response = $this->actingAs($user)
-            ->withoutVite()
-            ->get('/study-analytics?period=tidak-valid');
+        $response = $this->actingAs($user)->withoutVite()->get('/study-analytics?range=tidak-valid');
 
         $response->assertOk();
-        $response->assertViewHas('period', '7');
-        $response->assertViewHas('periodLabel', '7 Hari Terakhir');
+        $response->assertViewHas('range', 'harian');
+        $response->assertViewHas('rangeLabel', 'Harian');
     }
 
     public function test_it_shows_an_empty_state_when_no_activity_exists(): void
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)
-            ->withoutVite()
-            ->get('/study-analytics');
+        $response = $this->actingAs($user)->withoutVite()->get('/study-analytics');
 
         $response->assertOk();
         $response->assertViewHas('hasActivity', false);
-        $response->assertViewHas('summary', fn (array $summary): bool => $summary['total_minutes'] === 0
-            && $summary['total_sessions'] === 0);
         $response->assertSee('Statistik masih kosong');
+
+        $indicators = $response->viewData('indicators');
+
+        $this->assertSame(0, $this->seriesTotal($indicators['activity']['series']));
+        $this->assertSame([], $indicators['subject']['series']);
+
+        $cards = collect($response->viewData('cards'))->keyBy('label');
+
+        $this->assertSame('0m', $cards['Total Durasi Belajar']['value']);
+        $this->assertSame('0', $cards['Tugas Selesai']['value']);
+        $this->assertSame('0', $cards['Target Tercapai']['value']);
+        $this->assertSame('0', $cards['Mata Pelajaran']['value']);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $series
+     */
+    private function seriesTotal(array $series): int
+    {
+        return (int) array_sum(array_map(fn (array $point): int => (int) $point['value'], $series));
     }
 
     private function createActivity(User $user): void
@@ -201,127 +220,63 @@ class StudyAnalyticsTest extends TestCase
         $matematika = $user->studySubjects()->create(['name' => 'Matematika', 'color' => 'brand']);
         $fisika = $user->studySubjects()->create(['name' => 'Fisika', 'color' => 'sky']);
 
-        Carbon::setTestNow(Carbon::parse('2025-01-10 10:00:00'));
-        $user->studySessions()->create([
-            'study_subject_id' => $matematika->id,
-            'type' => 'focus',
-            'duration_minutes' => 90,
-            'started_at' => '2025-01-10 09:00:00',
-        ]);
+        $sessions = [
+            [$matematika, 45, '2026-11-26 09:00:00'],
+            [$matematika, 30, '2026-11-25 20:00:00'],
+            [$fisika, 60, '2026-11-20 09:00:00'],
+            [$fisika, 90, '2026-10-28 09:00:00'],
+            [$fisika, 120, '2026-08-15 09:00:00'],
+            [$matematika, 100, '2025-01-05 09:00:00'],
+        ];
 
-        Carbon::setTestNow(Carbon::parse('2026-09-10 10:00:00'));
-        $user->studySessions()->create([
-            'study_subject_id' => $fisika->id,
-            'type' => 'focus',
-            'duration_minutes' => 60,
-            'started_at' => '2026-09-10 09:00:00',
-        ]);
+        foreach ($sessions as [$subject, $minutes, $startedAt]) {
+            $user->studySessions()->create([
+                'study_subject_id' => $subject->id,
+                'type' => 'focus',
+                'duration_minutes' => $minutes,
+                'started_at' => $startedAt,
+            ]);
+        }
 
-        Carbon::setTestNow(Carbon::parse('2026-10-01 09:00:00'));
-        $user->studySessions()->create([
-            'study_subject_id' => $fisika->id,
-            'type' => 'break',
-            'duration_minutes' => 60,
-            'started_at' => '2026-10-01 11:00:00',
-        ]);
+        $tasks = [
+            [$matematika, 'Latihan Integral', '2026-11-26 08:00:00'],
+            [$fisika, 'Ringkasan Bab 3', '2026-11-19 20:00:00'],
+            [$matematika, 'Tugas Lama', '2026-10-28 20:00:00'],
+        ];
+
+        foreach ($tasks as [$subject, $title, $completedAt]) {
+            $user->studyTasks()->create([
+                'study_subject_id' => $subject->id,
+                'title' => $title,
+                'status' => StudyTask::STATUS_DONE,
+                'completed_at' => $completedAt,
+            ]);
+        }
 
         $user->studyTasks()->create([
-            'study_subject_id' => $matematika->id,
-            'title' => 'Tugas Lama',
-            'due_date' => '2026-10-04',
-            'status' => StudyTask::STATUS_DONE,
-            'completed_at' => '2026-10-05 20:00:00',
-        ]);
-
-        $oldGoal = $user->studyGoals()->create([
-            'study_subject_id' => $matematika->id,
-            'title' => 'Target Lama',
-            'target_value' => 10,
-            'current_value' => 0,
-            'unit' => 'soal',
-            'start_date' => '2026-10-01',
-            'end_date' => '2026-10-31',
-        ]);
-
-        Carbon::setTestNow(Carbon::parse('2026-11-10 09:00:00'));
-        $user->studyTasks()->create([
             'study_subject_id' => $fisika->id,
-            'title' => 'Tugas Menumpuk',
-            'due_date' => '2026-11-12',
-            'status' => StudyTask::STATUS_TODO,
-        ]);
-
-        Carbon::setTestNow(Carbon::parse('2026-11-16 10:00:00'));
-        $user->studySessions()->create([
-            'study_subject_id' => $fisika->id,
-            'type' => 'focus',
-            'duration_minutes' => 120,
-            'started_at' => '2026-11-16 09:00:00',
-        ]);
-
-        Carbon::setTestNow(Carbon::parse('2026-11-20 09:00:00'));
-        $user->studyTasks()->create([
-            'study_subject_id' => $matematika->id,
             'title' => 'PR Trigonometri',
-            'due_date' => '2026-11-24',
-            'status' => StudyTask::STATUS_DONE,
-            'completed_at' => '2026-11-21 20:00:00',
-        ]);
-
-        $runningGoal = $user->studyGoals()->create([
-            'study_subject_id' => $matematika->id,
-            'title' => 'Selesaikan 40 soal',
-            'target_value' => 40,
-            'current_value' => 5,
-            'unit' => 'soal',
-            'start_date' => '2026-11-20',
-            'end_date' => '2026-11-30',
-        ]);
-
-        Carbon::setTestNow(Carbon::parse('2026-11-21 09:00:00'));
-        $user->studyGoals()->create([
-            'study_subject_id' => $matematika->id,
-            'title' => 'Target Selesai',
-            'target_value' => 5,
-            'current_value' => 5,
-            'unit' => 'bab',
-            'start_date' => '2026-11-01',
-            'end_date' => '2026-12-31',
-        ]);
-
-        Carbon::setTestNow(Carbon::parse('2026-11-22 09:00:00'));
-        $user->studyTasks()->create([
-            'study_subject_id' => $fisika->id,
-            'title' => 'Ringkasan Bab 3',
-            'due_date' => '2026-11-23',
-            'status' => StudyTask::STATUS_IN_PROGRESS,
-        ]);
-
-        $runningGoal->update(['current_value' => 10]);
-
-        Carbon::setTestNow(Carbon::parse('2026-11-23 09:00:00'));
-        $user->studyTasks()->create([
-            'study_subject_id' => $matematika->id,
-            'title' => 'Latihan Integral',
-            'due_date' => '2026-11-25',
             'status' => StudyTask::STATUS_TODO,
+            'due_date' => '2026-11-30',
         ]);
 
-        $user->studySessions()->create([
-            'study_subject_id' => $matematika->id,
-            'type' => 'focus',
-            'duration_minutes' => 30,
-            'started_at' => '2026-11-23 20:00:00',
-        ]);
+        $goals = [
+            ['Selesaikan 10 soal', 10, 5, '2026-11-20', '2026-11-28'],
+            ['Target Selesai', 5, 5, '2026-11-01', '2026-11-20'],
+            ['Target Oktober', 100, 0, '2026-10-01', '2026-10-30'],
+            ['Target Desember', 4, 1, '2026-11-01', '2026-12-31'],
+        ];
 
-        Carbon::setTestNow(Carbon::parse('2026-11-24 10:00:00'));
-        $user->studySessions()->create([
-            'study_subject_id' => $matematika->id,
-            'type' => 'focus',
-            'duration_minutes' => 45,
-            'started_at' => '2026-11-24 09:00:00',
-        ]);
-
-        unset($oldGoal);
+        foreach ($goals as [$title, $target, $current, $start, $end]) {
+            $user->studyGoals()->create([
+                'study_subject_id' => $matematika->id,
+                'title' => $title,
+                'target_value' => $target,
+                'current_value' => $current,
+                'unit' => 'soal',
+                'start_date' => $start,
+                'end_date' => $end,
+            ]);
+        }
     }
 }

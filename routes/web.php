@@ -6,7 +6,11 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\StudyAnalyticsController;
+use App\Http\Controllers\StudyGoalController;
 use App\Http\Controllers\StudyPlannerController;
+use App\Http\Controllers\StudyScheduleController;
+use App\Http\Controllers\StudySessionController;
+use App\Http\Controllers\StudyTaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('home');
@@ -28,6 +32,32 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/study-planner', [StudyPlannerController::class, 'index'])->name('study-planner');
+
+    Route::prefix('study-planner')->name('study-planner.')->group(function () {
+        Route::get('/schedules/create', [StudyScheduleController::class, 'create'])->name('schedules.create');
+        Route::post('/schedules', [StudyScheduleController::class, 'store'])->name('schedules.store');
+        Route::get('/schedules/{schedule}/edit', [StudyScheduleController::class, 'edit'])->name('schedules.edit');
+        Route::put('/schedules/{schedule}', [StudyScheduleController::class, 'update'])->name('schedules.update');
+        Route::delete('/schedules/{schedule}', [StudyScheduleController::class, 'destroy'])->name('schedules.destroy');
+
+        Route::get('/tasks/create', [StudyTaskController::class, 'create'])->name('tasks.create');
+        Route::post('/tasks', [StudyTaskController::class, 'store'])->name('tasks.store');
+        Route::get('/tasks/{task}/edit', [StudyTaskController::class, 'edit'])->name('tasks.edit');
+        Route::put('/tasks/{task}', [StudyTaskController::class, 'update'])->name('tasks.update');
+        Route::patch('/tasks/{task}/status', [StudyTaskController::class, 'updateStatus'])->name('tasks.status');
+        Route::delete('/tasks/{task}', [StudyTaskController::class, 'destroy'])->name('tasks.destroy');
+
+        Route::get('/goals/create', [StudyGoalController::class, 'create'])->name('goals.create');
+        Route::post('/goals', [StudyGoalController::class, 'store'])->name('goals.store');
+        Route::get('/goals/{goal}/edit', [StudyGoalController::class, 'edit'])->name('goals.edit');
+        Route::put('/goals/{goal}', [StudyGoalController::class, 'update'])->name('goals.update');
+        Route::delete('/goals/{goal}', [StudyGoalController::class, 'destroy'])->name('goals.destroy');
+
+        Route::get('/sessions/create', [StudySessionController::class, 'create'])->name('sessions.create');
+        Route::post('/sessions', [StudySessionController::class, 'store'])->name('sessions.store');
+        Route::delete('/sessions/{session}', [StudySessionController::class, 'destroy'])->name('sessions.destroy');
+    });
+
     Route::get('/study-analytics', [StudyAnalyticsController::class, 'index'])->name('study-analytics');
     Route::view('/profile', 'profile')->name('profile');
     Route::post('/profile/avatar', [ProfilePhotoController::class, 'update'])->name('profile.avatar');

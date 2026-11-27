@@ -25,3 +25,10 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+# Temporary Chrome Profile
+.tmp-chrome-profile/
+
+# Laravel
+/vendor
+/node_modules
+.env

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['study_subject_id', 'title', 'description', 'due_date', 'priority', 'status', 'completed_at'])]
+#[Fillable(['study_subject_id', 'title', 'description', 'assigned_date', 'due_date', 'priority', 'status', 'completed_at'])]
 class StudyTask extends Model
 {
     public const PRIORITY_LOW = 'low';
@@ -20,6 +20,24 @@ class StudyTask extends Model
     public const STATUS_IN_PROGRESS = 'in_progress';
 
     public const STATUS_DONE = 'done';
+
+    /**
+     * @var array<string, string>
+     */
+    public const STATUSES = [
+        self::STATUS_TODO => 'Belum Dikerjakan',
+        self::STATUS_IN_PROGRESS => 'Sedang Dikerjakan',
+        self::STATUS_DONE => 'Selesai',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    public const PRIORITIES = [
+        self::PRIORITY_LOW => 'Rendah',
+        self::PRIORITY_MEDIUM => 'Sedang',
+        self::PRIORITY_HIGH => 'Tinggi',
+    ];
 
     /**
      * @return BelongsTo<User, $this>
@@ -68,6 +86,7 @@ class StudyTask extends Model
     protected function casts(): array
     {
         return [
+            'assigned_date' => 'date',
             'due_date' => 'date',
             'completed_at' => 'datetime',
         ];

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\StudyGoal;
 use App\Models\StudyTask;
 use App\Models\User;
 use Carbon\Carbon;
@@ -79,22 +80,38 @@ class StudyPlannerOverviewTest extends TestCase
 
         $user->studyGoals()->create([
             'study_subject_id' => $subject->id,
-            'title' => 'Selesaikan 40 soal',
-            'target_value' => 40,
-            'current_value' => 10,
-            'unit' => 'soal',
+            'title' => 'Belajar 5 jam Matematika',
+            'type' => StudyGoal::TYPE_DURATION,
+            'period' => StudyGoal::PERIOD_WEEKLY,
+            'target_value' => 300,
+            'current_value' => 0,
+            'unit' => 'menit',
             'start_date' => '2026-11-20',
             'end_date' => '2026-11-30',
         ]);
 
         $user->studyGoals()->create([
             'study_subject_id' => $subject->id,
-            'title' => 'Target selesai',
-            'target_value' => 5,
-            'current_value' => 5,
-            'unit' => 'bab',
+            'title' => 'Selesaikan 3 tugas',
+            'type' => StudyGoal::TYPE_TASK,
+            'period' => StudyGoal::PERIOD_MONTHLY,
+            'target_value' => 3,
+            'current_value' => 0,
+            'unit' => 'tugas',
             'start_date' => '2026-11-01',
-            'end_date' => '2026-12-31',
+            'end_date' => '2026-11-30',
+        ]);
+
+        $user->studyGoals()->create([
+            'study_subject_id' => $subject->id,
+            'title' => 'Target harian selesai',
+            'type' => StudyGoal::TYPE_DURATION,
+            'period' => StudyGoal::PERIOD_DAILY,
+            'target_value' => 30,
+            'current_value' => 0,
+            'unit' => 'menit',
+            'start_date' => '2026-11-24',
+            'end_date' => '2026-11-24',
         ]);
 
         $user->studySessions()->create([
@@ -162,18 +179,23 @@ class StudyPlannerOverviewTest extends TestCase
             'today_schedules' => 1,
             'pending_tasks' => 2,
             'completed_tasks' => 1,
-            'active_goals' => 1,
+            'active_goals' => 2,
             'total_minutes' => 195,
             'weekly_minutes' => 75,
             'weekly_scheduled_minutes' => 150,
             'weekly_progress' => 50,
         ]);
 
+        // Progress targets are derived from the seeded activity, not the stored value.
+        $this->assertSame(75, $user->studyGoals()->where('title', 'Belajar 5 jam Matematika')->value('current_value'));
+        $this->assertSame(1, $user->studyGoals()->where('title', 'Selesaikan 3 tugas')->value('current_value'));
+        $this->assertSame(45, $user->studyGoals()->where('title', 'Target harian selesai')->value('current_value'));
+
         $response->assertSee('Latihan Integral');
         $response->assertSee('PR Trigonometri');
-        $response->assertSee('Selesaikan 40 soal');
-        $response->assertDontSee('Kuis Lama');
-        $response->assertDontSee('Target selesai');
+        $response->assertSee('Kuis Lama');
+        $response->assertSee('Belajar 5 jam Matematika');
+        $response->assertSee('Selesaikan 3 tugas');
 
         $response->assertDontSee('Jadwal Pengguna Lain');
         $response->assertDontSee('Tugas Pengguna Lain');
