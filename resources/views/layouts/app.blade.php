@@ -105,11 +105,10 @@
                                 aria-haspopup="menu"
                                 class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1 pr-2.5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                             >
-                                <span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-sm font-semibold text-white ring-1 ring-white/20">
+                                <span class="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-sm font-semibold text-white ring-1 ring-white/20">
+                                    {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                                     @if (auth()->user()->avatar_path)
-                                        <img src="{{ auth()->user()->avatarUrl() }}" alt="Foto profil {{ auth()->user()->name }}" class="size-full object-cover">
-                                    @else
-                                        {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                                        <img src="{{ auth()->user()->avatarUrl() }}" alt="Foto profil {{ auth()->user()->name }}" class="absolute inset-0 size-full object-cover" onerror="this.remove()">
                                     @endif
                                 </span>
                                 <i data-lucide="chevron-down" class="size-4 transition" x-bind:class="profileOpen ? 'rotate-180' : ''"></i>

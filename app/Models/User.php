@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'password', 'avatar_path'])]
 #[Hidden(['password', 'remember_token'])]
@@ -21,7 +20,12 @@ class User extends Authenticatable
 
     public function avatarUrl(): ?string
     {
-        return $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null;
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        // Versi unik per file agar browser tidak memakai gambar lama setelah foto diganti.
+        return route('profile.avatar.show', $this).'?v='.substr(md5($this->avatar_path), 0, 12);
     }
 
     /**

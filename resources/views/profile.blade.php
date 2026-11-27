@@ -101,10 +101,9 @@
                     <div class="-mt-11 flex items-end justify-between gap-3">
                         <div class="relative shrink-0">
                             <div class="relative grid size-20 place-items-center overflow-hidden rounded-3xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-2xl font-semibold text-white shadow-xl shadow-brand-900/40 ring-4 ring-night-800">
+                                <span id="profile-avatar-initials" x-text="initials()">{{ $initials }}</span>
                                 @if ($user->avatar_path)
-                                    <img src="{{ $user->avatarUrl() }}" alt="Foto profil {{ $user->name }}" class="absolute inset-0 size-full object-cover">
-                                @else
-                                    <span id="profile-avatar-initials" x-text="initials()">{{ $initials }}</span>
+                                    <img src="{{ $user->avatarUrl() }}" alt="Foto profil {{ $user->name }}" class="absolute inset-0 size-full object-cover" onerror="this.remove()">
                                 @endif
                             </div>
                             <span class="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full border-4 border-night-800 bg-emerald-400 text-night-950">

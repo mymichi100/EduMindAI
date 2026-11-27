@@ -32,3 +32,8 @@ Thumbs.db
 /vendor
 /node_modules
 .env
+
+# AI Agent dan file konfigurasi lokal
+/.claude/
+/.freebuff/
+/.tmp-chrome-profile/
