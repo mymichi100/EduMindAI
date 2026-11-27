@@ -6,8 +6,8 @@ use App\Models\User;
 use GdImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProfilePhotoController extends Controller
 {
@@ -17,7 +17,7 @@ class ProfilePhotoController extends Controller
      */
     private const PREVIEW_SIZE = 320;
 
-    public function show(User $user): Response
+    public function show(User $user): BinaryFileResponse
     {
         $disk = Storage::disk('public');
         $path = $user->avatar_path;
@@ -25,8 +25,11 @@ class ProfilePhotoController extends Controller
         abort_unless($path && $disk->exists($path), 404);
 
         $absolute = $disk->path($path);
+        $file = $this->previewFor($path, $absolute) ?? $absolute;
 
-        return response()->file($this->previewFor($path, $absolute) ?? $absolute, [
+        // Content-Type diset eksplisit agar tidak bergantung pada ekstensi php_fileinfo.
+        return response()->file($file, [
+            'Content-Type' => $this->mimeType($file),
             'Cache-Control' => 'public, max-age=86400',
         ]);
     }
@@ -138,6 +141,16 @@ class ProfilePhotoController extends Controller
         imagedestroy($target);
 
         return $written ? $preview : null;
+    }
+
+    private function mimeType(string $file): string
+    {
+        return match (strtolower(pathinfo($file, PATHINFO_EXTENSION))) {
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            'gif' => 'image/gif',
+            default => 'image/jpeg',
+        };
     }
 
     private function forgetPreview(string $path): void

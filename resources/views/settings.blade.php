@@ -15,6 +15,8 @@
 
     $subjects = ['Matematika', 'Fisika', 'Kimia', 'Biologi', 'Bahasa Inggris', 'Bahasa Indonesia', 'Sejarah', 'Ekonomi', 'Informatika'];
 
+    $appVersion = \App\Support\AppVersion::label();
+
     $themes = [
         ['value' => 'dark', 'label' => 'Dark Mode', 'icon' => 'moon', 'description' => 'Nuansa gelap yang nyaman untuk belajar di malam hari.'],
         ['value' => 'light', 'label' => 'Light Mode', 'icon' => 'sun', 'description' => 'Tampilan terang untuk ruangan dengan cahaya yang cukup.'],
@@ -480,7 +482,7 @@
                 <dl class="mt-4 space-y-2.5 border-t border-white/5 pt-4 text-sm">
                     <div class="flex items-start justify-between gap-4">
                         <dt class="text-muted">Versi aplikasi</dt>
-                        <dd class="font-medium text-ink">{{ config('app.version', '1.0.0') }}</dd>
+                        <dd class="font-medium text-ink">{{ $appVersion }}</dd>
                     </div>
                     <div class="flex items-start justify-between gap-4">
                         <dt class="text-muted">Pengembang</dt>
@@ -496,6 +498,7 @@
                     &copy; {{ date('Y') }} {{ config('app.name') }}. Seluruh hak cipta dilindungi.
                 </p>
             </section>
+
         </div>
     </div>
 

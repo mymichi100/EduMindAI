@@ -77,6 +77,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<QuizAttempt, $this>
+     */
+    public function quizAttempts(): HasMany
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

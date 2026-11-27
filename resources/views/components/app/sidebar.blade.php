@@ -12,7 +12,7 @@
                 ['label' => 'AI Assistant', 'icon' => 'sparkles'],
                 ['label' => 'Materi Belajar', 'icon' => 'book-open'],
                 ['label' => 'Rangkuman', 'icon' => 'notebook-pen'],
-                ['label' => 'Latihan Soal', 'icon' => 'list-checks'],
+                ['label' => 'Latihan Soal', 'icon' => 'list-checks', 'href' => route('quiz.index'), 'active' => request()->routeIs('quiz.*')],
                 ['label' => 'Statistik Belajar', 'icon' => 'chart-column', 'href' => route('study-analytics'), 'active' => request()->routeIs('study-analytics')],
                 ['label' => 'Study Planner', 'icon' => 'calendar-days', 'href' => route('study-planner'), 'active' => request()->routeIs('study-planner')],
             ],

@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\AppVersionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ProfilePhotoController;
+use App\Http\Controllers\QuizAttemptController;
+use App\Http\Controllers\QuizController;
 use App\Http\Controllers\StudyAnalyticsController;
 use App\Http\Controllers\StudyGoalController;
 use App\Http\Controllers\StudyPlannerController;
@@ -16,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'landing')->name('home');
 
 Route::get('/avatars/{user}', [ProfilePhotoController::class, 'show'])->name('profile.avatar.show');
+
+// Cek versi terbaru untuk aplikasi Android (APK). Publik, tanpa login.
+Route::get('/app/version', AppVersionController::class)->name('app.version');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -65,6 +71,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/avatar', [ProfilePhotoController::class, 'update'])->name('profile.avatar');
     Route::delete('/profile/avatar', [ProfilePhotoController::class, 'destroy'])->name('profile.avatar.destroy');
     Route::view('/settings', 'settings')->name('settings');
+
+    // Latihan Soal (Practice Quiz)
+    Route::prefix('quiz')->name('quiz.')->group(function () {
+        Route::get('/', [QuizController::class, 'index'])->name('index');
+        Route::get('/start', [QuizController::class, 'create'])->name('create');
+        Route::post('/start', [QuizController::class, 'store'])->name('store');
+        Route::get('/history', [QuizController::class, 'history'])->name('history');
+
+        Route::get('/attempts/{attempt}', [QuizAttemptController::class, 'show'])->name('attempt');
+        Route::post('/attempts/{attempt}/submit', [QuizAttemptController::class, 'submit'])->name('attempt.submit');
+        Route::get('/attempts/{attempt}/result', [QuizAttemptController::class, 'result'])->name('attempt.result');
+        Route::get('/attempts/{attempt}/review', [QuizAttemptController::class, 'review'])->name('attempt.review');
+    });
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });

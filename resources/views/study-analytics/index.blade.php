@@ -29,7 +29,35 @@
 
 @section('content')
     <div
-        x-data="{ indicator: '{{ $indicatorOrder[0] }}', loading: false }"
+        x-data="{
+            indicator: '{{ $indicatorOrder[0] }}',
+            loading: false,
+            panelHeight: null,
+            init() {
+                this.syncPanelHeight();
+                this.$watch('indicator', () => this.syncPanelHeight());
+                window.addEventListener('resize', () => this.syncPanelHeight());
+            },
+            syncPanelHeight() {
+                this.$nextTick(() => {
+                    const heights = Object.entries(this.$refs)
+                        .filter(([name, el]) => name.startsWith('panel-') && el instanceof HTMLElement)
+                        .map(([, el]) => {
+                            const previousDisplay = el.style.display;
+                            el.style.display = 'block';
+                            el.style.visibility = 'hidden';
+                            const height = el.offsetHeight;
+                            el.style.display = previousDisplay;
+                            el.style.visibility = '';
+                            return height;
+                        });
+
+                    if (heights.length > 0) {
+                        this.panelHeight = Math.max(...heights);
+                    }
+                });
+            },
+        }"
         x-on:pageshow.window="loading = false"
         x-on:page-loading.window="loading = true"
     >
@@ -123,7 +151,7 @@
                             type="button"
                             x-on:click="indicator = '{{ $key }}'"
                             x-bind:aria-pressed="indicator === '{{ $key }}' ? 'true' : 'false'"
-                            class="flex items-center justify-center gap-2 rounded-xl px-2.5 py-2.5 text-center text-[0.7rem] font-medium text-muted transition outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:text-xs"
+                            class="flex items-center justify-center gap-2 rounded-xl px-2.5 py-2.5 text-center text-[0.7rem] font-medium text-muted transition-colors duration-150 ease-out outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:text-xs"
                             x-bind:class="indicator === '{{ $key }}' ? '{{ $activeTabs[$indicator['tone']] }}' : 'hover:bg-white/5'"
                         >
                             <i data-lucide="{{ $indicator['icon'] }}" class="size-4 shrink-0 {{ $indicatorIcons[$indicator['tone']] }}"></i>
@@ -132,15 +160,25 @@
                     @endforeach
                 </div>
 
-                @foreach ($indicators as $key => $indicator)
-                    <div
-                        x-show="indicator === '{{ $key }}'"
-                        x-cloak
-                        x-transition.opacity.duration.200ms
-                        role="tabpanel"
-                        aria-label="{{ $indicator['label'] }}"
-                        class="mt-5"
-                    >
+                <div
+                    class="relative mt-5"
+                    x-bind:style="panelHeight !== null ? 'height: ' + panelHeight + 'px' : null"
+                >
+                    @foreach ($indicators as $key => $indicator)
+                        <div
+                            x-show="indicator === '{{ $key }}'"
+                            x-ref="panel-{{ $key }}"
+                            x-cloak
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 translate-y-1"
+                            x-transition:enter-end="opacity-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-100"
+                            x-transition:leave-start="opacity-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 -translate-y-1"
+                            role="tabpanel"
+                            aria-label="{{ $indicator['label'] }}"
+                            class="absolute inset-x-0 top-0"
+                        >
                         <p class="text-xs leading-relaxed text-muted">{{ $indicator['description'] }}</p>
 
                         <x-app.stats-chart
@@ -163,8 +201,9 @@
                                 @endforeach
                             </dl>
                         @endif
-                    </div>
-                @endforeach
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </section>
 

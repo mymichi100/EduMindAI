@@ -15,7 +15,19 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    'version' => env('APP_VERSION', '1.0.0'),
+    /*
+    | Kosongkan APP_VERSION agar versi dihitung otomatis dari riwayat git
+    | (lihat App\Support\AppVersion). Isi hanya bila ingin menimpanya manual.
+    */
+
+    'version' => env('APP_VERSION'),
+
+    /*
+    | URL unduhan APK terbaru, dipakai endpoint /app/version untuk memberi tahu
+    | perangkat Android tempat mengambil pembaruan.
+    */
+
+    'apk_url' => env('APP_APK_URL'),
 
     /*
     |--------------------------------------------------------------------------
