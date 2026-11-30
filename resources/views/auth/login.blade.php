@@ -60,6 +60,8 @@
             <x-auth.button>Login</x-auth.button>
         </form>
 
+        <x-auth.google-button label="Masuk dengan Google" />
+
         <p class="mt-7 text-center text-sm text-muted">
             Belum punya akun?
             <a

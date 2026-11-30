@@ -99,6 +99,8 @@
             <x-auth.button>Create Account</x-auth.button>
         </form>
 
+        <x-auth.google-button label="Daftar dengan Google" />
+
         <p class="mt-7 text-center text-sm text-muted">
             Sudah punya akun?
             <a

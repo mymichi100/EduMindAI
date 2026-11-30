@@ -1,5 +1,16 @@
 <?php
 
+// Symfony Mailer hanya menerima "smtp" atau "smtps" sebagai scheme.
+// Nilai lama seperti "tls" (STARTTLS pada port 587) dan "ssl" (SMTPS pada
+// port 465) tetap diterima agar konfigurasi lama tidak memicu
+// UnsupportedSchemeException.
+$mailScheme = strtolower(trim((string) env('MAIL_SCHEME')));
+$mailScheme = match ($mailScheme) {
+    'tls' => 'smtp',
+    'ssl' => 'smtps',
+    default => $mailScheme,
+};
+
 return [
 
     /*
@@ -39,7 +50,7 @@ return [
 
         'smtp' => [
             'transport' => 'smtp',
-            'scheme' => env('MAIL_SCHEME'),
+            'scheme' => $mailScheme !== '' ? $mailScheme : null,
             'url' => env('MAIL_URL'),
             'host' => env('MAIL_HOST', '127.0.0.1'),
             'port' => env('MAIL_PORT', 2525),

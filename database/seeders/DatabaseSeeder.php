@@ -22,7 +22,13 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
+        // Akun admin utama (idempoten, tidak menimpa akun yang sudah ada).
+        $this->call(AdminUserSeeder::class);
+
         // Bank soal Latihan Soal.
         $this->call(QuizSeeder::class);
+
+        // Kategori Materi Belajar + contoh materi resmi.
+        $this->call(MaterialSeeder::class);
     }
 }

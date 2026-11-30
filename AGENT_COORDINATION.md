@@ -284,3 +284,140 @@ Catatan untuk Agent 1: `routes/web.php`, `app/Models/User.php`, dan
 `resources/views/components/app/sidebar.blade.php` sudah berisi penambahan Agent 2.
 Silakan lanjutkan rencana Settings di atasnya (bagian berbeda), atau beri tahu
 pengguna jika ingin urutan lain.
+
+---
+
+## Log Aktivitas — 2026-11-30: Admin Panel + Akun Admin
+
+Tugas dari pengguna: membuat Admin Panel EduMindAI (Dashboard, Manajemen
+Pengguna, Materi Pembelajaran, Latihan Soal, Cyber Security) dan akun admin
+utama `admin@gmail.com` dengan role admin serta status aktif.
+
+### File baru
+
+- Migrasi: `2026_11_30_000001_add_admin_fields_to_users_table`,
+  `..._create_learning_materials_table`, `..._create_login_attempts_table`,
+  `..._create_activity_logs_table`, `..._add_type_to_questions_table`.
+- Model: `ActivityLog`, `LoginAttempt`, `LearningMaterial`.
+- Middleware: `EnsureUserIsAdmin`, `EnsureUserIsActive`.
+- Controller `app/Http/Controllers/Admin/*` (7 file) dan Request
+  `app/Http/Requests/Admin/*` (5 file).
+- View `resources/views/layouts/admin.blade.php`, `resources/views/admin/*`,
+  komponen `resources/views/components/admin/*`.
+- Seeder `AdminUserSeeder` (idempoten, password `Hash::make`, role admin, status
+  aktif; password awal dapat diatur lewat `ADMIN_INITIAL_PASSWORD`).
+- Test `tests/Feature/AdminPanelTest.php` (11 test).
+
+### File yang diubah (penambahan, bukan penghapusan)
+
+- `routes/web.php` (grup route `/admin` + middleware `active`),
+  `bootstrap/app.php` (alias middleware), `app/Models/User.php` (role/status),
+  `app/Models/Question.php` (tipe soal), `app/Services/QuizGrader.php` (latihan
+  otomatis hanya memakai soal pilihan ganda), `app/Http/Requests/Auth/LoginRequest.php`
+  (blokir akun nonaktif + log percobaan login), `database/seeders/DatabaseSeeder.php`,
+  `database/factories/UserFactory.php`, `resources/js/app.js` (ikon), sidebar
+  pengguna (tautan Admin Panel hanya untuk admin), `.env.example`,
+  `AGENT_COORDINATION.md`. Tidak ada tabel lama yang dihapus dan tidak ada akun
+  pengguna lama yang diubah datanya.
+
+### Verifikasi
+
+- `php artisan migrate` + `php artisan db:seed --class=AdminUserSeeder` berhasil;
+  akun admin tersimpan dengan role `admin`, status `aktif`, password bcrypt.
+- `php artisan view:cache` sukses; 32 route admin terdaftar.
+- `npm run build` sukses.
+- `vendor/bin/pint` pada 32 file PHP baru/berubah: bersih.
+- `php artisan test --filter=AdminPanelTest` → 11 passed (80 assertions).
+- `php artisan test` (seluruh suite) → 70 passed (410 assertions).
+- Catatan keamanan: password awal admin **tidak ditulis** di dokumentasi/frontend;
+  segera ganti melalui menu Akun Admin setelah login.
+
+---
+
+## Log Aktivitas — 2026-11-30: Fitur Rangkuman AI (mandiri)
+
+Tugas dari pengguna: menambahkan fitur **Rangkuman AI** (input teks/PDF/TXT,
+rangkuman terstruktur via Gemini, riwayat per siswa, buka/hapus/salin/unduh PDF).
+
+### File baru (Agent Rangkuman)
+
+- Migrasi `2026_11_30_100000_create_ai_summaries_table` (tabel baru, tidak
+  mengubah tabel lama; sudah dijalankan di DB lokal).
+- Model `app/Models/AiSummary.php`.
+- Service `app/Services/AiSummaryGenerator.php` (prompt + skema JSON + normalisasi)
+  dan `app/Services/DocumentTextExtractor.php` (PDF via smalot/pdfparser, TXT).
+- Request `app/Http/Requests/StoreAiSummaryRequest.php`, controller
+  `app/Http/Controllers/AiSummaryController.php`.
+- View `resources/views/ai-summary/{index,show,pdf}.blade.php`.
+- Test `tests/Feature/AiSummaryTest.php` (15 test).
+- Dependensi baru di `composer.json`: `smalot/pdfparser`, `barryvdh/laravel-dompdf`.
+
+### File yang diubah (penambahan saja)
+
+- `routes/web.php` — blok route `rangkuman` (`summaries.*`) di grup `auth`.
+- `app/Models/User.php` — relasi `aiSummaries()`.
+- `resources/views/components/app/sidebar.blade.php` — menu "Rangkuman" kini
+  punya `href` (sebelumnya placeholder).
+- `resources/js/app.js` — ikon `copy`, `upload`, `wand-sparkles`.
+- `config/services.php` dan `.env.example` — memakai entri `gemini` yang sudah
+  dibuat agent Materi Belajar (duplikat yang sempat dibuat dihapus).
+
+### Catatan koordinasi
+
+- `app/Services/GeminiClient.php` dan `app/Exceptions/AiServiceException.php`
+  milik agent Materi Belajar **dipakai bersama, tidak ditimpa**. Generator
+  Rangkuman menyesuaikan signature terbaru `generateJson($prompt, $schema, $system)`.
+- Tidak ada route/model/tabel lama yang dihapus atau diubah strukturnya.
+- `GEMINI_API_KEY` di `.env` **masih kosong**; fitur menampilkan pesan ramah
+  sampai kunci diisi pengguna.
+
+### Verifikasi
+
+- `php artisan test --filter=AiSummaryTest` → 15 passed (69 assertions).
+- `php artisan test` (seluruh suite) → 95 passed (538 assertions).
+- `vendor/bin/pint` pada 7 file → bersih.
+- `npm run build` dan `php artisan view:cache` → sukses.
+- Ekstraksi PDF diuji dengan PDF berlapis teks; PDF tanpa teks ditolak dan
+  tidak pernah dikirim ke AI.
+
+---
+
+## Log Aktivitas — 2026-11-30: Fitur Materi Belajar AI
+
+Tugas dari pengguna: membangun fitur **Materi Belajar AI** (katalog + pencarian,
+generator materi AI, detail materi, AI Tutor, rangkuman, kuis AI, planner,
+statistik, favorit, dan riwayat).
+
+### File baru (agent Materi Belajar)
+
+- Migrasi: `2026_11_30_000007_create_material_categories_table`,
+  `..._000008_create_study_materials_table`, `..._000009_create_material_engagement_tables`
+  (progres, favorit, rangkuman, pesan tutor). Semua tabel baru; tidak ada tabel
+  lama yang dihapus/diubah.
+- Model: `MaterialCategory`, `StudyMaterial`, `MaterialProgress`, `MaterialFavorite`,
+  `MaterialSummary`, `MaterialTutorMessage`.
+- Layanan: `GeminiClient` (dipakai bersama dengan Rangkuman AI), `MaterialAiService`,
+  `MaterialQuizService`, `MaterialResolver`; DTO `App\Support\MaterialDocument`.
+- Controller: `MaterialController`, `MaterialActionController`; request
+  `GenerateMaterialRequest`.
+- View: `resources/views/materials/*`.
+- Seeder: `MaterialSeeder` (13 kategori + 8 materi resmi, idempoten).
+- Test: `tests/Feature/MaterialLearningTest.php`.
+
+### File yang diubah (penambahan)
+
+- `routes/web.php` (grup `materi-belajar`), `resources/views/components/app/sidebar.blade.php`
+  (href menu Materi Belajar), `app/Models/User.php` (relasi materi),
+  `app/Http/Controllers/StudyAnalyticsController.php` + view statistik
+  (blok "Progres Materi Belajar"), `config/services.php` + `.env.example`
+  (entri `gemini`), `resources/js/app.js` (ikon kategori), `database/seeders/DatabaseSeeder.php`.
+
+### Catatan koordinasi
+
+- `app/Services/GeminiClient.php` sengaja dibuat dengan signature
+  `generateJson($prompt, $schema, $system)` agar kompatibel dengan Rangkuman AI.
+- `AiSummaryException` yang sempat hilang saat pengembangan dipulihkan sebagai
+  turunan `AiServiceException`, sehingga kegagalan klien AI tertangkap di kedua fitur.
+- `GEMINI_API_KEY` di `.env` masih kosong; halaman menampilkan pesan ramah dan
+  tidak pernah menulis kunci ke source code.
+- Tidak ada route/controller/fitur lama yang dihapus atau diubah perilakunya.

@@ -6,6 +6,7 @@
         'sky' => ['tile' => 'bg-sky-400/10 text-sky-300 ring-sky-400/20', 'glow' => 'bg-sky-400/10'],
         'amber' => ['tile' => 'bg-amber-400/10 text-amber-300 ring-amber-400/20', 'glow' => 'bg-amber-400/10'],
         'emerald' => ['tile' => 'bg-emerald-400/10 text-emerald-300 ring-emerald-400/20', 'glow' => 'bg-emerald-400/10'],
+        'rose' => ['tile' => 'bg-rose-400/10 text-rose-300 ring-rose-400/20', 'glow' => 'bg-rose-400/10'],
     ];
 
     $tone = $tones[$tone] ?? $tones['brand'];

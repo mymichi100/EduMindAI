@@ -11,12 +11,51 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'avatar_path'])]
+#[Fillable(['name', 'email', 'google_id', 'password', 'avatar_path', 'role', 'status', 'last_login_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public const ROLE_ADMIN = 'admin';
+
+    public const ROLE_USER = 'user';
+
+    public const STATUS_ACTIVE = 'aktif';
+
+    public const STATUS_INACTIVE = 'nonaktif';
+
+    /**
+     * @var array<string, string>
+     */
+    public const ROLES = [
+        self::ROLE_ADMIN => 'Admin',
+        self::ROLE_USER => 'Pengguna',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    public const STATUSES = [
+        self::STATUS_ACTIVE => 'Aktif',
+        self::STATUS_INACTIVE => 'Nonaktif',
+    ];
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    public function roleLabel(): string
+    {
+        return self::ROLES[$this->role] ?? ucfirst((string) $this->role);
+    }
 
     public function avatarUrl(): ?string
     {
@@ -85,6 +124,54 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<AiSummary, $this>
+     */
+    public function aiSummaries(): HasMany
+    {
+        return $this->hasMany(AiSummary::class);
+    }
+
+    /**
+     * @return HasMany<StudyMaterial, $this>
+     */
+    public function studyMaterials(): HasMany
+    {
+        return $this->hasMany(StudyMaterial::class);
+    }
+
+    /**
+     * @return HasMany<MaterialProgress, $this>
+     */
+    public function materialProgress(): HasMany
+    {
+        return $this->hasMany(MaterialProgress::class);
+    }
+
+    /**
+     * @return HasMany<MaterialFavorite, $this>
+     */
+    public function materialFavorites(): HasMany
+    {
+        return $this->hasMany(MaterialFavorite::class);
+    }
+
+    /**
+     * @return HasMany<MaterialSummary, $this>
+     */
+    public function materialSummaries(): HasMany
+    {
+        return $this->hasMany(MaterialSummary::class);
+    }
+
+    /**
+     * @return HasMany<MaterialTutorMessage, $this>
+     */
+    public function materialTutorMessages(): HasMany
+    {
+        return $this->hasMany(MaterialTutorMessage::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -93,6 +180,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

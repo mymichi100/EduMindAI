@@ -8,9 +8,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['quiz_id', 'body', 'explanation', 'position'])]
+#[Fillable(['quiz_id', 'type', 'body', 'explanation', 'position'])]
 class Question extends Model
 {
+    public const TYPE_MULTIPLE_CHOICE = 'pilihan_ganda';
+
+    public const TYPE_ESSAY = 'esai';
+
+    /**
+     * @var array<string, string>
+     */
+    public const TYPES = [
+        self::TYPE_MULTIPLE_CHOICE => 'Pilihan ganda',
+        self::TYPE_ESSAY => 'Esai',
+    ];
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->type] ?? ucfirst((string) $this->type);
+    }
+
     /**
      * @return BelongsTo<Quiz, $this>
      */

@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\ActivityLog;
+use App\Models\LoginAttempt;
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -54,13 +57,34 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        $email = (string) $this->string('email');
+        $existing = User::where('email', $email)->first();
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+            LoginAttempt::record($email, $existing?->id, false);
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'email' => 'Email atau password yang kamu masukkan tidak sesuai.',
             ]);
         }
+
+        /** @var User $user */
+        $user = Auth::user();
+
+        if (! $user->isActive()) {
+            Auth::guard('web')->logout();
+            LoginAttempt::record($email, $user->id, false);
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun ini sedang dinonaktifkan. Hubungi admin EduMindAI.',
+            ]);
+        }
+
+        $user->forceFill(['last_login_at' => now()])->save();
+
+        LoginAttempt::record($email, $user->id, true);
+        ActivityLog::record('login', 'Masuk ke aplikasi', $user, $user->id);
 
         RateLimiter::clear($this->throttleKey());
     }

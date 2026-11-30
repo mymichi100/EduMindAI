@@ -1,7 +1,18 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController as AdminAccountController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
+use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
+use App\Http\Controllers\Admin\QuizController as AdminQuizController;
+use App\Http\Controllers\Admin\SecurityController as AdminSecurityController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AiSummaryController;
 use App\Http\Controllers\AppVersionController;
+use App\Http\Controllers\MaterialActionController;
+use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -30,6 +41,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
     Route::post('/register', [RegisteredUserController::class, 'store']);
 
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+
     Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
 
@@ -37,7 +51,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/study-planner', [StudyPlannerController::class, 'index'])->name('study-planner');
 
@@ -66,7 +80,46 @@ Route::middleware('auth')->group(function () {
         Route::delete('/sessions/{session}', [StudySessionController::class, 'destroy'])->name('sessions.destroy');
     });
 
+    // Materi Belajar AI — katalog materi, generator AI, dan AI Tutor.
+    Route::prefix('materi-belajar')->name('materials.')->group(function () {
+        Route::get('/', [MaterialController::class, 'index'])->name('index');
+        Route::get('/buat', [MaterialController::class, 'create'])->name('create');
+        Route::post('/buat', [MaterialController::class, 'store'])->name('store');
+
+        Route::get('/{type}/{material}', [MaterialController::class, 'show'])
+            ->whereIn('type', ['materi', 'ai'])
+            ->name('show');
+
+        Route::post('/{type}/{material}/favorit', [MaterialActionController::class, 'toggleFavorite'])
+            ->whereIn('type', ['materi', 'ai'])
+            ->name('favorite');
+        Route::post('/{type}/{material}/progres', [MaterialActionController::class, 'updateProgress'])
+            ->whereIn('type', ['materi', 'ai'])
+            ->name('progress');
+        Route::post('/{type}/{material}/ringkasan', [MaterialActionController::class, 'summarize'])
+            ->whereIn('type', ['materi', 'ai'])
+            ->name('summary');
+        Route::post('/{type}/{material}/tanya', [MaterialActionController::class, 'ask'])
+            ->whereIn('type', ['materi', 'ai'])
+            ->name('ask');
+        Route::post('/{type}/{material}/kuis', [MaterialActionController::class, 'quiz'])
+            ->whereIn('type', ['materi', 'ai'])
+            ->name('quiz');
+        Route::post('/{type}/{material}/planner', [MaterialActionController::class, 'addToPlanner'])
+            ->whereIn('type', ['materi', 'ai'])
+            ->name('planner');
+    });
+
     Route::get('/study-analytics', [StudyAnalyticsController::class, 'index'])->name('study-analytics');
+
+    // Rangkuman AI — hanya rangkuman milik pengguna yang sedang login.
+    Route::prefix('rangkuman')->name('summaries.')->group(function () {
+        Route::get('/', [AiSummaryController::class, 'index'])->name('index');
+        Route::post('/', [AiSummaryController::class, 'store'])->name('store');
+        Route::get('/{summary}', [AiSummaryController::class, 'show'])->name('show');
+        Route::delete('/{summary}', [AiSummaryController::class, 'destroy'])->name('destroy');
+        Route::get('/{summary}/unduh', [AiSummaryController::class, 'download'])->name('download');
+    });
     Route::view('/profile', 'profile')->name('profile');
     Route::post('/profile/avatar', [ProfilePhotoController::class, 'update'])->name('profile.avatar');
     Route::delete('/profile/avatar', [ProfilePhotoController::class, 'destroy'])->name('profile.avatar.destroy');
@@ -86,4 +139,46 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+});
+
+// Admin Panel — hanya untuk akun berrole admin yang aktif.
+Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+    Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('/pengguna/create', [AdminUserController::class, 'create'])->name('users.create');
+    Route::post('/pengguna', [AdminUserController::class, 'store'])->name('users.store');
+    Route::get('/pengguna/{user}', [AdminUserController::class, 'show'])->name('users.show');
+    Route::get('/pengguna/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
+    Route::put('/pengguna/{user}', [AdminUserController::class, 'update'])->name('users.update');
+    Route::patch('/pengguna/{user}/status', [AdminUserController::class, 'toggleStatus'])->name('users.status');
+    Route::delete('/pengguna/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+    Route::get('/materi', [AdminMaterialController::class, 'index'])->name('materials.index');
+    Route::get('/materi/create', [AdminMaterialController::class, 'create'])->name('materials.create');
+    Route::post('/materi', [AdminMaterialController::class, 'store'])->name('materials.store');
+    Route::get('/materi/{material}', [AdminMaterialController::class, 'show'])->name('materials.show');
+    Route::get('/materi/{material}/edit', [AdminMaterialController::class, 'edit'])->name('materials.edit');
+    Route::put('/materi/{material}', [AdminMaterialController::class, 'update'])->name('materials.update');
+    Route::delete('/materi/{material}', [AdminMaterialController::class, 'destroy'])->name('materials.destroy');
+
+    Route::get('/kuis', [AdminQuizController::class, 'index'])->name('quizzes.index');
+    Route::get('/kuis/create', [AdminQuizController::class, 'create'])->name('quizzes.create');
+    Route::post('/kuis', [AdminQuizController::class, 'store'])->name('quizzes.store');
+    Route::get('/kuis/{quiz}', [AdminQuizController::class, 'show'])->name('quizzes.show');
+    Route::get('/kuis/{quiz}/edit', [AdminQuizController::class, 'edit'])->name('quizzes.edit');
+    Route::put('/kuis/{quiz}', [AdminQuizController::class, 'update'])->name('quizzes.update');
+    Route::delete('/kuis/{quiz}', [AdminQuizController::class, 'destroy'])->name('quizzes.destroy');
+
+    Route::get('/kuis/{quiz}/soal/create', [AdminQuestionController::class, 'create'])->name('questions.create');
+    Route::post('/kuis/{quiz}/soal', [AdminQuestionController::class, 'store'])->name('questions.store');
+    Route::get('/kuis/{quiz}/soal/{question}/edit', [AdminQuestionController::class, 'edit'])->name('questions.edit');
+    Route::put('/kuis/{quiz}/soal/{question}', [AdminQuestionController::class, 'update'])->name('questions.update');
+    Route::delete('/kuis/{quiz}/soal/{question}', [AdminQuestionController::class, 'destroy'])->name('questions.destroy');
+
+    Route::get('/keamanan', [AdminSecurityController::class, 'index'])->name('security.index');
+    Route::delete('/keamanan/pengguna/{user}/sesi', [AdminSecurityController::class, 'destroySessions'])->name('security.sessions.destroy');
+
+    Route::get('/akun', [AdminAccountController::class, 'edit'])->name('account.edit');
+    Route::put('/akun/password', [AdminAccountController::class, 'updatePassword'])->name('account.password');
 });

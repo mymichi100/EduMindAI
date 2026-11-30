@@ -23,7 +23,16 @@ class PasswordResetLinkController extends Controller
      */
     public function store(PasswordResetLinkRequest $request): RedirectResponse
     {
-        $status = Password::sendResetLink($request->only('email'));
+        try {
+            $status = Password::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            // Jangan tampilkan halaman 500 mentah jika server email sedang bermasalah.
+            report($e);
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Tautan reset password gagal dikirim. Coba lagi beberapa saat lagi.']);
+        }
 
         if ($status === Password::RESET_LINK_SENT) {
             return back()->with(

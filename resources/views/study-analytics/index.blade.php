@@ -40,15 +40,19 @@
             },
             syncPanelHeight() {
                 this.$nextTick(() => {
-                    const heights = Object.entries(this.$refs)
-                        .filter(([name, el]) => name.startsWith('panel-') && el instanceof HTMLElement)
-                        .map(([, el]) => {
+                    const heights = Array.from(this.$el.querySelectorAll('[data-chart-panel]'))
+                        .map((el) => {
+                            // Panel masih memakai [x-cloak] (display: none !important)
+                            // saat init berjalan, jadi lepaskan dulu agar bisa diukur.
+                            el.removeAttribute('x-cloak');
+
                             const previousDisplay = el.style.display;
+                            const previousVisibility = el.style.visibility;
                             el.style.display = 'block';
                             el.style.visibility = 'hidden';
                             const height = el.offsetHeight;
                             el.style.display = previousDisplay;
-                            el.style.visibility = '';
+                            el.style.visibility = previousVisibility;
                             return height;
                         });
 
@@ -167,7 +171,7 @@
                     @foreach ($indicators as $key => $indicator)
                         <div
                             x-show="indicator === '{{ $key }}'"
-                            x-ref="panel-{{ $key }}"
+                            data-chart-panel
                             x-cloak
                             x-transition:enter="transition ease-out duration-150"
                             x-transition:enter-start="opacity-0 translate-y-1"
@@ -221,6 +225,42 @@
                     :badge="null"
                 />
             @endforeach
+        </section>
+
+        {{-- Progres Materi Belajar AI --}}
+        <section class="mt-6 rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl" aria-labelledby="progres-materi">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 id="progres-materi" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
+                        <i data-lucide="book-open" class="size-4 text-brand-300"></i>
+                        Progres Materi Belajar
+                    </h2>
+                    <p class="mt-1 text-xs text-muted">Materi yang kamu buka, selesaikan, dan simpan dari halaman Materi Belajar AI.</p>
+                </div>
+                <a href="{{ route('materials.index') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink">
+                    Buka Materi Belajar
+                    <i data-lucide="arrow-right" class="size-3.5"></i>
+                </a>
+            </div>
+
+            <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                @foreach ([
+                    ['Selesai dipelajari', $materialStats['completed'], 'circle-check', 'text-emerald-200'],
+                    ['Sedang dipelajari', $materialStats['inProgress'], 'clock', 'text-amber-200'],
+                    ['Total dibuka', $materialStats['total'], 'history', 'text-sky-200'],
+                    ['Favorit', $materialStats['favorites'], 'star', 'text-brand-200'],
+                ] as [$label, $value, $icon, $tone])
+                    <div class="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-3">
+                        <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-night-950/40 {{ $tone }}">
+                            <i data-lucide="{{ $icon }}" class="size-4"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/60">{{ $label }}</p>
+                            <p class="text-base font-semibold text-ink">{{ number_format($value, 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
         </section>
     </div>
 @endsection

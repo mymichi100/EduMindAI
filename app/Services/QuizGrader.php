@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\User;
@@ -21,7 +22,10 @@ class QuizGrader
                 ->where('status', QuizAttempt::STATUS_IN_PROGRESS)
                 ->delete();
 
+            // Soal esai disimpan di bank soal admin tanpa kunci pilihan ganda,
+            // sehingga latihan otomatis hanya memakai soal pilihan ganda.
             $questionIds = $quiz->questions()
+                ->where('type', Question::TYPE_MULTIPLE_CHOICE)
                 ->inRandomOrder()
                 ->limit($questionCount)
                 ->pluck('id');

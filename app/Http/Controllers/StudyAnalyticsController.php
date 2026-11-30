@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MaterialProgress;
 use App\Models\StudyGoal;
 use App\Models\StudySession;
 use App\Models\StudyTask;
@@ -94,6 +95,14 @@ class StudyAnalyticsController extends Controller
 
         $unitLabel = $this->bucketUnit($range);
 
+        $materialEntries = $user->materialProgress()->get(['status']);
+        $materialStats = [
+            'total' => $materialEntries->count(),
+            'completed' => $materialEntries->where('status', MaterialProgress::STATUS_COMPLETED)->count(),
+            'inProgress' => $materialEntries->where('status', MaterialProgress::STATUS_IN_PROGRESS)->count(),
+            'favorites' => $user->materialFavorites()->count(),
+        ];
+
         return [
             'ranges' => self::RANGES,
             'range' => $range,
@@ -148,6 +157,7 @@ class StudyAnalyticsController extends Controller
                 ],
             ],
             'hasActivity' => $sessions->isNotEmpty() || $completedTasks->isNotEmpty() || $goals->isNotEmpty(),
+            'materialStats' => $materialStats,
             'error' => null,
         ];
     }
@@ -512,6 +522,7 @@ class StudyAnalyticsController extends Controller
                 ['label' => 'Mata Pelajaran', 'value' => '0', 'unit' => 'mapel', 'hint' => 'Statistik tidak tersedia', 'icon' => 'book-open', 'tone' => 'amber'],
             ],
             'hasActivity' => false,
+            'materialStats' => ['total' => 0, 'completed' => 0, 'inProgress' => 0, 'favorites' => 0],
             'error' => null,
         ];
     }

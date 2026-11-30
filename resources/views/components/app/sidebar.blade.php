@@ -10,8 +10,8 @@
             'label' => 'Belajar',
             'items' => [
                 ['label' => 'AI Assistant', 'icon' => 'sparkles'],
-                ['label' => 'Materi Belajar', 'icon' => 'book-open'],
-                ['label' => 'Rangkuman', 'icon' => 'notebook-pen'],
+                ['label' => 'Materi Belajar', 'icon' => 'book-open', 'href' => route('materials.index'), 'active' => request()->routeIs('materials.*')],
+                ['label' => 'Rangkuman', 'icon' => 'notebook-pen', 'href' => route('summaries.index'), 'active' => request()->routeIs('summaries.*')],
                 ['label' => 'Latihan Soal', 'icon' => 'list-checks', 'href' => route('quiz.index'), 'active' => request()->routeIs('quiz.*')],
                 ['label' => 'Statistik Belajar', 'icon' => 'chart-column', 'href' => route('study-analytics'), 'active' => request()->routeIs('study-analytics')],
                 ['label' => 'Study Planner', 'icon' => 'calendar-days', 'href' => route('study-planner'), 'active' => request()->routeIs('study-planner')],
@@ -19,10 +19,13 @@
         ],
         [
             'label' => 'Akun',
-            'items' => [
+            'items' => array_values(array_filter([
                 ['label' => 'Pengaturan', 'icon' => 'settings', 'href' => route('settings'), 'active' => request()->routeIs('settings')],
                 ['label' => 'Profil Pengguna', 'icon' => 'user-round', 'href' => route('profile'), 'active' => request()->routeIs('profile')],
-            ],
+                auth()->user()?->isAdmin()
+                    ? ['label' => 'Admin Panel', 'icon' => 'shield-check', 'href' => route('admin.dashboard'), 'active' => request()->routeIs('admin.*')]
+                    : null,
+            ])),
         ],
     ];
 @endphp
