@@ -18,7 +18,7 @@
                 const text = el ? el.value : '';
                 const done = () => {
                     this.copied = true;
-                    this.$dispatch('toast', { message: 'Rangkuman disalin ke clipboard.' });
+                    this.$dispatch('toast', { message: __t('Rangkuman disalin ke clipboard.') });
                     setTimeout(() => { this.copied = false; }, 2200);
                 };
                 if (navigator.clipboard && window.isSecureContext) {
@@ -40,10 +40,10 @@
             },
         }"
     >
-        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-muted/70">
-            <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+        <nav aria-label="{{ __('Breadcrumb') }}" class="flex flex-wrap items-center gap-1.5 text-xs text-muted/70">
+            <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Dashboard') }}</a>
             <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-            <a href="{{ route('summaries.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Rangkuman AI</a>
+            <a href="{{ route('summaries.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Rangkuman AI') }}</a>
             <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
             <span aria-current="page" class="max-w-[18rem] truncate text-brand-200">{{ $summary->title }}</span>
         </nav>
@@ -62,7 +62,7 @@
                     </span>
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1">
                         <i data-lucide="clock" class="size-3.5"></i>
-                        {{ $summary->created_at?->locale('id')->translatedFormat('d F Y, H:i') }}
+                        {{ $summary->created_at?->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}
                     </span>
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1">
                         <i data-lucide="{{ $summary->source_type === 'file' ? 'paperclip' : 'file-text' }}" class="size-3.5"></i>
@@ -75,22 +75,22 @@
                 <button type="button" x-on:click="copy()" class="{{ $secondary }}">
                     <i data-lucide="check" class="size-4 text-brand-300" x-show="copied" x-cloak></i>
                     <i data-lucide="copy" class="size-4" x-show="! copied"></i>
-                    <span x-text="copied ? 'Tersalin' : 'Salin'">Salin</span>
+                    <span x-text="copied ? __t('Tersalin') : __t('Salin')">{{ __('Salin') }}</span>
                 </button>
 
                 <a href="{{ route('summaries.download', $summary) }}" class="{{ $secondary }}">
                     <i data-lucide="download" class="size-4"></i>
-                    PDF
+                    {{ __('PDF') }}
                 </a>
 
                 <button type="button" x-on:click="confirmDelete = true" class="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-2.5 text-sm font-medium text-rose-200 outline-none transition hover:border-rose-400/40 hover:bg-rose-400/15 focus-visible:ring-2 focus-visible:ring-rose-400/60">
                     <i data-lucide="trash-2" class="size-4"></i>
-                    Hapus
+                    {{ __('Hapus') }}
                 </button>
 
                 <a href="{{ route('summaries.index') }}" class="{{ $primary }}">
                     <i data-lucide="plus" class="size-4"></i>
-                    Rangkuman Baru
+                    {{ __('Rangkuman Baru') }}
                 </a>
             </div>
         </div>
@@ -105,7 +105,7 @@
                         <span class="grid size-8 place-items-center rounded-lg bg-brand-500/15 text-brand-200 ring-1 ring-brand-400/20">
                             <i data-lucide="sparkles" class="size-4"></i>
                         </span>
-                        Ringkasan Umum
+                        {{ __('Ringkasan Umum') }}
                     </h2>
                     <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted">{{ $summary->summary ?: 'Informasi ini tidak tersedia dalam materi.' }}</p>
                 </section>
@@ -116,7 +116,7 @@
                         <span class="grid size-8 place-items-center rounded-lg bg-emerald-400/10 text-emerald-300 ring-1 ring-emerald-400/20">
                             <i data-lucide="list-checks" class="size-4"></i>
                         </span>
-                        Poin-Poin Penting
+                        {{ __('Poin-Poin Penting') }}
                     </h2>
 
                     @if (count((array) $summary->key_points) > 0)
@@ -129,7 +129,7 @@
                             @endforeach
                         </ol>
                     @else
-                        <p class="mt-3 text-sm text-muted/70">AI tidak menemukan poin penting yang bisa dipisahkan dari materi ini.</p>
+                        <p class="mt-3 text-sm text-muted/70">{{ __('AI tidak menemukan poin penting yang bisa dipisahkan dari materi ini.') }}</p>
                     @endif
                 </section>
 
@@ -139,7 +139,7 @@
                         <span class="grid size-8 place-items-center rounded-lg bg-sky-400/10 text-sky-300 ring-1 ring-sky-400/20">
                             <i data-lucide="brain-circuit" class="size-4"></i>
                         </span>
-                        Penjelasan Konsep Utama
+                        {{ __('Penjelasan Konsep Utama') }}
                     </h2>
 
                     @if (count((array) $summary->concepts) > 0)
@@ -152,7 +152,7 @@
                             @endforeach
                         </div>
                     @else
-                        <p class="mt-3 text-sm text-muted/70">Tidak ada konsep khusus yang dijelaskan dalam materi.</p>
+                        <p class="mt-3 text-sm text-muted/70">{{ __('Tidak ada konsep khusus yang dijelaskan dalam materi.') }}</p>
                     @endif
                 </section>
 
@@ -161,7 +161,7 @@
                     <div aria-hidden="true" class="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-brand-500/20 blur-3xl"></div>
                     <h2 id="kesimpulan" class="relative flex items-center gap-2 text-base font-semibold tracking-tight text-brand-100">
                         <i data-lucide="flag" class="size-4 text-brand-300"></i>
-                        Kesimpulan
+                        {{ __('Kesimpulan') }}
                     </h2>
                     <p class="relative mt-2.5 whitespace-pre-line text-sm leading-relaxed text-brand-100/80">
                         {{ $summary->conclusion ?: 'Informasi ini tidak tersedia dalam materi.' }}
@@ -176,7 +176,7 @@
                         <span class="grid size-8 place-items-center rounded-lg bg-amber-400/10 text-amber-300 ring-1 ring-amber-400/20">
                             <i data-lucide="book-marked" class="size-4"></i>
                         </span>
-                        Istilah Penting
+                        {{ __('Istilah Penting') }}
                     </h2>
 
                     @if (count((array) $summary->terms) > 0)
@@ -189,36 +189,36 @@
                             @endforeach
                         </dl>
                     @else
-                        <p class="mt-3 text-sm text-muted/70">Tidak ada istilah khusus dalam materi ini.</p>
+                        <p class="mt-3 text-sm text-muted/70">{{ __('Tidak ada istilah khusus dalam materi ini.') }}</p>
                     @endif
                 </section>
 
                 {{-- Info sumber --}}
                 <section class="{{ $card }}" aria-labelledby="info-rangkuman">
-                    <h2 id="info-rangkuman" class="text-base font-semibold tracking-tight text-ink">Info Rangkuman</h2>
+                    <h2 id="info-rangkuman" class="text-base font-semibold tracking-tight text-ink">{{ __('Info Rangkuman') }}</h2>
                     <dl class="mt-3 space-y-2.5 text-xs">
                         <div class="flex items-center justify-between gap-3 border-b border-white/5 pb-2.5">
-                            <dt class="text-muted/70">Sumber</dt>
+                            <dt class="text-muted/70">{{ __('Sumber') }}</dt>
                             <dd class="text-right text-ink">{{ $summary->source_type === 'file' ? 'File '.(str_contains(mb_strtolower((string) $summary->source_file_name), '.pdf') ? 'PDF' : 'TXT') : 'Teks tempel' }}</dd>
                         </div>
                         @if ($summary->source_file_size)
                             <div class="flex items-center justify-between gap-3 border-b border-white/5 pb-2.5">
-                                <dt class="text-muted/70">Ukuran file</dt>
+                                <dt class="text-muted/70">{{ __('Ukuran file') }}</dt>
                                 <dd class="text-ink">{{ number_format($summary->source_file_size / 1024, 0, ',', '.') }} KB</dd>
                             </div>
                         @endif
                         <div class="flex items-center justify-between gap-3 border-b border-white/5 pb-2.5">
-                            <dt class="text-muted/70">Panjang rangkuman</dt>
+                            <dt class="text-muted/70">{{ __('Panjang rangkuman') }}</dt>
                             <dd class="text-ink">{{ $summary->lengthLabel() }}</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="text-muted/70">Dibuat</dt>
-                            <dd class="text-right text-ink">{{ $summary->created_at?->locale('id')->translatedFormat('d M Y, H:i') }}</dd>
+                            <dt class="text-muted/70">{{ __('Dibuat') }}</dt>
+                            <dd class="text-right text-ink">{{ $summary->created_at?->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}</dd>
                         </div>
                     </dl>
                     <p class="mt-3 flex items-start gap-1.5 rounded-lg border border-white/5 bg-white/[0.02] px-2.5 py-2 text-[0.68rem] leading-relaxed text-muted/60">
                         <i data-lucide="info" class="mt-0.5 size-3.5 shrink-0"></i>
-                        Rangkuman dibuat AI berdasarkan materi yang kamu berikan. Periksa kembali bagian yang penting.
+                        {{ __('Rangkuman dibuat AI berdasarkan materi yang kamu berikan. Periksa kembali bagian yang penting.') }}
                     </p>
                 </section>
             </aside>
@@ -242,20 +242,20 @@
                         <i data-lucide="triangle-alert" class="size-5"></i>
                     </span>
                     <div class="min-w-0">
-                        <h2 id="judul-hapus-rangkuman" class="text-sm font-semibold text-ink">Hapus rangkuman ini?</h2>
+                        <h2 id="judul-hapus-rangkuman" class="text-sm font-semibold text-ink">{{ __('Hapus rangkuman ini?') }}</h2>
                         <p class="mt-1 text-xs leading-relaxed text-muted">Rangkuman &ldquo;{{ $summary->title }}&rdquo; akan dihapus permanen dan tidak bisa dikembalikan.</p>
                     </div>
                 </div>
                 <div class="mt-5 flex justify-end gap-2">
                     <button type="button" x-on:click="confirmDelete = false" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-muted transition hover:text-ink">
-                        Batal
+                        {{ __('Batal') }}
                     </button>
                     <form method="POST" action="{{ route('summaries.destroy', $summary) }}">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/90 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500">
                             <i data-lucide="trash-2" class="size-3.5"></i>
-                            Hapus
+                            {{ __('Hapus') }}
                         </button>
                     </form>
                 </div>

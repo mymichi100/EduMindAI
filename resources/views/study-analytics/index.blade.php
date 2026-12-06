@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Statistik Belajar')
+@section('title', __('Statistik Belajar'))
 
 @php
     $indicatorOrder = array_keys($indicators);
@@ -69,17 +69,17 @@
             <div class="h-full w-full animate-pulse bg-linear-to-r from-brand-400 via-brand-300 to-brand-400"></div>
         </div>
 
-        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-            <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+        <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+            <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Dashboard') }}</a>
             <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-            <span aria-current="page" class="text-brand-200">Statistik Belajar</span>
+            <span aria-current="page" class="text-brand-200">{{ __('Statistik Belajar') }}</span>
         </nav>
 
         <header class="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-                <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Statistik Belajar</h1>
+                <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ __('Statistik Belajar') }}</h1>
                 <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-                    Satu grafik untuk aktivitas belajar, mata pelajaran, tugas, dan target belajar. Pilih indikator dan rentang waktu tanpa berpindah halaman.
+                    {{ __('Satu grafik untuk aktivitas belajar, mata pelajaran, tugas, dan target belajar. Pilih indikator dan rentang waktu tanpa berpindah halaman.') }}
                 </p>
                 <p class="mt-2 inline-flex items-center gap-1.5 text-xs text-muted/70">
                     <i data-lucide="calendar-days" class="size-3.5 text-brand-300"></i>
@@ -87,7 +87,7 @@
                 </p>
             </div>
 
-            <nav aria-label="Filter waktu statistik" class="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border border-white/10 bg-night-800/60 p-1 backdrop-blur-xl">
+            <nav aria-label="{{ __('Filter waktu statistik') }}" class="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border border-white/10 bg-night-800/60 p-1 backdrop-blur-xl">
                 @foreach ($rangeNavigations as $navigation)
                     <a
                         href="{{ route('study-analytics', ['range' => $navigation['value']]) }}"
@@ -109,21 +109,21 @@
         @endif
 
         @if (! $hasActivity && ! $error)
-            <section aria-label="Belum ada aktivitas belajar" class="mt-6 flex flex-col gap-4 rounded-3xl border border-brand-400/20 bg-brand-500/[0.06] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <section aria-label="{{ __('Belum ada aktivitas belajar') }}" class="mt-6 flex flex-col gap-4 rounded-3xl border border-brand-400/20 bg-brand-500/[0.06] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div class="flex items-start gap-3">
                     <span class="grid size-11 shrink-0 place-items-center rounded-2xl border border-brand-400/20 bg-brand-500/10 text-brand-200">
                         <i data-lucide="sparkles" class="size-5"></i>
                     </span>
                     <div>
-                        <h2 class="text-sm font-semibold text-ink">Statistik masih kosong</h2>
+                        <h2 class="text-sm font-semibold text-ink">{{ __('Statistik masih kosong') }}</h2>
                         <p class="mt-1 max-w-xl text-xs leading-relaxed text-muted">
-                            Belum ada sesi fokus, tugas selesai, atau target pada rentang ini. Tambahkan aktivitas di Study Planner agar statistik mulai terisi.
+                            {{ __('Belum ada sesi fokus, tugas selesai, atau target pada rentang ini. Tambahkan aktivitas di Study Planner agar statistik mulai terisi.') }}
                         </p>
                     </div>
                 </div>
 
                 <a href="{{ route('study-planner') }}" class="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
-                    Buka Study Planner
+                    {{ __('Buka Study Planner') }}
                     <i data-lucide="arrow-right" class="size-4"></i>
                 </a>
             </section>
@@ -138,7 +138,7 @@
                             <i data-lucide="chart-column" class="size-5"></i>
                         </span>
                         <div class="min-w-0">
-                            <h2 id="grafik-statistik" class="text-base font-semibold tracking-tight text-ink">Grafik Statistik Belajar</h2>
+                            <h2 id="grafik-statistik" class="text-base font-semibold tracking-tight text-ink">{{ __('Grafik Statistik Belajar') }}</h2>
                             <p class="mt-0.5 text-xs text-muted">{{ $rangeLabel }} · {{ $rangeDescription }}</p>
                         </div>
                     </div>
@@ -149,7 +149,7 @@
                     </span>
                 </div>
 
-                <div role="group" aria-label="Pilih indikator grafik" class="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-night-900/50 p-1.5 sm:grid-cols-4">
+                <div role="group" aria-label="{{ __('Pilih indikator grafik') }}" class="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-night-900/50 p-1.5 sm:grid-cols-4">
                     @foreach ($indicators as $key => $indicator)
                         <button
                             type="button"
@@ -212,7 +212,7 @@
         </section>
 
         {{-- Ringkasan --}}
-        <section aria-label="Ringkasan statistik belajar" class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="{{ __('Ringkasan statistik belajar') }}" class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ($cards as $card)
                 <x-app.stat-card
                     :label="$card['label']"
@@ -233,12 +233,12 @@
                 <div>
                     <h2 id="progres-materi" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="book-open" class="size-4 text-brand-300"></i>
-                        Progres Materi Belajar
+                        {{ __('Progres Materi Belajar') }}
                     </h2>
-                    <p class="mt-1 text-xs text-muted">Materi yang kamu buka, selesaikan, dan simpan dari halaman Materi Belajar AI.</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Materi yang kamu buka, selesaikan, dan simpan dari halaman Materi Belajar AI.') }}</p>
                 </div>
                 <a href="{{ route('materials.index') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink">
-                    Buka Materi Belajar
+                    {{ __('Buka Materi Belajar') }}
                     <i data-lucide="arrow-right" class="size-3.5"></i>
                 </a>
             </div>

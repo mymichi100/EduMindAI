@@ -12,6 +12,8 @@
 
     @include('partials.theme-script')
 
+    @include('partials.locale-script')
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-night-950 font-sans text-ink">
@@ -49,7 +51,7 @@
         >
             <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/95 px-5 py-4 text-sm text-ink shadow-[0_25px_70px_-25px_rgba(0,0,0,0.95)]">
                 <span class="size-4 animate-spin rounded-full border-2 border-brand-400/30 border-t-brand-300"></span>
-                Memproses...
+                {{ __('Memproses...') }}
             </div>
         </div>
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
@@ -78,7 +80,7 @@
                     <button
                         type="button"
                         x-on:click="sidebarOpen = true"
-                        aria-label="Buka menu admin"
+                        aria-label="{{ __('Buka menu admin') }}"
                         class="grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:hidden"
                     >
                         <i data-lucide="menu" class="size-5"></i>
@@ -98,7 +100,7 @@
                         class="hidden items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:inline-flex"
                     >
                         <i data-lucide="arrow-up-right" class="size-4"></i>
-                        Lihat Situs
+                        {{ __('Lihat Situs') }}
                     </a>
 
                     <div class="relative shrink-0" x-on:click.outside="profileOpen = false">
@@ -115,7 +117,7 @@
                             </span>
                             <span class="hidden min-w-0 flex-1 text-left leading-tight sm:block">
                                 <span class="block truncate text-xs font-semibold text-ink">{{ auth()->user()->name }}</span>
-                                <span class="mt-0.5 block truncate text-[0.62rem] font-medium uppercase tracking-[0.1em] text-brand-300">Admin</span>
+                                <span class="mt-0.5 block truncate text-[0.62rem] font-medium uppercase tracking-[0.1em] text-brand-300">{{ __('Admin') }}</span>
                             </span>
                             <i data-lucide="chevron-down" class="size-4 shrink-0 transition" x-bind:class="profileOpen ? 'rotate-180' : ''"></i>
                         </button>
@@ -138,14 +140,14 @@
                             </a>
                             <a href="{{ route('dashboard') }}" role="menuitem" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-muted transition hover:bg-white/5 hover:text-ink">
                                 <i data-lucide="arrow-up-right" class="size-4"></i>
-                                Kembali ke Aplikasi
+                                {{ __('Kembali ke Aplikasi') }}
                             </a>
 
                             <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-white/5 pt-1">
                                 @csrf
                                 <button type="submit" role="menuitem" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-rose-300 transition hover:bg-rose-400/10">
                                     <i data-lucide="log-out" class="size-4"></i>
-                                    Keluar
+                                    {{ __('Keluar') }}
                                 </button>
                             </form>
                         </div>
@@ -180,7 +182,7 @@
         >
             <div role="status" aria-live="polite" class="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-brand-400/25 bg-night-800/95 px-4 py-3 text-sm text-brand-100 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl">
                 <i data-lucide="sparkles" class="size-4 shrink-0 text-brand-300"></i>
-                <span x-text="toastMessage">Fitur sedang dalam pengembangan</span>
+                <span x-text="toastMessage">{{ __('Fitur sedang dalam pengembangan') }}</span>
             </div>
         </div>
     </div>

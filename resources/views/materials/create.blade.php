@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Materi AI')
+@section('title', __('Buat Materi AI'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
@@ -11,16 +11,16 @@
 
 @section('content')
     <div x-data="{ submitting: false }">
-        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-            <a href="{{ route('materials.index') }}" class="rounded transition hover:text-ink">Materi Belajar</a>
+        <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+            <a href="{{ route('materials.index') }}" class="rounded transition hover:text-ink">{{ __('Materi Belajar') }}</a>
             <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-            <span aria-current="page" class="text-brand-200">Buat Materi AI</span>
+            <span aria-current="page" class="text-brand-200">{{ __('Buat Materi AI') }}</span>
         </nav>
 
         <div class="mt-3">
-            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Buat Materi dengan AI</h2>
+            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ __('Buat Materi dengan AI') }}</h2>
             <p class="mt-1 max-w-2xl text-sm text-muted">
-                Pilih mata pelajaran, jenjang, dan topik yang ingin dipelajari. AI akan menyusun penjelasan, contoh soal, dan kesimpulan sesuai tingkat pemahamanmu.
+                {{ __('Pilih mata pelajaran, jenjang, dan topik yang ingin dipelajari. AI akan menyusun penjelasan, contoh soal, dan kesimpulan sesuai tingkat pemahamanmu.') }}
             </p>
         </div>
 
@@ -35,15 +35,15 @@
             <div class="{{ $card }} space-y-4 lg:col-span-2">
                 <h3 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                     <i data-lucide="sparkles" class="size-4 text-brand-300"></i>
-                    Detail permintaan
+                    {{ __('Detail permintaan') }}
                 </h3>
 
                 <div>
                     <label for="material_category_id" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                        Mata pelajaran <span class="text-rose-300" aria-hidden="true">*</span>
+                        {{ __('Mata pelajaran') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="material_category_id" name="material_category_id" required class="{{ $input }} @error('material_category_id') border-rose-400/60 @enderror">
-                        <option value="">Pilih mata pelajaran</option>
+                        <option value="">{{ __('Pilih mata pelajaran') }}</option>
                         @foreach ($categories as $category)
                             <option value="{{ $category->id }}" @selected((int) old('material_category_id') === $category->id)>{{ $category->name }}</option>
                         @endforeach
@@ -55,21 +55,21 @@
 
                 <x-app.input
                     name="topic"
-                    label="Topik yang ingin dipelajari"
+                    label="{{ __('Topik yang ingin dipelajari') }}"
                     :value="old('topic')"
-                    placeholder="Contoh: Persamaan linear dua variabel"
+                    placeholder="{{ __('Contoh: Persamaan linear dua variabel') }}"
                     required
                     maxlength="150"
-                    hint="Semakin spesifik topiknya, semakin fokus materi yang dibuat AI."
+                    hint="{{ __('Semakin spesifik topiknya, semakin fokus materi yang dibuat AI.') }}"
                 />
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="grade_level" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                            Jenjang pendidikan <span class="text-rose-300" aria-hidden="true">*</span>
+                            {{ __('Jenjang pendidikan') }} <span class="text-rose-300" aria-hidden="true">*</span>
                         </label>
                         <select id="grade_level" name="grade_level" required class="{{ $input }} @error('grade_level') border-rose-400/60 @enderror">
-                            <option value="">Pilih jenjang</option>
+                            <option value="">{{ __('Pilih jenjang') }}</option>
                             @foreach ($gradeLevels as $value => $label)
                                 <option value="{{ $value }}" @selected(old('grade_level') === $value)>{{ $label }}</option>
                             @endforeach
@@ -80,9 +80,9 @@
                     </div>
 
                     <div>
-                        <label for="class_level" class="mb-1.5 block text-xs font-medium text-muted">Kelas</label>
+                        <label for="class_level" class="mb-1.5 block text-xs font-medium text-muted">{{ __('Kelas') }}</label>
                         <select id="class_level" name="class_level" class="{{ $input }} @error('class_level') border-rose-400/60 @enderror">
-                            <option value="">Semua kelas</option>
+                            <option value="">{{ __('Semua kelas') }}</option>
                             @for ($class = 1; $class <= 12; $class++)
                                 <option value="Kelas {{ $class }}" @selected(old('class_level') === 'Kelas '.$class)>Kelas {{ $class }}</option>
                             @endfor
@@ -98,7 +98,7 @@
                 <div class="{{ $card }} space-y-3">
                     <h3 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="layers" class="size-4 text-brand-300"></i>
-                        Kedalaman materi
+                        {{ __('Kedalaman materi') }}
                     </h3>
 
                     @foreach ($depths as $value => $label)
@@ -124,7 +124,7 @@
                 <div class="{{ $card }} space-y-2">
                     <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted/70">
                         <i data-lucide="info" class="size-3.5"></i>
-                        Yang akan dibuat AI
+                        {{ __('Yang akan dibuat AI') }}
                     </p>
                     <ul class="space-y-1.5 text-xs leading-relaxed text-muted">
                         @foreach (['Pengertian dan konsep dasar', 'Pembahasan setiap subbab', 'Contoh penerapan sehari-hari', 'Contoh soal + pembahasan', 'Poin penting dan kesimpulan'] as $item)
@@ -138,10 +138,10 @@
             </div>
 
             <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end lg:col-span-3">
-                <a href="{{ route('materials.index') }}" class="{{ $secondary }}">Batal</a>
+                <a href="{{ route('materials.index') }}" class="{{ $secondary }}">{{ __('Batal') }}</a>
                 <button type="submit" class="{{ $primary }}" x-bind:disabled="submitting">
                     <i data-lucide="sparkles" class="size-4"></i>
-                    <span x-text="submitting ? 'AI sedang menyusun materi...' : 'Buat Materi'">Buat Materi</span>
+                    <span x-text="submitting ? __t('AI sedang menyusun materi...') : __t('Buat Materi')">{{ __('Buat Materi') }}</span>
                 </button>
             </div>
         </form>
@@ -159,8 +159,8 @@
                 <span class="mx-auto grid size-12 place-items-center rounded-2xl border border-brand-400/30 bg-brand-500/15 text-brand-200">
                     <i data-lucide="sparkles" class="size-6 animate-pulse"></i>
                 </span>
-                <p class="mt-4 text-sm font-semibold text-ink">AI sedang menyusun materimu...</p>
-                <p class="mt-1 text-xs leading-relaxed text-muted">Proses ini biasanya membutuhkan beberapa detik. Jangan tutup halaman ini.</p>
+                <p class="mt-4 text-sm font-semibold text-ink">{{ __('AI sedang menyusun materimu...') }}</p>
+                <p class="mt-1 text-xs leading-relaxed text-muted">{{ __('Proses ini biasanya membutuhkan beberapa detik. Jangan tutup halaman ini.') }}</p>
                 <div class="mx-auto mt-4 h-1.5 w-40 overflow-hidden rounded-full bg-white/10">
                     <div class="h-full w-1/2 animate-pulse rounded-full bg-linear-to-r from-brand-400 to-brand-600"></div>
                 </div>

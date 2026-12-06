@@ -54,7 +54,7 @@ class User extends Authenticatable
 
     public function roleLabel(): string
     {
-        return self::ROLES[$this->role] ?? ucfirst((string) $this->role);
+        return __(self::ROLES[$this->role] ?? ucfirst((string) $this->role));
     }
 
     public function avatarUrl(): ?string
@@ -124,6 +124,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<Conversation, $this>
+     */
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class);
+    }
+
+    /**
      * @return HasMany<AiSummary, $this>
      */
     public function aiSummaries(): HasMany
@@ -169,6 +177,16 @@ class User extends Authenticatable
     public function materialTutorMessages(): HasMany
     {
         return $this->hasMany(MaterialTutorMessage::class);
+    }
+
+    /**
+     * Percakapan WhatsApp CS yang sedang ditangani admin ini.
+     *
+     * @return HasMany<WhatsappConversation, $this>
+     */
+    public function whatsappConversations(): HasMany
+    {
+        return $this->hasMany(WhatsappConversation::class, 'assigned_admin_id');
     }
 
     /**

@@ -38,7 +38,7 @@
 
 @if ($count === 0)
     <p class="mt-4 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-8 text-center text-xs text-muted">
-        Belum ada data untuk ditampilkan pada periode ini.
+        {{ __('Belum ada data untuk ditampilkan pada periode ini.') }}
     </p>
 @else
     <div>

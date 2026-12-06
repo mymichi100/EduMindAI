@@ -61,12 +61,12 @@ class LearningMaterial extends Model
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+        return __(self::STATUSES[$this->status] ?? ucfirst((string) $this->status));
     }
 
     public function gradeLevelLabel(): string
     {
-        return self::GRADE_LEVELS[$this->grade_level] ?? '—';
+        return __(self::GRADE_LEVELS[$this->grade_level] ?? '—');
     }
 
     public function documentUrl(): ?string

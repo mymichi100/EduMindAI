@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Study Planner')
+@section('title', __('Study Planner'))
 
 @php
     $formatMinutes = function (int $minutes): string {
@@ -39,7 +39,7 @@
             return ['label' => 'Deadline besok', 'class' => 'text-sky-300'];
         }
 
-        return ['label' => 'Deadline '.$task->due_date->locale('id')->translatedFormat('d M Y'), 'class' => 'text-muted'];
+        return ['label' => 'Deadline '.$task->due_date->locale(app()->getLocale())->translatedFormat('d M Y'), 'class' => 'text-muted'];
     };
 
     $goalState = function ($goal) use ($today): array {
@@ -82,99 +82,99 @@
         x-data="studyPlanner({{ json_encode(['tab' => $tab]) }})"
         x-on:keydown.escape.window="detail = null; deleteTarget = null"
     >
-        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-            <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+        <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+            <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Dashboard') }}</a>
             <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-            <span aria-current="page" class="text-brand-200">Study Planner</span>
+            <span aria-current="page" class="text-brand-200">{{ __('Study Planner') }}</span>
         </nav>
 
         <header class="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-                <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Study Planner</h1>
+                <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ __('Study Planner') }}</h1>
                 <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-                    Atur jadwal, tugas, target, dan aktivitas belajarmu dalam satu tempat.
+                    {{ __('Atur jadwal, tugas, target, dan aktivitas belajarmu dalam satu tempat.') }}
                 </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-muted">
                     <i data-lucide="calendar-days" class="size-3.5 text-brand-300"></i>
-                    {{ $today->locale('id')->translatedFormat('l, d F Y') }}
+                    {{ $today->locale(app()->getLocale())->translatedFormat('l, d F Y') }}
                 </span>
                 <a
                     href="{{ route('study-analytics') }}"
                     class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-muted transition hover:border-brand-400/40 hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                 >
                     <i data-lucide="chart-column" class="size-3.5 text-brand-300"></i>
-                    Statistik Belajar
+                    {{ __('Statistik Belajar') }}
                 </a>
             </div>
         </header>
 
         {{-- Tombol tambah utama --}}
-        <section aria-label="Aksi cepat" class="mt-5 flex flex-wrap gap-2.5">
+        <section aria-label="{{ __('Aksi cepat') }}" class="mt-5 flex flex-wrap gap-2.5">
             <a
                 href="{{ route('study-planner.schedules.create', ['date' => $selectedDate->toDateString()]) }}"
                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_18px_40px_-18px_rgba(124,58,237,0.9)] transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
             >
                 <i data-lucide="plus" class="size-4"></i>
-                Tambah Jadwal
+                {{ __('Tambah Jadwal') }}
             </a>
             <a href="{{ route('study-planner.tasks.create') }}" class="{{ $secondaryButton }}">
                 <i data-lucide="plus" class="size-4"></i>
-                Tambah Tugas
+                {{ __('Tambah Tugas') }}
             </a>
             <a href="{{ route('study-planner.goals.create') }}" class="{{ $secondaryButton }}">
                 <i data-lucide="plus" class="size-4"></i>
-                Tambah Target
+                {{ __('Tambah Target') }}
             </a>
             <a href="{{ route('study-planner.sessions.create') }}" class="{{ $secondaryButton }}">
                 <i data-lucide="plus" class="size-4"></i>
-                Catat Aktivitas
+                {{ __('Catat Aktivitas') }}
             </a>
         </section>
 
         {{-- Ringkasan --}}
-        <section aria-label="Ringkasan Study Planner" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="{{ __('Ringkasan Study Planner') }}" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <x-app.stat-card
-                label="Jadwal Hari Ini"
+                label="{{ __('Jadwal Hari Ini') }}"
                 :value="$summary['today_schedules']"
                 unit="jadwal"
                 icon="calendar-days"
-                hint="Jadwal belajar pada hari ini"
+                hint="{{ __('Jadwal belajar pada hari ini') }}"
                 hint-icon="clock"
                 tone="brand"
                 :badge="null"
             />
 
             <x-app.stat-card
-                label="Tugas Belum Selesai"
+                label="{{ __('Tugas Belum Selesai') }}"
                 :value="$summary['pending_tasks']"
                 unit="tugas"
                 icon="list-checks"
-                hint="Termasuk tugas yang sedang dikerjakan"
+                hint="{{ __('Termasuk tugas yang sedang dikerjakan') }}"
                 hint-icon="list-checks"
                 tone="amber"
                 :badge="null"
             />
 
             <x-app.stat-card
-                label="Tugas Selesai"
+                label="{{ __('Tugas Selesai') }}"
                 :value="$summary['completed_tasks']"
                 unit="tugas"
                 icon="circle-check"
-                hint="Total tugas yang sudah tuntas"
+                hint="{{ __('Total tugas yang sudah tuntas') }}"
                 hint-icon="circle-check"
                 tone="emerald"
                 :badge="null"
             />
 
             <x-app.stat-card
-                label="Target Belajar"
+                label="{{ __('Target Belajar') }}"
                 :value="$summary['active_goals']"
                 unit="target"
                 icon="target"
-                hint="Target aktif yang sedang berjalan"
+                hint="{{ __('Target aktif yang sedang berjalan') }}"
                 hint-icon="target"
                 tone="sky"
                 :badge="null"
@@ -182,7 +182,7 @@
         </section>
 
         {{-- Tab --}}
-        <div role="tablist" aria-label="Bagian Study Planner" class="mt-6 flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-night-800/40 p-1.5 backdrop-blur-xl">
+        <div role="tablist" aria-label="{{ __('Bagian Study Planner') }}" class="mt-6 flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-night-800/40 p-1.5 backdrop-blur-xl">
             @foreach ($tabs as $item)
                 <button
                     type="button"
@@ -203,7 +203,7 @@
         <div
             x-show="tab === 'jadwal'"
             role="tabpanel"
-            aria-label="Jadwal belajar"
+            aria-label="{{ __('Jadwal belajar') }}"
             @if ($tab !== 'jadwal') x-cloak @endif
             class="mt-5"
         >
@@ -216,16 +216,16 @@
                         </div>
 
                         <div class="flex items-center gap-1.5">
-                            <a href="{{ route('study-planner', ['tab' => 'jadwal', 'month' => $previousMonth]) }}" class="{{ $iconButton }}" aria-label="Bulan sebelumnya">
+                            <a href="{{ route('study-planner', ['tab' => 'jadwal', 'month' => $previousMonth]) }}" class="{{ $iconButton }}" aria-label="{{ __('Bulan sebelumnya') }}">
                                 <i data-lucide="chevron-left" class="size-4"></i>
                             </a>
                             <a
                                 href="{{ route('study-planner', ['tab' => 'jadwal', 'month' => $today->format('Y-m'), 'date' => $today->toDateString()]) }}"
                                 class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[0.68rem] font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                             >
-                                Hari ini
+                                {{ __('Hari ini') }}
                             </a>
-                            <a href="{{ route('study-planner', ['tab' => 'jadwal', 'month' => $nextMonth]) }}" class="{{ $iconButton }}" aria-label="Bulan berikutnya">
+                            <a href="{{ route('study-planner', ['tab' => 'jadwal', 'month' => $nextMonth]) }}" class="{{ $iconButton }}" aria-label="{{ __('Bulan berikutnya') }}">
                                 <i data-lucide="chevron-right" class="size-4"></i>
                             </a>
                         </div>
@@ -274,11 +274,11 @@
                 <section class="rounded-3xl border border-white/10 bg-night-800/50 p-5 shadow-[0_25px_70px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl lg:col-span-2">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <h2 class="text-base font-semibold tracking-tight text-ink">Jadwal Tanggal</h2>
-                            <p class="mt-0.5 text-xs text-muted">{{ $selectedDate->locale('id')->translatedFormat('l, d F Y') }}</p>
+                            <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Jadwal Tanggal') }}</h2>
+                            <p class="mt-0.5 text-xs text-muted">{{ $selectedDate->locale(app()->getLocale())->translatedFormat('l, d F Y') }}</p>
                         </div>
 
-                        <a href="{{ route('study-planner.schedules.create', ['date' => $selectedDate->toDateString()]) }}" class="{{ $iconButton }}" aria-label="Tambah jadwal pada tanggal ini">
+                        <a href="{{ route('study-planner.schedules.create', ['date' => $selectedDate->toDateString()]) }}" class="{{ $iconButton }}" aria-label="{{ __('Tambah jadwal pada tanggal ini') }}">
                             <i data-lucide="plus" class="size-4"></i>
                         </a>
                     </div>
@@ -286,8 +286,8 @@
                     @if ($daySchedules->isEmpty())
                         <x-app.empty-state
                             icon="calendar-days"
-                            title="Belum ada jadwal"
-                            description="Tambahkan jadwal belajar untuk tanggal ini agar harimu lebih terarah."
+                            title="{{ __('Belum ada jadwal') }}"
+                            description="{{ __('Tambahkan jadwal belajar untuk tanggal ini agar harimu lebih terarah.') }}"
                         />
                     @else
                         <ol class="mt-4 space-y-3">
@@ -321,7 +321,7 @@
                                                     class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[0.65rem] font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                                                 >
                                                     <i data-lucide="eye" class="size-3"></i>
-                                                    Detail
+                                                    {{ __('Detail') }}
                                                 </button>
                                                 <a
                                                     href="{{ route('study-planner.schedules.edit', $schedule) }}"
@@ -352,9 +352,9 @@
                 <div>
                     <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="chart-column" class="size-4.5 text-brand-300"></i>
-                        Progress Mingguan
+                        {{ __('Progress Mingguan') }}
                     </h2>
-                    <p class="mt-1 text-xs text-muted">Waktu belajar dibandingkan jadwal minggu ini.</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Waktu belajar dibandingkan jadwal minggu ini.') }}</p>
 
                     <div class="mt-4 flex items-end justify-between gap-3">
                         <p class="text-4xl font-semibold tracking-tight text-white tabular-nums">
@@ -371,7 +371,7 @@
 
                     <div
                         role="progressbar"
-                        aria-label="Progress waktu belajar minggu ini"
+                        aria-label="{{ __('Progress waktu belajar minggu ini') }}"
                         aria-valuenow="{{ $summary['weekly_progress'] }}"
                         aria-valuemin="0"
                         aria-valuemax="100"
@@ -381,7 +381,7 @@
                     </div>
                 </div>
 
-                <div role="img" aria-label="Durasi belajar harian selama minggu ini">
+                <div role="img" aria-label="{{ __('Durasi belajar harian selama minggu ini') }}">
                     <div class="grid grid-cols-7 items-end gap-1.5">
                         @foreach ($weeklyDays as $day)
                             @php
@@ -412,7 +412,7 @@
         <div
             x-show="tab === 'tugas'"
             role="tabpanel"
-            aria-label="Manajemen tugas"
+            aria-label="{{ __('Manajemen tugas') }}"
             @if ($tab !== 'tugas') x-cloak @endif
             class="mt-5"
         >
@@ -442,7 +442,7 @@
 
                         @if ($columnTasks->isEmpty())
                             <div class="mt-4 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-6 text-center">
-                                <p class="text-xs text-muted/70">Belum ada tugas di kolom ini.</p>
+                                <p class="text-xs text-muted/70">{{ __('Belum ada tugas di kolom ini.') }}</p>
                             </div>
                         @else
                             <ul class="mt-4 space-y-3">
@@ -475,7 +475,7 @@
 
                                         @if ($task->assigned_date)
                                             <p class="mt-1 text-[0.62rem] text-muted/60">
-                                                Diberikan {{ $task->assigned_date->locale('id')->translatedFormat('d M Y') }}
+                                                Diberikan {{ $task->assigned_date->locale(app()->getLocale())->translatedFormat('d M Y') }}
                                             </p>
                                         @endif
 
@@ -494,7 +494,7 @@
                                                         class="inline-flex items-center gap-1 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-2 py-1 text-[0.64rem] font-medium text-emerald-300 transition hover:bg-emerald-400/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                                                     >
                                                         <i data-lucide="check" class="size-3"></i>
-                                                        Tandai Selesai
+                                                        {{ __('Tandai Selesai') }}
                                                     </button>
                                                 </form>
                                             @else
@@ -507,7 +507,7 @@
                                                         class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[0.64rem] font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                                                     >
                                                         <i data-lucide="square" class="size-3"></i>
-                                                        Buka Lagi
+                                                        {{ __('Buka Lagi') }}
                                                     </button>
                                                 </form>
                                             @endif
@@ -522,7 +522,7 @@
                                                         class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[0.64rem] font-medium text-muted transition hover:border-amber-300/30 hover:text-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
                                                     >
                                                         <i data-lucide="play" class="size-3"></i>
-                                                        Mulai
+                                                        {{ __('Mulai') }}
                                                     </button>
                                                 </form>
                                             @endif
@@ -551,7 +551,7 @@
 
                         <a href="{{ route('study-planner.tasks.create') }}" class="mt-auto inline-flex items-center justify-center gap-1.5 pt-4 text-[0.7rem] font-medium text-brand-200 transition hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
                             <i data-lucide="plus" class="size-3.5"></i>
-                            Tambah tugas
+                            {{ __('Tambah tugas') }}
                         </a>
                     </section>
                 @endforeach
@@ -562,21 +562,21 @@
         <div
             x-show="tab === 'target'"
             role="tabpanel"
-            aria-label="Target belajar"
+            aria-label="{{ __('Target belajar') }}"
             @if ($tab !== 'target') x-cloak @endif
             class="mt-5"
         >
             <div class="flex flex-wrap items-start justify-between gap-3 rounded-3xl border border-white/10 bg-night-800/40 p-5 backdrop-blur-xl">
                 <div>
-                    <h2 class="text-base font-semibold tracking-tight text-ink">Target Belajar</h2>
+                    <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Target Belajar') }}</h2>
                     <p class="mt-1 max-w-2xl text-xs leading-relaxed text-muted">
-                        Progres dihitung otomatis dari durasi sesi belajar atau tugas yang selesai pada periode target.
+                        {{ __('Progres dihitung otomatis dari durasi sesi belajar atau tugas yang selesai pada periode target.') }}
                     </p>
                 </div>
 
                 <a href="{{ route('study-planner.goals.create') }}" class="{{ $secondaryButton }}">
                     <i data-lucide="plus" class="size-4"></i>
-                    Tambah Target
+                    {{ __('Tambah Target') }}
                 </a>
             </div>
 
@@ -584,8 +584,8 @@
                 <div class="mt-5">
                     <x-app.empty-state
                         icon="target"
-                        title="Belum ada target belajar"
-                        description="Tentukan target durasi belajar atau jumlah tugas agar progresmu terukur."
+                        title="{{ __('Belum ada target belajar') }}"
+                        description="{{ __('Tentukan target durasi belajar atau jumlah tugas agar progresmu terukur.') }}"
                     />
                 </div>
             @else
@@ -644,17 +644,17 @@
                                 <div class="flex items-center justify-between gap-2">
                                     <dt class="inline-flex items-center gap-1.5">
                                         <i data-lucide="filter" class="size-3.5 text-muted/60"></i>
-                                        Periode
+                                        {{ __('Periode') }}
                                     </dt>
                                     <dd class="font-medium text-ink">{{ $goal->periodLabel() }}</dd>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
                                     <dt class="inline-flex items-center gap-1.5">
                                         <i data-lucide="calendar-days" class="size-3.5 text-muted/60"></i>
-                                        Rentang
+                                        {{ __('Rentang') }}
                                     </dt>
                                     <dd class="font-medium text-ink">
-                                        {{ $goal->start_date->locale('id')->translatedFormat('d M') }} – {{ $goal->end_date->locale('id')->translatedFormat('d M Y') }}
+                                        {{ $goal->start_date->locale(app()->getLocale())->translatedFormat('d M') }} – {{ $goal->end_date->locale(app()->getLocale())->translatedFormat('d M Y') }}
                                     </dd>
                                 </div>
                             </dl>
@@ -686,7 +686,7 @@
         <div
             x-show="tab === 'aktivitas'"
             role="tabpanel"
-            aria-label="Aktivitas belajar"
+            aria-label="{{ __('Aktivitas belajar') }}"
             @if ($tab !== 'aktivitas') x-cloak @endif
             class="mt-5"
         >
@@ -697,8 +697,8 @@
                             <i data-lucide="timer" class="size-5"></i>
                         </span>
                         <div>
-                            <h2 class="text-base font-semibold tracking-tight text-ink">Focus Timer</h2>
-                            <p class="text-xs text-muted">Mulai belajar dan selesaikan sesi.</p>
+                            <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Focus Timer') }}</h2>
+                            <p class="text-xs text-muted">{{ __('Mulai belajar dan selesaikan sesi.') }}</p>
                         </div>
                     </div>
 
@@ -716,7 +716,7 @@
                         <input type="hidden" name="duration_minutes" x-bind:value="payload.duration_minutes">
 
                         <div>
-                            <label for="timer-subject" class="mb-1.5 block text-xs font-medium text-muted">Mata Pelajaran</label>
+                            <label for="timer-subject" class="mb-1.5 block text-xs font-medium text-muted">{{ __('Mata Pelajaran') }}</label>
                             <input
                                 id="timer-subject"
                                 name="study_subject"
@@ -724,20 +724,20 @@
                                 list="planner-subjects"
                                 x-model="timer.subject"
                                 :disabled="timer.running"
-                                placeholder="Contoh: Matematika"
+                                placeholder="{{ __('Contoh: Matematika') }}"
                                 class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
                             >
                         </div>
 
                         <div>
-                            <label for="timer-notes" class="mb-1.5 block text-xs font-medium text-muted">Catatan Aktivitas</label>
+                            <label for="timer-notes" class="mb-1.5 block text-xs font-medium text-muted">{{ __('Catatan Aktivitas') }}</label>
                             <textarea
                                 id="timer-notes"
                                 name="notes"
                                 rows="2"
                                 x-model="timer.notes"
                                 :disabled="timer.running"
-                                placeholder="Apa yang kamu pelajari?"
+                                placeholder="{{ __('Apa yang kamu pelajari?') }}"
                                 class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
                             ></textarea>
                         </div>
@@ -749,16 +749,16 @@
                                 class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
                             >
                                 <i data-lucide="play" class="size-4"></i>
-                                Mulai Belajar
+                                {{ __('Mulai Belajar') }}
                             </button>
                             <a href="{{ route('study-planner.sessions.create') }}" class="mt-2 flex items-center justify-center gap-1.5 text-[0.7rem] font-medium text-brand-200 transition hover:text-brand-100">
                                 <i data-lucide="plus" class="size-3.5"></i>
-                                Catat aktivitas yang sudah selesai
+                                {{ __('Catat aktivitas yang sudah selesai') }}
                             </a>
                         </div>
 
                         <div x-show="timer.running" x-cloak class="rounded-2xl border border-white/10 bg-night-950/40 p-4 text-center">
-                            <p class="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-muted/70">Sedang berjalan</p>
+                            <p class="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-muted/70">{{ __('Sedang berjalan') }}</p>
                             <p class="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-white" x-text="elapsedLabel()">00:00</p>
 
                             <div class="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -768,14 +768,14 @@
                                     class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/15 px-3 py-2 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
                                 >
                                     <i data-lucide="square" class="size-3.5"></i>
-                                    Selesaikan Sesi
+                                    {{ __('Selesaikan Sesi') }}
                                 </button>
                                 <button
                                     type="button"
                                     x-on:click="cancelTimer()"
                                     class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                                 >
-                                    Batal
+                                    {{ __('Batal') }}
                                 </button>
                             </div>
                         </div>
@@ -787,9 +787,9 @@
                         <div>
                             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                                 <i data-lucide="history" class="size-4.5 text-brand-300"></i>
-                                Riwayat Aktivitas
+                                {{ __('Riwayat Aktivitas') }}
                             </h2>
-                            <p class="mt-1 text-xs text-muted">Sesi fokus yang tersimpan menjadi sumber data statistik.</p>
+                            <p class="mt-1 text-xs text-muted">{{ __('Sesi fokus yang tersimpan menjadi sumber data statistik.') }}</p>
                         </div>
 
                         <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
@@ -800,15 +800,15 @@
                     @if ($sessions->isEmpty())
                         <x-app.empty-state
                             icon="timer"
-                            title="Belum ada aktivitas belajar"
-                            description="Mulai Focus Timer atau catat aktivitas yang sudah selesai untuk mengisi riwayat."
+                            title="{{ __('Belum ada aktivitas belajar') }}"
+                            description="{{ __('Mulai Focus Timer atau catat aktivitas yang sudah selesai untuk mengisi riwayat.') }}"
                         />
                     @else
                         <ul class="mt-4 divide-y divide-white/5">
                             @foreach ($sessions as $session)
                                 <li class="flex gap-3 py-3.5 first:pt-0">
                                     <div class="flex w-[4rem] shrink-0 flex-col items-center justify-center rounded-xl border border-white/5 bg-night-950/40 px-2 py-2 text-center">
-                                        <span class="text-[0.62rem] font-medium uppercase tracking-[0.08em] text-muted/70">{{ $session->started_at->locale('id')->translatedFormat('d M') }}</span>
+                                        <span class="text-[0.62rem] font-medium uppercase tracking-[0.08em] text-muted/70">{{ $session->started_at->locale(app()->getLocale())->translatedFormat('d M') }}</span>
                                         <span class="mt-0.5 text-sm font-semibold tabular-nums text-ink">{{ $session->startTimeLabel() }}</span>
                                         <span class="mt-0.5 text-[0.6rem] tabular-nums text-muted">{{ $session->endTimeLabel() }}</span>
                                     </div>
@@ -829,9 +829,9 @@
 
                                     <button
                                         type="button"
-                                        x-on:click="confirmDelete({{ json_encode('Aktivitas '.$session->started_at->locale('id')->translatedFormat('d M Y').' '.$session->startTimeLabel()) }}, {{ json_encode(route('study-planner.sessions.destroy', $session)) }})"
+                                        x-on:click="confirmDelete({{ json_encode('Aktivitas '.$session->started_at->locale(app()->getLocale())->translatedFormat('d M Y').' '.$session->startTimeLabel()) }}, {{ json_encode(route('study-planner.sessions.destroy', $session)) }})"
                                         class="{{ $iconButton }} shrink-0 self-center hover:border-rose-400/30 hover:bg-rose-400/10 hover:text-rose-300"
-                                        aria-label="Hapus aktivitas {{ $session->started_at->locale('id')->translatedFormat('d M Y') }}"
+                                        aria-label="Hapus aktivitas {{ $session->started_at->locale(app()->getLocale())->translatedFormat('d M Y') }}"
                                     >
                                         <i data-lucide="trash-2" class="size-3.5"></i>
                                     </button>
@@ -854,40 +854,40 @@
                 x-on:click.outside="detail = null"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Detail jadwal belajar"
+                aria-label="{{ __('Detail jadwal belajar') }}"
                 class="w-full max-w-lg rounded-3xl border border-white/10 bg-night-800 p-5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.9)] sm:p-6"
             >
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-brand-300">Detail Jadwal</p>
+                        <p class="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-brand-300">{{ __('Detail Jadwal') }}</p>
                         <h2 class="mt-1 text-lg font-semibold tracking-tight text-ink" x-text="detail?.title"></h2>
                     </div>
-                    <button type="button" x-on:click="detail = null" class="{{ $iconButton }}" aria-label="Tutup detail">
+                    <button type="button" x-on:click="detail = null" class="{{ $iconButton }}" aria-label="{{ __('Tutup detail') }}">
                         <i data-lucide="x" class="size-4"></i>
                     </button>
                 </div>
 
                 <dl class="mt-5 space-y-2.5 border-y border-white/5 py-4 text-sm">
                     <div class="flex items-center justify-between gap-3">
-                        <dt class="inline-flex items-center gap-2 text-xs text-muted"><i data-lucide="book-open" class="size-4 text-muted/60"></i>Mata Pelajaran</dt>
+                        <dt class="inline-flex items-center gap-2 text-xs text-muted"><i data-lucide="book-open" class="size-4 text-muted/60"></i>{{ __('Mata Pelajaran') }}</dt>
                         <dd class="font-medium text-ink" x-text="detail?.subject"></dd>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <dt class="inline-flex items-center gap-2 text-xs text-muted"><i data-lucide="calendar-days" class="size-4 text-muted/60"></i>Tanggal</dt>
+                        <dt class="inline-flex items-center gap-2 text-xs text-muted"><i data-lucide="calendar-days" class="size-4 text-muted/60"></i>{{ __('Tanggal') }}</dt>
                         <dd class="text-right font-medium text-ink" x-text="detail?.date"></dd>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <dt class="inline-flex items-center gap-2 text-xs text-muted"><i data-lucide="clock" class="size-4 text-muted/60"></i>Waktu</dt>
+                        <dt class="inline-flex items-center gap-2 text-xs text-muted"><i data-lucide="clock" class="size-4 text-muted/60"></i>{{ __('Waktu') }}</dt>
                         <dd class="font-medium text-ink" x-text="detail?.time"></dd>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <dt class="inline-flex items-center gap-2 text-xs text-muted"><i data-lucide="timer" class="size-4 text-muted/60"></i>Durasi</dt>
+                        <dt class="inline-flex items-center gap-2 text-xs text-muted"><i data-lucide="timer" class="size-4 text-muted/60"></i>{{ __('Durasi') }}</dt>
                         <dd class="font-medium text-ink" x-text="detail?.duration"></dd>
                     </div>
                 </dl>
 
                 <div class="mt-4">
-                    <p class="text-xs font-medium text-muted">Catatan</p>
+                    <p class="text-xs font-medium text-muted">{{ __('Catatan') }}</p>
                     <p class="mt-1.5 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-3 text-xs leading-relaxed text-muted" x-text="detail?.description"></p>
                 </div>
 
@@ -898,14 +898,14 @@
                         class="inline-flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-3.5 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-400/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
                     >
                         <i data-lucide="trash-2" class="size-4"></i>
-                        Hapus
+                        {{ __('Hapus') }}
                     </button>
                     <a
                         x-bind:href="detail?.edit"
                         class="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
                     >
                         <i data-lucide="pencil" class="size-4"></i>
-                        Edit Jadwal
+                        {{ __('Edit Jadwal') }}
                     </a>
                 </div>
             </div>
@@ -922,16 +922,16 @@
                 x-on:click.outside="deleteTarget = null"
                 role="alertdialog"
                 aria-modal="true"
-                aria-label="Konfirmasi hapus"
+                aria-label="{{ __('Konfirmasi hapus') }}"
                 class="w-full max-w-sm rounded-3xl border border-white/10 bg-night-800 p-5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.9)] sm:p-6"
             >
                 <span class="grid size-11 place-items-center rounded-xl border border-rose-400/20 bg-rose-400/10 text-rose-300">
                     <i data-lucide="trash-2" class="size-5"></i>
                 </span>
 
-                <h2 class="mt-4 text-base font-semibold tracking-tight text-ink">Hapus data ini?</h2>
+                <h2 class="mt-4 text-base font-semibold tracking-tight text-ink">{{ __('Hapus data ini?') }}</h2>
                 <p class="mt-1.5 text-sm leading-relaxed text-muted">
-                    <span x-text="deleteTarget?.title"></span> akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+                    <span x-text="deleteTarget?.title"></span> {{ __('akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.') }}
                 </p>
 
                 <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -940,7 +940,7 @@
                         x-on:click="deleteTarget = null"
                         class="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                     >
-                        Batal
+                        {{ __('Batal') }}
                     </button>
                     <button
                         type="button"
@@ -948,7 +948,7 @@
                         class="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/70"
                     >
                         <i data-lucide="trash-2" class="size-4"></i>
-                        Ya, Hapus
+                        {{ __('Ya, Hapus') }}
                     </button>
                 </div>
             </div>

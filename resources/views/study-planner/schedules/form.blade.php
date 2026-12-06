@@ -11,10 +11,10 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Dashboard') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <a href="{{ route('study-planner', ['tab' => 'jadwal', 'month' => \Carbon\Carbon::parse($dateDefault)->format('Y-m'), 'date' => $dateDefault]) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Study Planner</a>
+        <a href="{{ route('study-planner', ['tab' => 'jadwal', 'month' => \Carbon\Carbon::parse($dateDefault)->format('Y-m'), 'date' => $dateDefault]) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Study Planner') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
         <span aria-current="page" class="text-brand-200">{{ $schedule ? 'Edit Jadwal' : 'Tambah Jadwal' }}</span>
     </nav>
@@ -24,7 +24,7 @@
             {{ $schedule ? 'Edit Jadwal Belajar' : 'Tambah Jadwal Belajar' }}
         </h1>
         <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-            Rencanakan waktu belajarmu. Jadwal akan tampil pada kalender Study Planner.
+            {{ __('Rencanakan waktu belajarmu. Jadwal akan tampil pada kalender Study Planner.') }}
         </p>
     </header>
 
@@ -67,27 +67,27 @@
             <div class="sm:col-span-2">
                 <x-app.input
                     name="title"
-                    label="Nama Kegiatan / Mata Pelajaran"
+                    label="{{ __('Nama Kegiatan / Mata Pelajaran') }}"
                     :value="$schedule?->title"
                     required
-                    placeholder="Contoh: Latihan soal integral"
+                    placeholder="{{ __('Contoh: Latihan soal integral') }}"
                 />
             </div>
 
             <x-app.input
                 name="study_subject"
-                label="Mata Pelajaran"
+                label="{{ __('Mata Pelajaran') }}"
                 :value="$subjectDefault"
                 optional
                 list="planner-subjects"
-                placeholder="Contoh: Matematika"
-                hint="Ketik nama baru untuk membuat mata pelajaran."
+                placeholder="{{ __('Contoh: Matematika') }}"
+                hint="{{ __('Ketik nama baru untuk membuat mata pelajaran.') }}"
             />
 
             <x-app.input
                 name="study_date"
                 type="date"
-                label="Tanggal Belajar"
+                label="{{ __('Tanggal Belajar') }}"
                 :value="$dateDefault"
                 required
             />
@@ -95,7 +95,7 @@
             <x-app.input
                 name="start_time"
                 type="time"
-                label="Waktu Mulai"
+                label="{{ __('Waktu Mulai') }}"
                 x-model="start"
                 x-on:change="shiftStart()"
                 required
@@ -104,7 +104,7 @@
             <x-app.input
                 name="end_time"
                 type="time"
-                label="Waktu Selesai"
+                label="{{ __('Waktu Selesai') }}"
                 x-model="end"
                 x-on:change="syncFromTimes()"
                 required
@@ -113,13 +113,13 @@
             <x-app.input
                 name="duration_minutes"
                 type="number"
-                label="Durasi Belajar (menit)"
+                label="{{ __('Durasi Belajar (menit)') }}"
                 min="1"
                 max="1440"
                 x-model.number="duration"
                 x-on:change="syncFromDuration()"
                 required
-                hint="Mengubah durasi akan menyesuaikan waktu selesai."
+                hint="{{ __('Mengubah durasi akan menyesuaikan waktu selesai.') }}"
             />
 
             <div class="flex items-end pb-1 text-xs text-muted/70">
@@ -133,10 +133,10 @@
                 <x-app.input
                     name="description"
                     type="textarea"
-                    label="Catatan Tambahan"
+                    label="{{ __('Catatan Tambahan') }}"
                     :value="$schedule?->description"
                     optional
-                    placeholder="Materi atau hal yang ingin dicapai pada sesi ini."
+                    placeholder="{{ __('Materi atau hal yang ingin dicapai pada sesi ini.') }}"
                 />
             </div>
         </div>
@@ -146,14 +146,14 @@
                 href="{{ route('study-planner', ['tab' => 'jadwal', 'month' => \Carbon\Carbon::parse($dateDefault)->format('Y-m'), 'date' => $dateDefault]) }}"
                 class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
             >
-                Batal
+                {{ __('Batal') }}
             </a>
             <button
                 type="submit"
                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_18px_40px_-18px_rgba(124,58,237,0.9)] transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
             >
                 <i data-lucide="save" class="size-4"></i>
-                Simpan Jadwal
+                {{ __('Simpan Jadwal') }}
             </button>
         </div>
     </form>

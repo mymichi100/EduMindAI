@@ -23,18 +23,17 @@
                 <x-auth.logo href="{{ url('/') }}" size="sm" :tagline="true" />
 
                 <p class="mt-5 max-w-sm text-sm leading-relaxed text-muted">
-                    EduMind AI adalah teman belajar berbasis kecerdasan buatan yang membantu pelajar memahami materi,
-                    merangkum pelajaran, berlatih soal, dan menjaga ritme belajar tetap teratur.
+                    {{ __('EduMind AI adalah teman belajar berbasis kecerdasan buatan yang membantu pelajar memahami materi, merangkum pelajaran, berlatih soal, dan menjaga ritme belajar tetap teratur.') }}
                 </p>
 
                 <span class="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-brand-200">
                     <i data-lucide="sparkles" class="size-3"></i>
-                    AI-Powered Learning Platform
+                    {{ __('AI-Powered Learning Platform') }}
                 </span>
             </div>
 
-            <nav aria-label="Navigasi footer" class="lg:col-span-2">
-                <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-muted/70">Navigasi</h2>
+            <nav aria-label="{{ __('Navigasi footer') }}" class="lg:col-span-2">
+                <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-muted/70">{{ __('Navigasi') }}</h2>
                 <ul class="mt-4 space-y-2.5 text-sm">
                     @foreach ($navigation as $item)
                         <li>
@@ -50,7 +49,7 @@
             </nav>
 
             <div class="lg:col-span-2">
-                <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-muted/70">Fitur</h2>
+                <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-muted/70">{{ __('Fitur') }}</h2>
                 <ul class="mt-4 space-y-2.5 text-sm text-muted">
                     @foreach ($features as $feature)
                         <li>{{ $feature }}</li>
@@ -59,10 +58,10 @@
             </div>
 
             <div class="lg:col-span-3">
-                <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-muted/70">Kontak</h2>
+                <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-muted/70">{{ __('Kontak') }}</h2>
 
                 <p class="mt-4 text-sm leading-relaxed text-muted">
-                    Ada pertanyaan tentang EduMind AI? Kirim pesan lewat email berikut.
+                    {{ __('Ada pertanyaan tentang EduMind AI? Kirim pesan lewat email berikut.') }}
                 </p>
 
                 <a
@@ -80,21 +79,21 @@
                             class="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300"
                         >
                             <i data-lucide="layout-dashboard" class="size-4"></i>
-                            Buka Dashboard
+                            {{ __('Buka Dashboard') }}
                         </a>
                     @else
                         <a
                             href="{{ route('register') }}"
                             class="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300"
                         >
-                            Daftar Sekarang
+                            {{ __('Daftar Sekarang') }}
                         </a>
 
                         <a
                             href="{{ route('login') }}"
                             class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60"
                         >
-                            Masuk
+                            {{ __('Masuk') }}
                         </a>
                     @endauth
                 </div>

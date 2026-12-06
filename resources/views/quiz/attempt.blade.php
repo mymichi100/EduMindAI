@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kerjakan Latihan')
+@section('title', __('Kerjakan Latihan'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
@@ -8,10 +8,10 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('quiz.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Latihan Soal</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('quiz.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Latihan Soal') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <span aria-current="page" class="text-brand-200">Kerjakan Latihan</span>
+        <span aria-current="page" class="text-brand-200">{{ __('Kerjakan Latihan') }}</span>
     </nav>
 
     <div
@@ -92,7 +92,7 @@
                     <div class="flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5" x-bind:class="remaining !== null && remaining <= 60 ? 'border-rose-400/30 bg-rose-400/10 text-rose-200' : 'border-white/10 bg-white/5 text-ink'">
                         <i data-lucide="timer" class="size-4.5"></i>
                         <div class="leading-tight">
-                            <p class="text-[0.6rem] font-medium uppercase tracking-[0.12em] text-muted/70">Sisa waktu</p>
+                            <p class="text-[0.6rem] font-medium uppercase tracking-[0.12em] text-muted/70">{{ __('Sisa waktu') }}</p>
                             <p class="text-lg font-semibold tabular-nums" x-text="remaining === null ? '--:--' : formatTime(remaining)">--:--</p>
                         </div>
                     </div>
@@ -129,7 +129,7 @@
                                 class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[0.65rem] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                             >
                                 <i data-lucide="bookmark" class="size-3.5"></i>
-                                <span x-text="isMarked({{ $index }}) ? 'Ditandai' : 'Tandai'">Tandai</span>
+                                <span x-text="isMarked({{ $index }}) ? __t('Ditandai') : __t('Tandai')">{{ __('Tandai') }}</span>
                             </button>
                         </div>
 
@@ -171,7 +171,7 @@
                         class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <i data-lucide="chevron-left" class="size-4"></i>
-                        Sebelumnya
+                        {{ __('Sebelumnya') }}
                     </button>
 
                     <div class="flex flex-col gap-2.5 sm:flex-row">
@@ -181,7 +181,7 @@
                             x-bind:disabled="isLast"
                             class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                            Selanjutnya
+                            {{ __('Selanjutnya') }}
                             <i data-lucide="chevron-right" class="size-4"></i>
                         </button>
 
@@ -191,7 +191,7 @@
                             class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-emerald-500 to-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/30 ring-1 ring-white/10 outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900"
                         >
                             <i data-lucide="check-check" class="size-4"></i>
-                            Kumpulkan Jawaban
+                            {{ __('Kumpulkan Jawaban') }}
                         </button>
                     </div>
                 </div>
@@ -199,8 +199,8 @@
 
             <aside class="lg:col-span-4 lg:sticky lg:top-24">
                 <section class="{{ $card }} p-5">
-                    <h2 class="text-sm font-semibold tracking-tight text-ink">Navigasi Soal</h2>
-                    <p class="mt-0.5 text-[0.7rem] text-muted">Nomor bertanda berarti sudah dijawab.</p>
+                    <h2 class="text-sm font-semibold tracking-tight text-ink">{{ __('Navigasi Soal') }}</h2>
+                    <p class="mt-0.5 text-[0.7rem] text-muted">{{ __('Nomor bertanda berarti sudah dijawab.') }}</p>
 
                     <div class="mt-3.5 grid grid-cols-5 gap-2">
                         @for ($i = 0; $i < $total; $i++)
@@ -216,22 +216,22 @@
                             >
                                 {{ $i + 1 }}
                                 <span x-show="isMarked({{ $i }})" class="absolute right-1 top-1 size-1.5 rounded-full bg-amber-300" aria-hidden="true"></span>
-                                <span class="sr-only" x-text="isAnswered({{ $i }}) ? 'sudah dijawab' : 'belum dijawab'"></span>
+                                <span class="sr-only" x-text="isAnswered({{ $i }}) ? __t('sudah dijawab') : __t('belum dijawab')"></span>
                             </button>
                         @endfor
                     </div>
 
                     <dl class="mt-4 space-y-2 border-t border-white/5 pt-3.5 text-[0.7rem]">
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="flex items-center gap-2 text-muted"><span class="size-2.5 rounded-sm border border-brand-400/40 bg-brand-500/20"></span>Sudah dijawab</dt>
+                            <dt class="flex items-center gap-2 text-muted"><span class="size-2.5 rounded-sm border border-brand-400/40 bg-brand-500/20"></span>{{ __('Sudah dijawab') }}</dt>
                             <dd class="font-medium text-ink" x-text="answeredCount">0</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="flex items-center gap-2 text-muted"><span class="size-2.5 rounded-sm border border-white/10 bg-white/[0.03]"></span>Belum dijawab</dt>
+                            <dt class="flex items-center gap-2 text-muted"><span class="size-2.5 rounded-sm border border-white/10 bg-white/[0.03]"></span>{{ __('Belum dijawab') }}</dt>
                             <dd class="font-medium text-ink" x-text="total - answeredCount">0</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="flex items-center gap-2 text-muted"><span class="size-2.5 rounded-full bg-amber-300"></span>Ditandai</dt>
+                            <dt class="flex items-center gap-2 text-muted"><span class="size-2.5 rounded-full bg-amber-300"></span>{{ __('Ditandai') }}</dt>
                             <dd class="font-medium text-ink" x-text="marked.length">0</dd>
                         </div>
                     </dl>
@@ -242,7 +242,7 @@
                         class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2.5 text-sm font-semibold text-emerald-200 outline-none transition hover:bg-emerald-400/15 focus-visible:ring-2 focus-visible:ring-emerald-300/70"
                     >
                         <i data-lucide="check-check" class="size-4"></i>
-                        Kumpulkan Jawaban
+                        {{ __('Kumpulkan Jawaban') }}
                     </button>
                 </section>
             </aside>

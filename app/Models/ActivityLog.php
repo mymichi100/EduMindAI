@@ -31,6 +31,11 @@ class ActivityLog extends Model
         'question.deleted' => 'Menghapus soal',
         'password.changed' => 'Mengganti password',
         'session.revoked' => 'Mengakhiri sesi',
+        'whatsapp.replied' => 'Membalas WhatsApp',
+        'whatsapp.reply_blocked' => 'Balasan WhatsApp gagal dikirim',
+        'whatsapp.takeover' => 'Mengambil alih percakapan WhatsApp',
+        'whatsapp.mode' => 'Mengubah mode percakapan WhatsApp',
+        'whatsapp.status' => 'Mengubah status percakapan WhatsApp',
     ];
 
     /**
@@ -43,7 +48,7 @@ class ActivityLog extends Model
 
     public function actionLabel(): string
     {
-        return self::ACTION_LABELS[$this->action] ?? ucfirst(str_replace('.', ' ', $this->action));
+        return __(self::ACTION_LABELS[$this->action] ?? ucfirst(str_replace('.', ' ', $this->action)));
     }
 
     public static function record(

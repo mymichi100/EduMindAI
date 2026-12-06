@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Hasil Latihan')
+@section('title', __('Hasil Latihan'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
@@ -16,14 +16,14 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('quiz.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Latihan Soal</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('quiz.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Latihan Soal') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <span aria-current="page" class="text-brand-200">Hasil Latihan</span>
+        <span aria-current="page" class="text-brand-200">{{ __('Hasil Latihan') }}</span>
     </nav>
 
     <header class="mt-3">
-        <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Hasil Latihan</h1>
+        <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ __('Hasil Latihan') }}</h1>
         <p class="mt-1.5 text-sm text-muted">
             {{ $attempt->quiz->subject?->name }} &middot; {{ $attempt->quiz->topic?->name }} &middot;
             {{ $attempt->quiz->difficultyLabel() }} &middot; {{ $attempt->question_count }} soal
@@ -33,13 +33,13 @@
     <div class="mt-6 grid gap-5 lg:grid-cols-12 lg:items-start">
         {{-- Nilai akhir --}}
         <section class="{{ $card }} lg:col-span-5" aria-labelledby="nilai-akhir">
-            <h2 id="nilai-akhir" class="text-sm font-semibold uppercase tracking-[0.14em] text-muted/70">Nilai Akhir</h2>
+            <h2 id="nilai-akhir" class="text-sm font-semibold uppercase tracking-[0.14em] text-muted/70">{{ __('Nilai Akhir') }}</h2>
 
             <div class="mt-4 flex items-center gap-5">
                 <div class="relative grid size-28 shrink-0 place-items-center rounded-full" style="background: conic-gradient(#a78bfa {{ $attempt->score }}%, rgba(255,255,255,0.08) 0);">
                     <div class="grid size-[5.5rem] place-items-center rounded-full bg-night-900">
                         <span class="text-3xl font-semibold tracking-tight {{ $tone['ring'] }}">{{ $attempt->score }}</span>
-                        <span class="sr-only">dari 100</span>
+                        <span class="sr-only">{{ __('dari 100') }}</span>
                     </div>
                 </div>
 
@@ -54,43 +54,43 @@
 
             <dl class="mt-5 space-y-2.5 border-t border-white/5 pt-4 text-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="check" class="size-4 text-emerald-300"></i> Jawaban benar</dt>
+                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="check" class="size-4 text-emerald-300"></i> {{ __('Jawaban benar') }}</dt>
                     <dd class="font-semibold text-ink">{{ $attempt->correct_count }}</dd>
                 </div>
                 <div class="flex items-center justify-between gap-3">
-                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="x" class="size-4 text-rose-300"></i> Jawaban salah</dt>
+                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="x" class="size-4 text-rose-300"></i> {{ __('Jawaban salah') }}</dt>
                     <dd class="font-semibold text-ink">{{ $attempt->wrong_count }}</dd>
                 </div>
                 <div class="flex items-center justify-between gap-3">
-                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="minus" class="size-4 text-muted/70"></i> Tidak dijawab</dt>
+                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="minus" class="size-4 text-muted/70"></i> {{ __('Tidak dijawab') }}</dt>
                     <dd class="font-semibold text-ink">{{ $attempt->unanswered_count }}</dd>
                 </div>
                 <div class="flex items-center justify-between gap-3">
-                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="percent" class="size-4 text-brand-300"></i> Persentase keberhasilan</dt>
+                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="percent" class="size-4 text-brand-300"></i> {{ __('Persentase keberhasilan') }}</dt>
                     <dd class="font-semibold text-ink">{{ $attempt->accuracy() }}%</dd>
                 </div>
                 <div class="flex items-center justify-between gap-3">
-                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="timer" class="size-4 text-sky-300"></i> Durasi pengerjaan</dt>
+                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="timer" class="size-4 text-sky-300"></i> {{ __('Durasi pengerjaan') }}</dt>
                     <dd class="font-semibold text-ink">{{ $minutes }} menit {{ $seconds }} detik</dd>
                 </div>
                 <div class="flex items-center justify-between gap-3">
-                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="calendar-days" class="size-4 text-muted/70"></i> Dikumpulkan</dt>
-                    <dd class="text-right font-medium text-ink">{{ $attempt->completed_at?->locale('id')->translatedFormat('d F Y, H:i') }}</dd>
+                    <dt class="flex items-center gap-2 text-muted"><i data-lucide="calendar-days" class="size-4 text-muted/70"></i> {{ __('Dikumpulkan') }}</dt>
+                    <dd class="text-right font-medium text-ink">{{ $attempt->completed_at?->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}</dd>
                 </div>
             </dl>
         </section>
 
         {{-- Aksi --}}
         <section class="{{ $card }} lg:col-span-7" aria-labelledby="langkah-berikutnya">
-            <h2 id="langkah-berikutnya" class="text-base font-semibold tracking-tight text-ink">Langkah berikutnya</h2>
+            <h2 id="langkah-berikutnya" class="text-base font-semibold tracking-tight text-ink">{{ __('Langkah berikutnya') }}</h2>
             <p class="mt-1 text-xs leading-relaxed text-muted">
-                Pelajari pembahasan untuk memahami soal yang salah, atau ulangi latihan dengan soal yang diacak kembali.
+                {{ __('Pelajari pembahasan untuk memahami soal yang salah, atau ulangi latihan dengan soal yang diacak kembali.') }}
             </p>
 
             <div class="mt-5 grid gap-2.5 sm:grid-cols-2">
                 <a href="{{ route('quiz.attempt.review', $attempt) }}" class="{{ $primary }}">
                     <i data-lucide="book-open-check" class="size-4"></i>
-                    Lihat Pembahasan
+                    {{ __('Lihat Pembahasan') }}
                 </a>
 
                 <form method="POST" action="{{ route('quiz.store') }}">
@@ -100,24 +100,24 @@
                     <input type="hidden" name="mode" value="{{ $attempt->isTimed() ? 'timed' : 'untimed' }}">
                     <button type="submit" class="{{ $secondary }} w-full">
                         <i data-lucide="rotate-ccw" class="size-4"></i>
-                        Ulangi Latihan
+                        {{ __('Ulangi Latihan') }}
                     </button>
                 </form>
 
                 <a href="{{ route('quiz.history') }}" class="{{ $secondary }}">
                     <i data-lucide="history" class="size-4"></i>
-                    Riwayat Latihan
+                    {{ __('Riwayat Latihan') }}
                 </a>
 
                 <a href="{{ route('quiz.index') }}" class="{{ $secondary }}">
                     <i data-lucide="arrow-left" class="size-4"></i>
-                    Kembali ke Latihan Soal
+                    {{ __('Kembali ke Latihan Soal') }}
                 </a>
             </div>
 
             <p class="mt-4 flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-3 text-[0.7rem] leading-relaxed text-muted/70">
                 <i data-lucide="info" class="mt-0.5 size-3.5 shrink-0 text-brand-300"></i>
-                Hasil ini tersimpan di akunmu dan ikut dihitung pada statistik latihan.
+                {{ __('Hasil ini tersimpan di akunmu dan ikut dihitung pada statistik latihan.') }}
             </p>
         </section>
     </div>

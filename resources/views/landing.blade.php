@@ -1,6 +1,6 @@
 @extends('layouts.landing')
 
-@section('title', 'Belajar Lebih Cerdas, Raih Masa Depan Lebih Baik')
+@section('title', __('Belajar Lebih Cerdas, Raih Masa Depan Lebih Baik'))
 
 @php
     $primaryCta = 'group inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950';
@@ -130,54 +130,53 @@
                 <div class="animate-fade-up">
                     <span class="{{ $badge }}">
                         <i data-lucide="sparkles" class="size-3.5"></i>
-                        Pembelajaran Cerdas Berbasis AI
+                        {{ __('Pembelajaran Cerdas Berbasis AI') }}
                     </span>
 
                     <h1 class="mt-5 text-3xl font-semibold leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-[3.1rem]">
-                        Belajar Lebih Cerdas,
+                        {{ __('Belajar Lebih Cerdas,') }}
                         <span class="bg-linear-to-r from-brand-300 via-sky-300 to-cyan-300 bg-clip-text text-transparent">
-                            Raih Masa Depan Lebih Baik.
+                            {{ __('Raih Masa Depan Lebih Baik.') }}
                         </span>
                     </h1>
 
                     <p class="mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-                        EduMind AI hadir untuk menemani perjalanan belajarmu dengan teknologi kecerdasan buatan yang
-                        cerdas, interaktif, dan menyenangkan.
+                        {{ __('EduMind AI hadir untuk menemani perjalanan belajarmu dengan teknologi kecerdasan buatan yang cerdas, interaktif, dan menyenangkan.') }}
                     </p>
 
                     <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                         @auth
                             <a href="{{ route('dashboard') }}" class="{{ $primaryCta }}">
                                 <i data-lucide="layout-dashboard" class="size-4"></i>
-                                Buka Dashboard
+                                {{ __('Buka Dashboard') }}
                                 <i data-lucide="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5"></i>
                             </a>
                         @else
                             <a href="{{ route('register') }}" class="{{ $primaryCta }}">
                                 <i data-lucide="graduation-cap" class="size-4"></i>
-                                Mulai Sekarang
+                                {{ __('Mulai Sekarang') }}
                                 <i data-lucide="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5"></i>
                             </a>
                         @endauth
 
                         <a href="#fitur" class="{{ $secondaryCta }}">
                             <i data-lucide="sparkles" class="size-4 text-brand-300"></i>
-                            Jelajahi Fitur
+                            {{ __('Jelajahi Fitur') }}
                         </a>
                     </div>
 
                     @auth
                         <p class="mt-4 text-xs text-muted/70">
-                            Kamu sudah masuk.
+                            {{ __('Kamu sudah masuk.') }}
                             <a href="{{ route('dashboard') }}" class="font-medium text-brand-300 underline-offset-4 hover:underline">
-                                Lanjut ke dashboard
+                                {{ __('Lanjut ke dashboard') }}
                             </a>
                         </p>
                     @else
                         <p class="mt-4 text-xs text-muted/70">
-                            Sudah punya akun?
+                            {{ __('Sudah punya akun?') }}
                             <a href="{{ route('login') }}" class="font-medium text-brand-300 underline-offset-4 hover:underline">
-                                Masuk di sini
+                                {{ __('Masuk di sini') }}
                             </a>
                         </p>
                     @endauth
@@ -189,7 +188,7 @@
 
                     <img
                         src="{{ asset('images/edumindai-logo.png') }}"
-                        alt="Maskot Mindy, asisten belajar EduMind AI"
+                        alt="{{ __('Maskot Mindy, asisten belajar EduMind AI') }}"
                         width="1536"
                         height="1024"
                         class="relative w-full drop-shadow-[0_25px_60px_rgba(124,58,237,0.45)]"
@@ -197,12 +196,12 @@
 
                     <div class="absolute left-0 top-6 flex items-center gap-2 rounded-full border border-white/10 bg-night-900/80 px-3 py-1.5 text-[0.68rem] font-medium text-white/80 shadow-lg backdrop-blur-md">
                         <span class="size-1.5 rounded-full bg-emerald-400"></span>
-                        AI Siap Membantu
+                        {{ __('AI Siap Membantu') }}
                     </div>
 
                     <div class="absolute right-0 top-0 hidden items-center gap-2 rounded-full border border-white/10 bg-night-900/80 px-3 py-1.5 text-[0.68rem] font-medium text-white/80 shadow-lg backdrop-blur-md sm:flex">
                         <i data-lucide="notebook-pen" class="size-3.5 text-brand-300"></i>
-                        Rangkuman otomatis
+                        {{ __('Rangkuman otomatis') }}
                     </div>
                 </div>
             </div>
@@ -215,16 +214,15 @@
             <div class="mx-auto max-w-2xl text-center">
                 <span class="{{ $badge }}">
                     <i data-lucide="info" class="size-3.5"></i>
-                    Tentang EduMind AI
+                    {{ __('Tentang EduMind AI') }}
                 </span>
 
                 <h2 class="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-[2.1rem]">
-                    Teman belajar yang memahami caramu belajar
+                    {{ __('Teman belajar yang memahami caramu belajar') }}
                 </h2>
 
                 <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-                    EduMind AI dibuat agar belajar tidak lagi terasa membingungkan. Materi, latihan, jadwal, dan
-                    bantuan AI disatukan supaya kamu bisa fokus pada hal yang paling penting: memahami pelajaran.
+                    {{ __('EduMind AI dibuat agar belajar tidak lagi terasa membingungkan. Materi, latihan, jadwal, dan bantuan AI disatukan supaya kamu bisa fokus pada hal yang paling penting: memahami pelajaran.') }}
                 </p>
             </div>
 
@@ -252,15 +250,15 @@
                 <div class="max-w-2xl">
                     <span class="{{ $badge }}">
                         <i data-lucide="sparkles" class="size-3.5"></i>
-                        Fitur Unggulan
+                        {{ __('Fitur Unggulan') }}
                     </span>
 
                     <h2 class="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                        Semua yang kamu butuhkan untuk belajar
+                        {{ __('Semua yang kamu butuhkan untuk belajar') }}
                     </h2>
 
                     <p class="mt-3 text-sm leading-relaxed text-muted">
-                        Enam fitur utama yang saling melengkapi, dari bertanya ke AI sampai memantau perkembangan belajar.
+                        {{ __('Enam fitur utama yang saling melengkapi, dari bertanya ke AI sampai memantau perkembangan belajar.') }}
                     </p>
                 </div>
 
@@ -298,16 +296,15 @@
                 <div class="lg:col-span-5">
                     <span class="{{ $badge }}">
                         <i data-lucide="award" class="size-3.5"></i>
-                        Keunggulan
+                        {{ __('Keunggulan') }}
                     </span>
 
                     <h2 class="mt-5 text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-[2.3rem]">
-                        Belajar lebih terarah, bukan sekadar lebih lama
+                        {{ __('Belajar lebih terarah, bukan sekadar lebih lama') }}
                     </h2>
 
                     <p class="mt-4 text-sm leading-relaxed text-muted sm:text-base">
-                        EduMind AI membantu kamu menentukan langkah belajar berikutnya, menjaga konsistensi, dan melihat
-                        sejauh mana pemahamanmu berkembang.
+                        {{ __('EduMind AI membantu kamu menentukan langkah belajar berikutnya, menjaga konsistensi, dan melihat sejauh mana pemahamanmu berkembang.') }}
                     </p>
 
                     <div class="mt-8 hidden rounded-2xl border border-brand-400/20 bg-linear-to-br from-brand-700/20 via-night-800/60 to-night-900/70 p-5 backdrop-blur-xl lg:block">
@@ -316,8 +313,8 @@
                                 <i data-lucide="brain-circuit" class="size-5"></i>
                             </span>
                             <div>
-                                <p class="text-sm font-medium text-ink">Mindy, teman belajar AI-mu</p>
-                                <p class="text-xs text-muted">Siap membantu kapan pun kamu butuh.</p>
+                                <p class="text-sm font-medium text-ink">{{ __('Mindy, teman belajar AI-mu') }}</p>
+                                <p class="text-xs text-muted">{{ __('Siap membantu kapan pun kamu butuh.') }}</p>
                             </div>
                         </div>
                     </div>
@@ -339,7 +336,7 @@
 
                         <li class="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-white/10 p-4 text-xs text-muted/70 sm:col-span-2">
                             <i data-lucide="check" class="size-4 text-brand-300"></i>
-                            Semua fitur bisa diakses dari satu dashboard.
+                            {{ __('Semua fitur bisa diakses dari satu dashboard.') }}
                         </li>
                     </ul>
                 </div>
@@ -354,20 +351,20 @@
                 <div class="lg:col-span-4">
                     <span class="{{ $badge }}">
                         <i data-lucide="message-circle" class="size-3.5"></i>
-                        FAQ
+                        {{ __('FAQ') }}
                     </span>
 
                     <h2 class="mt-5 text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-[2.3rem]">
-                        Pertanyaan yang sering diajukan
+                        {{ __('Pertanyaan yang sering diajukan') }}
                     </h2>
 
                     <p class="mt-4 text-sm leading-relaxed text-muted">
-                        Belum menemukan jawabanmu? Kirim pertanyaan lewat bagian kontak di bawah.
+                        {{ __('Belum menemukan jawabanmu? Kirim pertanyaan lewat bagian kontak di bawah.') }}
                     </p>
 
                     <a href="#kontak" class="{{ $secondaryCta }} mt-6">
                         <i data-lucide="mail" class="size-4 text-brand-300"></i>
-                        Hubungi Kami
+                        {{ __('Hubungi Kami') }}
                     </a>
                 </div>
 
@@ -416,32 +413,32 @@
                 <div class="relative mx-auto max-w-2xl">
                     <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-brand-100">
                         <i data-lucide="sparkles" class="size-3.5"></i>
-                        Mulai Hari Ini
+                        {{ __('Mulai Hari Ini') }}
                     </span>
 
                     <h2 class="mt-5 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl lg:text-[2.5rem]">
-                        Siap Memulai Perjalanan Belajarmu?
+                        {{ __('Siap Memulai Perjalanan Belajarmu?') }}
                     </h2>
 
                     <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-brand-100/75 sm:text-base">
-                        Jadikan proses belajar lebih mudah, terarah, dan menyenangkan bersama EduMind AI.
+                        {{ __('Jadikan proses belajar lebih mudah, terarah, dan menyenangkan bersama EduMind AI.') }}
                     </p>
 
                     <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                         @auth
                             <a href="{{ route('dashboard') }}" class="{{ $primaryCta }}">
                                 <i data-lucide="layout-dashboard" class="size-4"></i>
-                                Buka Dashboard
+                                {{ __('Buka Dashboard') }}
                             </a>
                         @else
                             <a href="{{ route('register') }}" class="{{ $primaryCta }}">
                                 <i data-lucide="graduation-cap" class="size-4"></i>
-                                Daftar Sekarang
+                                {{ __('Daftar Sekarang') }}
                                 <i data-lucide="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5"></i>
                             </a>
 
                             <a href="{{ route('login') }}" class="{{ $secondaryCta }}">
-                                Masuk
+                                {{ __('Masuk') }}
                             </a>
                         @endauth
                     </div>

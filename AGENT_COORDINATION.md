@@ -30,6 +30,20 @@ Semua agent WAJIB membaca file ini sebelum mengubah file, dan memperbarui bagian
 | `routes/web.php`, `config/app.php`, `.env.example`, `CHANGELOG.md` | Agent 2 (dugaan) | Berubah, belum di-commit | ± 09:35 | — |
 | `database/seeders/DemoDataSeeder.php` | Agent 1 | **Baru** | 27 Nov 2026 ± 10:20 | 10:32 |
 | `AGENT_COORDINATION.md` | Agent 1 | Diperbarui | 27 Nov 2026 09:52 | 10:33 |
+| `WHATSAPP_CS_ANALYSIS.md` | Agent 1 (sesi 6 Des 2026) | **Baru, analisis saja** | 6 Des 2026 | 6 Des 2026 |
+| `AGENT_COORDINATION.md` | Agent 1 (sesi 6 Des 2026) | Diperbarui (log analisis) | 6 Des 2026 | 6 Des 2026 |
+| `routes/api.php`, `bootstrap/app.php`, `config/services.php`, `.env.example`, `routes/web.php` | Agent 1 (sesi 6 Des 2026, implementasi) | **Selesai** | 6 Des 2026 | 6 Des 2026 |
+| `database/migrations/2026_12_06_000001_create_whatsapp_tables.php` | Agent 1 (sesi 6 Des 2026, implementasi) | **Selesai** | 6 Des 2026 | 6 Des 2026 |
+| `app/Models/Whatsapp*.php`, `app/Models/User.php`, `app/Models/ActivityLog.php` | Agent 1 (sesi 6 Des 2026, implementasi) | **Selesai** | 6 Des 2026 | 6 Des 2026 |
+| `app/Services/WhatsApp/*`, `app/Jobs/*WhatsApp*.php`, `app/Support/WhatsApp/*` | Agent 1 (sesi 6 Des 2026, implementasi) | **Selesai** | 6 Des 2026 | 6 Des 2026 |
+| `app/Http/Controllers/WhatsAppWebhookController.php`, `app/Http/Controllers/Admin/WhatsApp*ApiController.php`, `app/Http/Middleware/VerifyWhatsAppSignature.php`, `app/Http/Requests/Admin/WhatsApp*.php` | Agent 1 (sesi 6 Des 2026, implementasi) | **Selesai** | 6 Des 2026 | 6 Des 2026 |
+| `tests/Feature/WhatsApp*Test.php`, `WHATSAPP_CS_API.md` | Agent 1 (sesi 6 Des 2026, implementasi) | **Selesai** | 6 Des 2026 | 6 Des 2026 |
+| `app/Http/Controllers/Admin/WhatsAppController.php` | Agent 2 (6 Des 2026) | Baru, belum di-commit | 6 Des 2026 | 6 Des 2026 |
+| `app/Support/WhatsApp/WhatsAppInboxData.php` | Agent 2 (6 Des 2026) | Baru, belum di-commit (awalnya demo, kini repository DB) | 6 Des 2026 | 6 Des 2026 |
+| `resources/views/admin/whatsapp/**`, `resources/views/components/whatsapp/**` | Agent 2 (6 Des 2026) | Baru, belum di-commit | 6 Des 2026 | 6 Des 2026 |
+| `resources/js/whatsapp-inbox.js`, `resources/js/app.js` (ikon + Alpine) | Agent 2 (6 Des 2026) | Baru/berubah, belum di-commit | 6 Des 2026 | 6 Des 2026 |
+| `resources/views/components/admin/sidebar.blade.php`, `routes/web.php` (blok halaman WhatsApp CS) | Agent 2 (6 Des 2026) | Berubah (penambahan), belum di-commit | 6 Des 2026 | 6 Des 2026 |
+| `tests/Feature/WhatsAppCsInboxTest.php` | Agent 2 (6 Des 2026) | Baru, belum di-commit | 6 Des 2026 | 6 Des 2026 |
 
 > Agent 1 = sesi ini. Agent 1 hanya menyentuh `settings.blade.php` (menghapus
 > bagian Catatan Pembaruan atas instruksi pengguna). File milik Agent 2 lainnya
@@ -421,3 +435,425 @@ statistik, favorit, dan riwayat).
 - `GEMINI_API_KEY` di `.env` masih kosong; halaman menampilkan pesan ramah dan
   tidak pernah menulis kunci ke source code.
 - Tidak ada route/controller/fitur lama yang dihapus atau diubah perilakunya.
+
+---
+
+## Log Aktivitas — 2026-12-06: Analisis Proyek untuk WhatsApp AI Customer Service
+
+Tugas dari pengguna: memeriksa proyek sebelum menambahkan fitur WhatsApp AI Customer
+Service, lalu membuat laporan analisis, rancangan arsitektur, dan rencana bertahap.
+Sifat tugas: **analisis dan dokumentasi saja** — tidak membuat fitur.
+
+### Yang dilakukan
+
+- Membaca struktur `app/`, `routes/`, `config/`, `database/migrations/`,
+  `resources/views/`, `resources/js/`, `lang/`, serta test suite.
+- Memeriksa autentikasi/role (`role`, `status`, middleware `active`/`admin`),
+  integrasi Gemini (`GeminiClient`, `AiAssistantService`), dan pola UI admin.
+- Menjalankan baseline `php artisan test` → **121 passed (650 assertions)**.
+- Menjalankan `php artisan route:list` → **105 rute**; semuanya di `routes/web.php`.
+
+### Temuan utama (detail di `WHATSAPP_CS_ANALYSIS.md`)
+
+1. **Belum ada `routes/api.php`** dan belum ada pengecualian CSRF. Webhook WhatsApp
+   harus berada di luar middleware `web` (tanpa session/CSRF/`SetLocale`).
+2. **Nama `Conversation`/`Message` dan tabel `conversations`/`messages` sudah dipakai**
+   AI Assistant pribadi siswa. Fitur WhatsApp wajib memakai model/tabel baru
+   berprefix `Whatsapp*`/`whatsapp_*`; tabel lama tidak boleh diubah.
+3. **Queue `database` tanpa konfigurasi worker di repo.** Balasan AI harus lewat job;
+   worker perlu dijalankan/didokumentasikan.
+4. **93 path belum di-commit** (80 modified, 13 untracked), termasuk AI Assistant dan
+   hampir semua file yang akan disentuh fitur WhatsApp (`routes/web.php`,
+   `bootstrap/app.php`, `config/services.php`, `.env.example`, `User.php`,
+   `resources/js/app.js`, sidebar admin). Ini risiko konflik tertinggi.
+5. `AGENT_COORDINATION.md` bagian "Status Terkini" masih menyebut commit `3a014f0`,
+   padahal commit terakhir `912a5a6`. Perlu diperbarui oleh pemilik pekerjaan.
+
+### File yang dibuat/diubah pada sesi ini
+
+- **Baru:** `WHATSAPP_CS_ANALYSIS.md` (laporan lengkap: analisis, konflik, arsitektur,
+  usulan tabel, daftar file, rencana fase 0–5, rencana verifikasi).
+- **Diubah:** `AGENT_COORDINATION.md` (tabel klaim + log ini).
+- **Tidak ada** file aplikasi, rute, view, konfigurasi, migrasi, atau database yang
+  diubah. Tidak ada migrasi/seeder dijalankan dan tidak ada klaim atas file agent lain.
+
+### Rekomendasi urutan kerja
+
+1. Selesaikan commit/pemisahan 93 perubahan yang ada lebih dulu.
+2. Klaim `routes/api.php`, `bootstrap/app.php`, `config/services.php`, `.env.example`,
+   `routes/web.php`, sidebar admin, dan `app.js` sebelum implementasi.
+3. Mulai dari Fase 1 (webhook + penyimpanan + signature), lalu Fase 2 (pengiriman +
+   inbox admin), Fase 3 (AI + handoff). Jangan langsung membuat fitur penuh.
+
+---
+
+## Log Aktivitas — 2026-12-06: Implementasi Backend WhatsApp AI Customer Service
+
+Tugas dari pengguna (Agent 1 / backend): membangun backend WhatsApp AI Customer
+Service sesuai `WHATSAPP_CS_ANALYSIS.md` — migrasi & model, webhook + signature,
+service WhatsApp, service Gemini CS, job antrean, API admin, dokumentasi API, dan
+panduan `.env`. Cakupan **backend saja**; tidak membuat halaman UI (milik Agent 2).
+
+### Klaim file (sudah dicatat di tabel di atas)
+
+- Rute/konfigurasi: `routes/api.php` (baru), `bootstrap/app.php`, `config/services.php`,
+  `.env.example`, `routes/web.php` (hanya menambah blok API admin WhatsApp).
+- Database: `2026_12_06_000001_create_whatsapp_tables.php` (4 tabel baru).
+- Model: `WhatsappContact`, `WhatsappConversation`, `WhatsappMessage`,
+  `WhatsappWebhookEvent`; penambahan relasi di `User.php`; label aksi di `ActivityLog.php`.
+- Service/job/dukungan: `App\Services\WhatsApp\*`, `App\Jobs\*WhatsApp*`,
+  `App\Support\WhatsApp\*`, `App\Exceptions\WhatsAppApiException`.
+- HTTP: `WhatsAppWebhookController`, `VerifyWhatsAppSignature`, controller API admin,
+  Form Request balasan/mode/status.
+- Tes & dokumen: `tests/Feature/WhatsApp*Test.php`, `WHATSAPP_CS_API.md`.
+- Tidak menyentuh view/JS/CSS, tidak mengubah desain halaman, tidak mengubah tabel
+  atau model AI Assistant (`Conversation`/`Message`).
+
+### Aturan yang dipegang
+
+- Semua tabel baru berprefix `whatsapp_`; tidak ada tabel lama diubah/dihapus.
+- Webhook berada di `routes/api.php` (tanpa session/CSRF/`SetLocale`).
+- Token & App Secret hanya dibaca dari env; tidak pernah ditulis di source code.
+- Balasan AI hanya jalan bila percakapan berstatus `bot` dan admin belum mengambil alih.
+
+Status: **mulai** (6 Des 2026). Hasil verifikasi dicatat di akhir log ini.
+
+---
+
+### 2026-12-06 — Agent 1 (backend WhatsApp CS): SELESAI
+
+Seluruh backend WhatsApp AI Customer Service sudah dibuat dan diuji.
+
+#### Temuan koordinasi penting
+
+Saat pekerjaan dimulai, **Agent 2 ternyata sudah membuat halaman WhatsApp CS**
+(`Admin\WhatsAppController`, `App\Support\WhatsApp\WhatsAppInboxData`,
+`resources/views/admin/whatsapp/*`, `resources/js/whatsapp-inbox.js`) dengan data
+demo dan komentar bahwa endpoint backend belum tersedia.
+
+- Agent 1 **tidak mengubah** file milik Agent 2 tersebut.
+- Rute halaman Agent 2 (`admin.whatsapp.dashboard/inbox/conversation/feed/settings`)
+  tetap utuh.
+- Endpoint baru memakai nama route `admin.whatsapp.api.*` agar **tidak bentrok**
+  dengan `admin.whatsapp.settings` milik Agent 2.
+- Bentuk JSON sengaja memakai nama field data demo Agent 2 (`contact.name`,
+  `assigned`, `unread`, `ai_enabled`, `last_message`, `last_from`, `last_at`,
+  `messages[].from`, `messages[].at`) agar integrasi mudah.
+- Kontrak lengkap ada di `WHATSAPP_CS_API.md` bagian 10.
+
+#### Yang dibuat
+
+- 4 tabel baru: `whatsapp_contacts`, `whatsapp_conversations`, `whatsapp_messages`,
+  `whatsapp_webhook_events` (migrasi `2026_12_06_000001_create_whatsapp_tables`).
+- 4 model `Whatsapp*`, webhook controller + middleware signature,
+  parser payload, klien Graph API, formatter, messenger, Gemini CS responder,
+  2 job antrean, 3 controller API admin, 3 Form Request, 2 API Resource,
+  1 exception, `routes/api.php`.
+
+#### Yang diubah (aditif)
+
+`bootstrap/app.php`, `config/services.php`, `.env.example`, `routes/web.php`,
+`app/Providers/AppServiceProvider.php` (rate limiter), `app/Models/ActivityLog.php`
+(label aksi), `app/Models/User.php` (relasi assigned conversations), dan
+`AGENT_COORDINATION.md`.
+
+#### Verifikasi
+
+- Migrasi dijalankan di DB lokal `edumindai` → sukses; tidak ada tabel lama diubah.
+- `php artisan test` → **150 passed (781 assertions)**; baseline sebelum pekerjaan
+  ini 121 passed. 29 tes baru khusus WhatsApp semuanya lulus.
+- `vendor/bin/pint` pada 34 file → bersih.
+- `php artisan route:list --path=whatsapp` → 8 endpoint API + 2 webhook terdaftar.
+
+#### Batasan yang harus diketahui pengguna
+
+- Integrasi **live** dengan Meta (kirim pesan nyata, webhook nyata) belum diuji;
+  tes memakai `Http::fake`. Perlu kredensial asli + tunnel HTTPS.
+- Worker antrean wajib dijalankan (`php artisan queue:work`); tanpa itu balasan
+  tidak terkirim.
+- Belum ada pengiriman template di luar jendela 24 jam, unduhan media, atau
+  perintah pembersihan retensi. Semua dicatat di `WHATSAPP_CS_API.md` bagian 11.
+
+#### Status file
+
+Semua pekerjaan backend **belum di-commit**, sama seperti 93+ perubahan lain yang
+sudah ada sebelumnya. Pengguna perlu memutuskan commit/pemisahan branch.
+
+---
+
+## Log Aktivitas — Agent 1: Dokumentasi Tunnel & Uji Manual (6 Des 2026)
+
+Pengguna mengirim ulang spesifikasi tugas Agent 1. Audit ulang menunjukkan seluruh
+butir A–F dan deliverable 1–4 serta 6 sudah terpenuhi dan teruji; yang belum ada
+hanya **panduan Cloudflare Quick Tunnel** (tugas bagian 3) dan **instruksi
+pengujian manual** (deliverable 7).
+
+- `WHATSAPP_CS_API.md` ditambah bagian **2.4 Cloudflare Quick Tunnel** (perintah
+  `cloudflared tunnel --url`, uji curl publik, batasan URL yang berganti tiap sesi,
+  peringatan bahwa localhost tidak bisa menerima webhook langsung).
+- `WHATSAPP_CS_API.md` ditambah bagian **9.1 Instruksi pengujian manual
+  end-to-end** (verifikasi GET, pendaftaran Meta, pesan masuk, status
+  sent/delivered/read, uji duplikat & signature HMAC, balasan admin, kegagalan,
+  jendela 24 jam, pemeriksaan log tanpa rahasia) dan **9.2** untuk hasil tes otomatis.
+- **Tidak ada kode, rute, migrasi, atau view yang diubah** pada langkah ini; tidak
+  ada file Agent 2 yang disentuh.
+- `.env` lokal ditambahkan empat kunci WhatsApp kosong (izin pengguna); nilainya
+  diisi sendiri oleh pengguna. `.env` tidak di-commit.
+
+---
+
+## Log Aktivitas — Tombol WhatsApp Customer (6 Des 2026)
+
+Tugas: menambahkan akses WhatsApp Customer Service di halaman Customer, memakai
+backend/webhook/AI yang sudah ada (tidak membuat chatbot baru).
+
+### Klaim file
+
+| File | Perubahan |
+|---|---|
+| `resources/views/components/app/whatsapp-button.blade.php` | Baru (komponen tombol) |
+| `resources/views/layouts/app.blade.php` | Tambah komponen + geser posisi toast |
+| `config/services.php` | Tambah `whatsapp.cs_number`, `whatsapp.cs_message` |
+| `.env.example` | Tambah `WHATSAPP_CS_NUMBER`, `WHATSAPP_CS_MESSAGE` |
+| `tests/Feature/CustomerWhatsAppButtonTest.php` | Baru (3 tes) |
+| `public/build/*` | Hasil `npm run build` |
+| `WHATSAPP_CS_API.md` | Dokumentasi §2.1, §9.3 |
+
+Tidak diubah: `layouts/admin.blade.php`, `layouts/chat.blade.php`, seluruh view
+Inbox Admin WhatsApp, webhook, model, migrasi, service, dan job WhatsApp.
+
+### Hasil
+
+- Tombol bulat hijau WhatsApp di pojok kanan bawah, muncul dengan transisi 500 ms,
+  tooltip di desktop, dan `z-30` agar tetap di bawah sidebar/drawer mobile.
+- Tautan memakai nomor + pesan dari config, dinormalisasi ke digit (`wa.me`).
+- Nomor kosong → tombol tidak dirender.
+- `php artisan test --filter=CustomerWhatsAppButtonTest` → **3 passed (9 assertions)**.
+- `php artisan test` → **160 passed (825 assertions)**.
+- `vendor/bin/pint` bersih; `npm run build` sukses (kelas `#25D366` ada di CSS hasil build).
+- Belum dilihat langsung di browser; ukuran responsif mengandalkan kelas Tailwind
+  (`size-14` mobile → `size-15` desktop) yang sudah dikompilasi.
+
+### Perlu diisi manual
+
+`WHATSAPP_CS_NUMBER` di `.env` (digit format internasional, nomor WhatsApp Business
+yang terhubung ke Cloud API). Selama kosong, tombol tidak tampil.
+
+---
+
+## Log Aktivitas — Agent 2: Frontend WhatsApp AI Customer Service (6 Des 2026)
+
+Tugas dari pengguna: membangun seluruh tampilan frontend Dashboard WhatsApp AI
+Customer Service (dashboard CS, inbox, panel chat, pengaturan WhatsApp, komponen
+reusable, integrasi backend).
+
+### Kondisi saat mulai
+
+Saat Agent 2 memeriksa repo, **belum ada backend WhatsApp**. Frontend dibuat dulu
+dengan sumber data demo yang diisolasi di satu kelas. Di tengah pekerjaan Agent 1
+menambahkan backend + API (`/admin/whatsapp/api/*`, `WHATSAPP_CS_API.md`), sehingga
+sumber data demo tersebut **diganti** dengan repository baca ke tabel `whatsapp_*`
+dan aksi/polling memakai API Agent 1. Tidak ada data demo yang tertinggal di halaman.
+
+### File baru (Agent 2)
+
+- `app/Http/Controllers/Admin/WhatsAppController.php` — 4 halaman: dashboard,
+  inbox, percakapan, pengaturan. Membuka percakapan mereset `unread_for_admin`
+  (perilaku sama dengan endpoint `conversations.show`).
+- `app/Support/WhatsApp/WhatsAppInboxData.php` — repository baca (model
+  `Whatsapp*`) + statistik + ringkasan aktivitas + status konfigurasi tanpa token.
+- `resources/views/admin/whatsapp/dashboard.blade.php`
+- `resources/views/admin/whatsapp/inbox.blade.php`
+- `resources/views/admin/whatsapp/conversation.blade.php`
+- `resources/views/admin/whatsapp/settings.blade.php`
+- `resources/views/admin/whatsapp/partials/{conversation-list,messages,thread-header}.blade.php`
+- `resources/views/components/whatsapp/{avatar,status-badge,conversation-item,message-bubble,connection-row}.blade.php`
+- `resources/js/whatsapp-inbox.js` — Alpine component `whatsappInbox`.
+- `tests/Feature/WhatsAppCsInboxTest.php` — 7 test.
+
+### File yang diubah (penambahan saja)
+
+- `routes/web.php` — blok rute halaman `admin.whatsapp.{dashboard,inbox,conversation,settings}`
+  di dalam grup admin yang sudah ada. Rute API Agent 1 tidak diubah.
+- `resources/views/components/admin/sidebar.blade.php` — grup menu baru
+  "WhatsApp CS" (Dashboard CS, Inbox, Pengaturan WhatsApp).
+- `resources/js/app.js` — ikon Lucide baru (bot, headset, inbox, phone, webhook,
+  messages-square, message-square-text/warning, refresh-cw, signal-high,
+  arrow-down, circle-dot, flask-conical) + registrasi `Alpine.data('whatsappInbox')`.
+- `public/build/*` — hasil `npm run build`.
+
+### Integrasi backend
+
+- Data awal dirender server dari tabel `whatsapp_*` (bukan data demo).
+- Aksi memakai API Agent 1:
+  - balas → `POST /admin/whatsapp/api/conversations/{id}/messages` (`{body}`)
+  - ambil alih / aktifkan AI → `PATCH .../mode` (`{mode: admin|ai}`)
+  - selesaikan → `PATCH .../status` (`{status: selesai}`)
+  - header `X-CSRF-TOKEN` + `Accept: application/json`, error `422`
+    (`window_expired` / `conversation_closed`) ditampilkan sebagai pesan.
+- Polling: halaman memuat ulang dirinya (fetch HTML) tiap 10 detik (panel chat
+  8 detik) lalu mengganti `#wa-conversation-list`, `#wa-thread`, dan
+  `#wa-thread-header`. Alasan: markup tetap satu sumber (Blade) dan tidak
+  menduplikasi bubble pesan di JavaScript. Efek samping: memperbarui daftar
+  percakapan sekaligus, bukan hanya pesan. Bila ingin memakai
+  `GET .../messages?after_id` sesuai `WHATSAPP_CS_API.md` §10, JS perlu
+  merender bubble sendiri.
+- Indikator "Tersinkron HH:MM" + tombol muat ulang + banner error bila polling
+  gagal; empty state tersedia di daftar, antrean, dan thread.
+
+### Verifikasi
+
+- `php artisan test --filter=WhatsAppCsInboxTest` → **7 passed (35 assertions)**.
+  Mencakup: render dashboard/inbox dengan data DB, filter status, otorisasi
+  admin/guest, bubble chat + reset unread, balas admin via API (Http::fake,
+  status jadi `ditangani`), mode/status, dan pengaturan tanpa token.
+- `php artisan test` (seluruh suite) → **157 passed (816 assertions)**.
+- `vendor/bin/pint` pada 3 file PHP Agent 2 → bersih (1 koreksi otomatis).
+- `npm run build` → sukses; `php artisan view:cache` → sukses.
+- **Belum diuji:** tampilan di browser dengan data nyata (DB lokal berisi
+  0 percakapan WhatsApp), pengiriman nyata ke Meta, dan webhook nyata. Semua
+  panggilan Meta di test memakai `Http::fake`.
+
+### Dokumentasi serah-terima
+
+Deliverable "dokumentasi fitur", "daftar file yang diubah", dan "instruksi
+pengujian" dipindahkan ke file tersendiri: [`WHATSAPP_CS_FRONTEND.md`](WHATSAPP_CS_FRONTEND.md).
+
+### Catatan koordinasi
+
+- `app/Support/WhatsApp/` sebelumnya diklaim Agent 1, tetapi Agent 1 hanya membuat
+  `WebhookPayload.php`; `WhatsAppInboxData.php` adalah file Agent 2 (tidak ada
+  file Agent 1 yang ditimpa/dihapus).
+- `WHATSAPP_CS_API.md` (Agent 1) dipakai sebagai kontrak; tidak diubah.
+- `.env`, migrasi, model, service, dan controller backend Agent 1 tidak diubah.
+
+---
+
+## Log Aktivitas — Agent 2: Verifikasi Jalur Live WhatsApp (6 Des 2026)
+
+Tujuan: memastikan chatbot benar-benar bekerja lewat WhatsApp pelanggan, bukan
+hanya halaman web.
+
+### Yang diperiksa
+
+- Token Meta valid (panggilan baca Graph API → 200, nomor uji `+1 555-644-7148`).
+- `GEMINI_API_KEY` terisi; `CustomerServiceResponder::aiEnabled()` = `true`.
+- **Temuan:** `WHATSAPP_VERIFY_TOKEN` kosong sehingga verifikasi Meta selalu 403,
+  dan belum ada satu pun event webhook yang pernah masuk.
+
+### Yang diubah
+
+- `.env` (lokal, tidak di-commit): `WHATSAPP_VERIFY_TOKEN` diisi token acak 48
+  karakter. Nilai harus disalin ke Meta Dashboard.
+- `.gitignore`: menambahkan `/tools/` (binary `cloudflared.exe` untuk tunnel uji).
+- Tidak ada perubahan kode, rute, migrasi, model, atau view.
+
+### Verifikasi yang dijalankan
+
+- Simulasi webhook asli lewat HTTP kernel + signature HMAC, Gemini **sungguhan**,
+  hanya Graph API dipalsukan:
+  webhook 200 → kontak/percakapan/pesan tersimpan → balasan AI Indonesia dibuat →
+  POST ke Graph API ke nomor pelanggan → status `sent`.
+- Duplikat `wamid` → tidak ada pesan baru, tidak ada balasan kedua.
+- Admin ambil alih lalu pesan baru masuk → tidak ada balasan bot, status tetap
+  `ditangani`.
+- `WhatsAppInboxData::conversations()` dan `stats()` membaca percakapan tersebut
+  dari database.
+- Endpoint publik via Cloudflare Quick Tunnel: GET challenge 200 (echo benar),
+  token salah 403, POST tanpa signature 403.
+- `php artisan test --filter=WhatsAppCsInboxTest` → 7 passed.
+
+### Belum terverifikasi
+
+- Pesan sungguhan dari ponsel pelanggan: menunggu pendaftaran Callback URL +
+  subscription field `messages` di Meta Dashboard (butuh akses akun Meta).
+- Kecocokan `WHATSAPP_APP_SECRET` dengan app Meta (tidak ada App ID di konfigurasi).
+
+---
+
+## Log Aktivitas — Agent 1: Diagnosa Live WhatsApp (6 Des 2026)
+
+Tujuan: mencari penyebab pelanggan tidak mendapat balasan AI saat chat ke nomor CS.
+
+### Temuan (bukti DB + Graph API)
+
+- `whatsapp_webhook_events` terakhir hanya event uji manual (6 Des 07:33 UTC). Tidak ada
+  kontak/percakapan untuk nomor pelanggan yang chat di screenshot (+62 851-5179-451),
+  jadi pesan tidak pernah sampai ke Laravel.
+- `WHATSAPP_TOKEN` kedaluwarsa: Graph API mengembalikan kode 190
+  "Session has expired on Sunday, 06-Dec-26 00:00:00 PST". Pesan keluar admin
+  (id 11, 15) gagal dengan kode 190.
+- Webhook masih `http://localhost:8000/api/webhooks/whatsapp`; Meta tidak bisa
+  memanggil localhost tanpa tunnel.
+- Dokumentasi mencatat nomor Cloud API uji `+1 555-644-7148`; saat itu tombol CS
+  masih memakai nomor pribadi. **Sudah diperbaiki:** tombol kini membaca
+  `WHATSAPP_CS_NUMBER` yang berisi nomor uji Meta `15556447148`.
+- Error 131030 pada pesan keluar lama: nomor penerima uji belum masuk allowed list.
+
+### Perubahan
+
+- Baru: `app/Console/Commands/WhatsAppDiagnose.php` — cek token/nomor/webhook/antrean/
+  pesan gagal, bandingkan nomor tombol CS dengan nomor Cloud API.
+- Baru: `app/Console/Commands/WhatsAppTestSend.php` — kirim pesan uji langsung.
+- `WhatsAppWebhookController`: logging event masuk/duplikat/phone_number_id beda.
+- `ProcessIncomingWhatsAppMessage`: logging simpan/error; proses ulang event yang
+  sudah `processed` tetapi pesan masuknya belum tersimpan.
+- `SendWhatsAppMessage`: log sukses kirim.
+- `WhatsAppMessenger`: update `last_message_at`/preview saat pesan keluar diantrekan.
+
+### Belum (butuh akses Meta pengguna)
+
+- Ganti `WHATSAPP_TOKEN` dengan token permanen, lalu `php artisan config:clear`.
+- Jalankan tunnel publik + daftarkan Callback URL & subscribe `messages`.
+- Pastikan nomor pada tombol CS = nomor yang terhubung ke Cloud API (atau tambahkan
+  nomor CS ke Cloud API dan perbarui `WHATSAPP_PHONE_NUMBER_ID`).
+- Jalankan `php artisan queue:work` saat uji.
+
+---
+
+## Log Aktivitas - Perbaikan Nomor WhatsApp CS (6 Des 2026)
+
+Tugas: memakai nomor uji WhatsApp Cloud API Meta untuk sementara, bukan nomor pribadi.
+
+- Sumber tunggal nomor tombol CS: `WHATSAPP_CS_NUMBER` ->
+  `config('services.whatsapp.cs_number')`.
+- `.env`: `WHATSAPP_CS_NUMBER=15556447148` (nomor uji Meta `+1 555-644-7148`).
+- `resources/views/components/app/whatsapp-button.blade.php` tidak menyimpan nomor
+  hardcode; tautan `wa.me` dibentuk dari config dan dinormalisasi ke digit.
+- `.env.example` diperjelas agar deployment baru memakai variabel yang sama.
+- Tidak ada perubahan pada token, phone number ID, Gemini, webhook, atau riwayat
+  percakapan.
+
+---
+
+## Log Aktivitas - Diagnosa Balasan AI WhatsApp (6 Des 2026)
+
+Gejala: pelanggan mengirim pesan ke WhatsApp CS, tetapi Gemini tidak membalas.
+
+Akar masalah:
+
+- Callback URL di Meta masih memakai quick tunnel lama. `cloudflared` dijalankan
+  ulang sehingga hostname berubah; URL aktif saat diagnosa:
+  `https://repairs-donors-switch-federal.trycloudflare.com`.
+- Percakapan uji berstatus `ditangani` (admin takeover), sehingga AI memang
+  dihentikan oleh desain. Percakapan 1 dikembalikan ke mode `bot`.
+- Nomor penerima uji belum masuk allowed recipients nomor uji Meta, sehingga
+  pengiriman ditolak dengan error `131030`.
+- Token lama sempat kedaluwarsa (`190`). Token di `.env` saat ini valid
+  (Graph API HTTP 200, nomor `+1 555-644-7148`).
+- Gemini dan model `gemini-3.5-flash` valid; bukan penyebab. E2E menghasilkan
+  balasan 821 karakter dalam ~5,4 detik.
+
+Perbaikan kode:
+
+- Logging bertahap: request webhook, signature ditolak, payload diabaikan,
+  pesan tersimpan, alasan AI dilewati, request/response/error Gemini, balasan
+  diantrikan, percobaan kirim, dan penolakan Meta.
+- `GeminiClient`: filter part `thought`, health check live, fallback model ke
+  `gemini-3.5-flash`.
+- `whatsapp:diagnose`: cek Gemini live dan opsi `--url=` untuk URL tunnel.
+- Middleware signature mencatat 403 tanpa membocorkan secret.
+
+Hasil: 168 tes lulus (867 assertions). Uji POST publik dengan signature valid
+HTTP 200; signature salah HTTP 403. Pengiriman ke nomor sintetis tetap ditolak
+Meta `131030` (batasan allowed list, bukan bug kode).

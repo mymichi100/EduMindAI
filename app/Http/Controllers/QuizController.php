@@ -38,8 +38,8 @@ class QuizController extends Controller
             ->reverse()
             ->values()
             ->map(fn (QuizAttempt $attempt): array => [
-                'label' => $attempt->completed_at?->locale('id')->translatedFormat('d M') ?? '-',
-                'title' => $attempt->completed_at?->locale('id')->translatedFormat('d F Y') ?? '-',
+                'label' => $attempt->completed_at?->locale(app()->getLocale())->translatedFormat('d M') ?? '-',
+                'title' => $attempt->completed_at?->locale(app()->getLocale())->translatedFormat('d F Y') ?? '-',
                 'value' => $attempt->score,
             ])
             ->all();

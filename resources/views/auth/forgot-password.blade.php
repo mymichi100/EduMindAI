@@ -1,15 +1,15 @@
 @extends('layouts.auth')
 
-@section('title', 'Lupa Password')
+@section('title', __('Lupa Password'))
 
 @section('content')
     <x-auth.card>
         <div class="mb-7 space-y-2">
             <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
-                Forgot Password?
+                {{ __('Forgot Password?') }}
             </h1>
             <p class="text-sm leading-relaxed text-muted">
-                Masukkan email terdaftar dan kami akan mengirim tautan untuk mengatur ulang passwordmu.
+                {{ __('Masukkan email terdaftar dan kami akan mengirim tautan untuk mengatur ulang passwordmu.') }}
             </p>
         </div>
 
@@ -26,7 +26,7 @@
 
             <x-auth.input
                 name="email"
-                label="Email Address"
+                label="{{ __('Email Address') }}"
                 type="email"
                 icon="mail"
                 placeholder="nama@email.com"
@@ -36,7 +36,7 @@
                 autofocus
             />
 
-            <x-auth.button>Kirim Tautan Reset</x-auth.button>
+            <x-auth.button>{{ __('Kirim Tautan Reset') }}</x-auth.button>
         </form>
 
         <a
@@ -44,7 +44,7 @@
             class="mt-7 flex items-center justify-center gap-2 text-sm font-medium text-muted transition hover:text-ink focus:outline-none focus-visible:underline"
         >
             <i data-lucide="arrow-left" class="size-4"></i>
-            Kembali ke halaman masuk
+            {{ __('Kembali ke halaman masuk') }}
         </a>
     </x-auth.card>
 @endsection

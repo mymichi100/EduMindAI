@@ -10,8 +10,8 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('materials.index') }}" class="rounded transition hover:text-ink">Materi Belajar</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex flex-wrap items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('materials.index') }}" class="rounded transition hover:text-ink">{{ __('Materi Belajar') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
         <span aria-current="page" class="truncate text-brand-200">{{ \Illuminate\Support\Str::limit($document->title, 60) }}</span>
     </nav>
@@ -35,13 +35,13 @@
                 @if ($document->isAi)
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-400/25 bg-sky-400/10 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-sky-200">
                         <i data-lucide="brain-circuit" class="size-3"></i>
-                        Dibuat AI
+                        {{ __('Dibuat AI') }}
                     </span>
                 @endif
                 @if ($progress->isCompleted())
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
                         <i data-lucide="circle-check" class="size-3"></i>
-                        Selesai
+                        {{ __('Selesai') }}
                     </span>
                 @endif
             </div>
@@ -60,7 +60,7 @@
                 <section class="{{ $card }}" aria-labelledby="tujuan-belajar">
                     <h2 id="tujuan-belajar" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="target" class="size-4 text-brand-300"></i>
-                        Tujuan pembelajaran
+                        {{ __('Tujuan pembelajaran') }}
                     </h2>
                     <ul class="mt-3 space-y-2 text-sm leading-relaxed text-muted">
                         @foreach ($document->objectives as $objective)
@@ -78,7 +78,7 @@
                     @if ($section['heading'])
                         <h2 id="materi-subbab-{{ $index }}" class="text-base font-semibold tracking-tight text-ink">{{ $section['heading'] }}</h2>
                     @else
-                        <h2 class="text-base font-semibold tracking-tight text-ink">Pembahasan materi</h2>
+                        <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Pembahasan materi') }}</h2>
                     @endif
                     <div class="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">{{ $section['body'] }}</div>
                 </section>
@@ -88,7 +88,7 @@
                 <section class="{{ $card }}" aria-labelledby="contoh-soal">
                     <h2 id="contoh-soal" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="file-question" class="size-4 text-brand-300"></i>
-                        Contoh soal dan pembahasan
+                        {{ __('Contoh soal dan pembahasan') }}
                     </h2>
 
                     <div class="mt-3 space-y-3">
@@ -96,7 +96,7 @@
                             <div class="rounded-xl border border-white/5 bg-night-900/40 p-4">
                                 <p class="text-sm font-medium text-ink">{{ $example['question'] }}</p>
                                 <div class="mt-2 border-t border-white/5 pt-2">
-                                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-brand-200/80">Pembahasan</p>
+                                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-brand-200/80">{{ __('Pembahasan') }}</p>
                                     <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-muted">{{ $example['answer'] }}</p>
                                 </div>
                             </div>
@@ -109,7 +109,7 @@
                 <section class="{{ $card }}" aria-labelledby="penerapan">
                     <h2 id="penerapan" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="globe-2" class="size-4 text-brand-300"></i>
-                        Penerapan dalam kehidupan sehari-hari
+                        {{ __('Penerapan dalam kehidupan sehari-hari') }}
                     </h2>
                     <ul class="mt-3 space-y-2 text-sm leading-relaxed text-muted">
                         @foreach ($document->applications as $application)
@@ -126,7 +126,7 @@
                 <section class="rounded-2xl border border-amber-300/20 bg-amber-300/[0.06] p-5 backdrop-blur-xl sm:p-6" aria-labelledby="poin-penting">
                     <h2 id="poin-penting" class="flex items-center gap-2 text-base font-semibold tracking-tight text-amber-100">
                         <i data-lucide="lightbulb" class="size-4 text-amber-200"></i>
-                        Poin penting
+                        {{ __('Poin penting') }}
                     </h2>
                     <ul class="mt-3 space-y-2 text-sm leading-relaxed text-amber-50/80">
                         @foreach ($document->keyPoints as $point)
@@ -143,7 +143,7 @@
                 <section class="{{ $card }}" aria-labelledby="kesimpulan">
                     <h2 id="kesimpulan" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="flag" class="size-4 text-brand-300"></i>
-                        Kesimpulan
+                        {{ __('Kesimpulan') }}
                     </h2>
                     <div class="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">{{ $document->conclusion }}</div>
                 </section>
@@ -153,14 +153,14 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="rangkuman-materi" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="notebook-pen" class="size-4 text-brand-300"></i>
-                        Rangkuman AI
+                        {{ __('Rangkuman AI') }}
                     </h2>
 
                     <form method="POST" action="{{ route('materials.summary', [$document->type, $document->id]) }}" x-data="{ busy: false }" x-on:submit="busy = true">
                         @csrf
                         <button type="submit" class="{{ $secondary }}" x-bind:disabled="busy">
                             <i data-lucide="sparkles" class="size-4"></i>
-                            <span x-text="busy ? 'Menyusun rangkuman...' : '{{ $summary ? 'Buat ulang' : 'Buat rangkuman' }}'">{{ $summary ? 'Buat ulang' : 'Buat rangkuman' }}</span>
+                            <span x-text="busy ? __t('Menyusun rangkuman...') : __t('{{ $summary ? 'Buat ulang' : 'Buat rangkuman' }}')">{{ $summary ? __('Buat ulang') : __('Buat rangkuman') }}</span>
                         </button>
                     </form>
                 </div>
@@ -171,15 +171,15 @@
 
                 @if ($summary)
                     <div class="mt-3 whitespace-pre-line rounded-xl border border-white/5 bg-night-900/40 p-4 text-sm leading-relaxed text-muted">{{ $summary->content }}</div>
-                    <p class="mt-2 text-[0.68rem] text-muted/60">Disimpan di akunmu. Kamu juga bisa mengelola rangkuman di halaman Rangkuman AI.</p>
+                    <p class="mt-2 text-[0.68rem] text-muted/60">{{ __('Disimpan di akunmu. Kamu juga bisa mengelola rangkuman di halaman Rangkuman AI.') }}</p>
                 @else
-                    <p class="mt-3 text-sm leading-relaxed text-muted">Belum ada rangkuman. Klik "Buat rangkuman" dan AI akan merangkum materi ini untukmu.</p>
+                    <p class="mt-3 text-sm leading-relaxed text-muted">{{ __('Belum ada rangkuman. Klik "Buat rangkuman" dan AI akan merangkum materi ini untukmu.') }}</p>
                 @endif
             </section>
 
             @if ($related->isNotEmpty())
                 <section aria-labelledby="materi-terkait">
-                    <h2 id="materi-terkait" class="text-base font-semibold tracking-tight text-ink">Materi terkait</h2>
+                    <h2 id="materi-terkait" class="text-base font-semibold tracking-tight text-ink">{{ __('Materi terkait') }}</h2>
                     <div class="mt-3 grid gap-3 sm:grid-cols-2">
                         @foreach ($related as $item)
                             <a href="{{ $item->url() }}" class="group rounded-xl border border-white/10 bg-night-800/40 p-4 transition hover:border-brand-400/30 hover:bg-white/[0.04]">
@@ -197,7 +197,7 @@
             <section class="{{ $card }}" aria-labelledby="progres-materi">
                 <h2 id="progres-materi" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                     <i data-lucide="chart-column" class="size-4 text-brand-300"></i>
-                    Progresmu
+                    {{ __('Progresmu') }}
                 </h2>
 
                 <div class="mt-3">
@@ -232,7 +232,7 @@
                         @csrf
                         <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink">
                             <i data-lucide="calendar-days" class="size-4"></i>
-                            Tambah ke Study Planner
+                            {{ __('Tambah ke Study Planner') }}
                         </button>
                     </form>
                 </div>
@@ -241,9 +241,9 @@
             <section class="{{ $card }}" aria-labelledby="uji-pemahaman">
                 <h2 id="uji-pemahaman" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                     <i data-lucide="list-checks" class="size-4 text-brand-300"></i>
-                    Uji pemahaman
+                    {{ __('Uji pemahaman') }}
                 </h2>
-                <p class="mt-1 text-xs leading-relaxed text-muted">Buat 5 soal pilihan ganda dari materi ini. Nilai dan pembahasan muncul setelah selesai.</p>
+                <p class="mt-1 text-xs leading-relaxed text-muted">{{ __('Buat 5 soal pilihan ganda dari materi ini. Nilai dan pembahasan muncul setelah selesai.') }}</p>
 
                 @error('quiz')
                     <p class="mt-3 rounded-xl border border-rose-400/20 bg-rose-400/10 px-3 py-2 text-xs leading-relaxed text-rose-200">{{ $message }}</p>
@@ -253,7 +253,7 @@
                     @csrf
                     <button type="submit" class="{{ $primary }} w-full" x-bind:disabled="busy">
                         <i data-lucide="sparkles" class="size-4"></i>
-                        <span x-text="busy ? 'AI menyusun soal...' : 'Buat kuis dari materi ini'">Buat kuis dari materi ini</span>
+                        <span x-text="busy ? __t('AI menyusun soal...') : __t('Buat kuis dari materi ini')">{{ __('Buat kuis dari materi ini') }}</span>
                     </button>
                 </form>
             </section>
@@ -310,16 +310,16 @@
             >
                 <h2 id="ai-tutor" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                     <i data-lucide="message-circle" class="size-4 text-brand-300"></i>
-                    AI Tutor
+                    {{ __('AI Tutor') }}
                 </h2>
-                <p class="mt-1 text-xs leading-relaxed text-muted">Tanya apa pun tentang materi ini. AI menjawab berdasarkan isi materi yang sedang kamu buka.</p>
+                <p class="mt-1 text-xs leading-relaxed text-muted">{{ __('Tanya apa pun tentang materi ini. AI menjawab berdasarkan isi materi yang sedang kamu buka.') }}</p>
 
                 <script type="application/json" id="tutor-initial">{!! json_encode($chatMessages, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
 
                 <div x-ref="list" class="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1" aria-live="polite">
                     <template x-if="messages.length === 0">
                         <p class="rounded-xl border border-dashed border-white/10 px-3 py-3 text-xs leading-relaxed text-muted">
-                            Contoh: "Jelaskan dengan bahasa yang lebih sederhana", "Beri satu contoh tambahan", atau "Mengapa jawabannya begitu?"
+                            {{ __('Contoh: "Jelaskan dengan bahasa yang lebih sederhana", "Beri satu contoh tambahan", atau "Mengapa jawabannya begitu?"') }}
                         </p>
                     </template>
 
@@ -338,7 +338,7 @@
                             <span class="size-1.5 animate-bounce rounded-full bg-brand-300"></span>
                             <span class="size-1.5 animate-bounce rounded-full bg-brand-300 [animation-delay:120ms]"></span>
                             <span class="size-1.5 animate-bounce rounded-full bg-brand-300 [animation-delay:240ms]"></span>
-                            <span class="ml-1">AI sedang mengetik...</span>
+                            <span class="ml-1">{{ __('AI sedang mengetik...') }}</span>
                         </div>
                     </template>
                 </div>
@@ -346,19 +346,19 @@
                 <p x-show="error" x-cloak x-text="error" class="mt-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-3 py-2 text-xs leading-relaxed text-rose-200"></p>
 
                 <form x-on:submit.prevent="send" class="mt-3 space-y-2">
-                    <label for="tutor-question" class="sr-only">Pertanyaan untuk AI Tutor</label>
+                    <label for="tutor-question" class="sr-only">{{ __('Pertanyaan untuk AI Tutor') }}</label>
                     <textarea
                         id="tutor-question"
                         x-model="question"
                         rows="2"
                         maxlength="1000"
-                        placeholder="Tulis pertanyaanmu..."
+                        placeholder="{{ __('Tulis pertanyaanmu...') }}"
                         class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3 py-2 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30"
                         x-on:keydown.enter.prevent="if (! $event.shiftKey) send()"
                     ></textarea>
                     <button type="submit" class="{{ $primary }} w-full" x-bind:disabled="loading || question.trim() === ''">
                         <i data-lucide="send" class="size-4"></i>
-                        <span x-text="loading ? 'Menunggu jawaban...' : 'Tanya AI'">Tanya AI</span>
+                        <span x-text="loading ? __t('Menunggu jawaban...') : __t('Tanya AI')">{{ __('Tanya AI') }}</span>
                     </button>
                 </form>
             </section>

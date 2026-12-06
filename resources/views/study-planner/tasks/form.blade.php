@@ -12,10 +12,10 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Dashboard') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <a href="{{ route('study-planner', ['tab' => 'tugas']) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Study Planner</a>
+        <a href="{{ route('study-planner', ['tab' => 'tugas']) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Study Planner') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
         <span aria-current="page" class="text-brand-200">{{ $task ? 'Edit Tugas' : 'Tambah Tugas' }}</span>
     </nav>
@@ -25,7 +25,7 @@
             {{ $task ? 'Edit Tugas' : 'Tambah Tugas' }}
         </h1>
         <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-            Catat tugas sekolah beserta deadline agar tidak ada yang terlewat.
+            {{ __('Catat tugas sekolah beserta deadline agar tidak ada yang terlewat.') }}
         </p>
     </header>
 
@@ -43,26 +43,26 @@
             <div class="sm:col-span-2">
                 <x-app.input
                     name="title"
-                    label="Nama Tugas"
+                    label="{{ __('Nama Tugas') }}"
                     :value="$task?->title"
                     required
-                    placeholder="Contoh: PR Trigonometri halaman 45"
+                    placeholder="{{ __('Contoh: PR Trigonometri halaman 45') }}"
                 />
             </div>
 
             <x-app.input
                 name="study_subject"
-                label="Mata Pelajaran"
+                label="{{ __('Mata Pelajaran') }}"
                 :value="old('study_subject', $task?->subject?->name)"
                 optional
                 list="planner-subjects"
-                placeholder="Contoh: Matematika"
-                hint="Ketik nama baru untuk membuat mata pelajaran."
+                placeholder="{{ __('Contoh: Matematika') }}"
+                hint="{{ __('Ketik nama baru untuk membuat mata pelajaran.') }}"
             />
 
             <div>
                 <label for="status" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                    Status Tugas <span class="text-rose-300" aria-hidden="true">*</span>
+                    {{ __('Status Tugas') }} <span class="text-rose-300" aria-hidden="true">*</span>
                 </label>
                 <select
                     id="status"
@@ -82,7 +82,7 @@
             <x-app.input
                 name="assigned_date"
                 type="date"
-                label="Tanggal Pemberian Tugas"
+                label="{{ __('Tanggal Pemberian Tugas') }}"
                 :value="$assignedDefault"
                 optional
             />
@@ -90,14 +90,14 @@
             <x-app.input
                 name="due_date"
                 type="date"
-                label="Deadline / Batas Pengumpulan"
+                label="{{ __('Deadline / Batas Pengumpulan') }}"
                 :value="$dueDefault"
                 optional
             />
 
             <div>
                 <label for="priority" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                    Prioritas
+                    {{ __('Prioritas') }}
                 </label>
                 <select
                     id="priority"
@@ -118,10 +118,10 @@
                 <x-app.input
                     name="description"
                     type="textarea"
-                    label="Deskripsi Tugas"
+                    label="{{ __('Deskripsi Tugas') }}"
                     :value="$task?->description"
                     optional
-                    placeholder="Detail instruksi, halaman, atau materi yang harus dikerjakan."
+                    placeholder="{{ __('Detail instruksi, halaman, atau materi yang harus dikerjakan.') }}"
                 />
             </div>
         </div>
@@ -131,14 +131,14 @@
                 href="{{ route('study-planner', ['tab' => 'tugas']) }}"
                 class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
             >
-                Batal
+                {{ __('Batal') }}
             </a>
             <button
                 type="submit"
                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_18px_40px_-18px_rgba(124,58,237,0.9)] transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
             >
                 <i data-lucide="save" class="size-4"></i>
-                Simpan Tugas
+                {{ __('Simpan Tugas') }}
             </button>
         </div>
     </form>

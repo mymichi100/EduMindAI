@@ -51,7 +51,7 @@
 
                 <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                     <button type="button" x-on:click="open = false" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
-                        Batal
+                        {{ __('Batal') }}
                     </button>
 
                     <form method="POST" action="{{ $action }}">

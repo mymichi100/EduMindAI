@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Manajemen Pengguna')
+@section('title', __('Manajemen Pengguna'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
@@ -12,16 +12,16 @@
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Manajemen Pengguna</h2>
-            <p class="mt-1 text-sm text-muted">Kelola akun, role, dan status akses pengguna EduMindAI.</p>
+            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ __('Manajemen Pengguna') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('Kelola akun, role, dan status akses pengguna EduMindAI.') }}</p>
         </div>
         <a href="{{ route('admin.users.create') }}" class="{{ $primary }}">
             <i data-lucide="user-plus" class="size-4"></i>
-            Tambah Pengguna
+            {{ __('Tambah Pengguna') }}
         </a>
     </div>
 
-    <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan pengguna">
+    <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Ringkasan pengguna') }}">
         @foreach ([
             ['Total pengguna', $stats['total'], 'users', 'text-brand-200'],
             ['Akun aktif', $stats['active'], 'user-check', 'text-emerald-200'],
@@ -40,21 +40,21 @@
         @endforeach
     </section>
 
-    <section class="mt-5 {{ $card }}" aria-label="Daftar pengguna">
+    <section class="mt-5 {{ $card }}" aria-label="{{ __('Daftar pengguna') }}">
         <div class="border-b border-white/5 p-4 sm:p-5">
             <form method="GET" action="{{ route('admin.users.index') }}" class="grid gap-3 md:grid-cols-12">
                 <div class="relative md:col-span-5">
-                    <label for="user-search" class="sr-only">Cari pengguna</label>
+                    <label for="user-search" class="sr-only">{{ __('Cari pengguna') }}</label>
                     <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-muted/60">
                         <i data-lucide="search" class="size-4"></i>
                     </span>
-                    <input id="user-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari nama atau email..." class="{{ $input }} pl-10">
+                    <input id="user-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Cari nama atau email...') }}" class="{{ $input }} pl-10">
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="user-role" class="sr-only">Filter role</label>
+                    <label for="user-role" class="sr-only">{{ __('Filter role') }}</label>
                     <select id="user-role" name="role" class="{{ $input }}">
-                        <option value="">Semua role</option>
+                        <option value="">{{ __('Semua role') }}</option>
                         @foreach (\App\Models\User::ROLES as $value => $label)
                             <option value="{{ $value }}" @selected(($filters['role'] ?? '') === $value)>{{ $label }}</option>
                         @endforeach
@@ -62,9 +62,9 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="user-status" class="sr-only">Filter status</label>
+                    <label for="user-status" class="sr-only">{{ __('Filter status') }}</label>
                     <select id="user-status" name="status" class="{{ $input }}">
-                        <option value="">Semua status</option>
+                        <option value="">{{ __('Semua status') }}</option>
                         @foreach (\App\Models\User::STATUSES as $value => $label)
                             <option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>
                         @endforeach
@@ -74,10 +74,10 @@
                 <div class="flex gap-2 md:col-span-3">
                     <button type="submit" class="{{ $primary }} flex-1">
                         <i data-lucide="filter" class="size-4"></i>
-                        Terapkan
+                        {{ __('Terapkan') }}
                     </button>
                     @if (array_filter($filters))
-                        <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-muted transition hover:border-white/20 hover:text-ink" aria-label="Reset filter">
+                        <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-muted transition hover:border-white/20 hover:text-ink" aria-label="{{ __('Reset filter') }}">
                             <i data-lucide="rotate-ccw" class="size-4"></i>
                         </a>
                     @endif
@@ -87,19 +87,19 @@
 
         @if ($users->isEmpty())
             <div class="p-5">
-                <x-app.empty-state icon="users" title="Tidak ada pengguna" description="Tidak ada akun yang cocok dengan pencarian atau filter. Coba ubah kata kunci." />
+                <x-app.empty-state icon="users" title="{{ __('Tidak ada pengguna') }}" description="{{ __('Tidak ada akun yang cocok dengan pencarian atau filter. Coba ubah kata kunci.') }}" />
             </div>
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[56rem] text-left text-sm">
                     <thead>
                         <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
-                            <th class="px-4 py-3 font-semibold sm:px-5">Pengguna</th>
-                            <th class="px-3 py-3 font-semibold">Role</th>
-                            <th class="px-3 py-3 font-semibold">Status</th>
-                            <th class="px-3 py-3 font-semibold">Terdaftar</th>
-                            <th class="px-3 py-3 font-semibold">Login terakhir</th>
-                            <th class="px-4 py-3 text-right font-semibold sm:px-5">Aksi</th>
+                            <th class="px-4 py-3 font-semibold sm:px-5">{{ __('Pengguna') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Role') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Status') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Terdaftar') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Login terakhir') }}</th>
+                            <th class="px-4 py-3 text-right font-semibold sm:px-5">{{ __('Aksi') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-white/5">
@@ -130,17 +130,17 @@
                                         {{ $user->isActive() ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </td>
-                                <td class="px-3 py-3.5 text-xs text-muted">{{ $user->created_at?->locale('id')->translatedFormat('d M Y') }}</td>
+                                <td class="px-3 py-3.5 text-xs text-muted">{{ $user->created_at?->locale(app()->getLocale())->translatedFormat('d M Y') }}</td>
                                 <td class="px-3 py-3.5 text-xs text-muted">
-                                    {{ $user->last_login_at?->locale('id')->translatedFormat('d M Y, H:i') ?? 'Belum pernah' }}
+                                    {{ $user->last_login_at?->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? 'Belum pernah' }}
                                 </td>
                                 <td class="px-4 py-3.5 sm:px-5">
                                     <div class="flex flex-wrap items-center justify-end gap-1.5">
-                                        <a href="{{ route('admin.users.show', $user) }}" title="Lihat detail" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                                        <a href="{{ route('admin.users.show', $user) }}" title="{{ __('Lihat detail') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                                             <i data-lucide="eye" class="size-3.5"></i>
                                             <span class="sr-only">Lihat detail {{ $user->name }}</span>
                                         </a>
-                                        <a href="{{ route('admin.users.edit', $user) }}" title="Edit pengguna" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                                        <a href="{{ route('admin.users.edit', $user) }}" title="{{ __('Edit pengguna') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                                             <i data-lucide="pencil" class="size-3.5"></i>
                                             <span class="sr-only">Edit {{ $user->name }}</span>
                                         </a>
@@ -159,14 +159,14 @@
 
                                             <x-admin.confirm-modal
                                                 :action="route('admin.users.destroy', $user)"
-                                                title="Hapus pengguna ini?"
+                                                title="{{ __('Hapus pengguna ini?') }}"
                                                 :description="'Akun '.$user->email.' akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.'"
-                                                label="Hapus"
+                                                label="{{ __('Hapus') }}"
                                                 icon-only
                                                 button-class="grid size-8 place-items-center rounded-lg border border-rose-400/20 bg-rose-400/5 text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
                                             />
                                         @else
-                                            <span class="inline-flex items-center rounded-full border border-brand-400/20 bg-brand-500/10 px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-brand-200">Akunmu</span>
+                                            <span class="inline-flex items-center rounded-full border border-brand-400/20 bg-brand-500/10 px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-brand-200">{{ __('Akunmu') }}</span>
                                         @endif
                                     </div>
                                 </td>

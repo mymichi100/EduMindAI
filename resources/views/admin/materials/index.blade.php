@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Materi Pembelajaran')
+@section('title', __('Materi Pembelajaran'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
@@ -11,16 +11,16 @@
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Materi Pembelajaran</h2>
-            <p class="mt-1 text-sm text-muted">Kelola materi, kategori, tingkat kelas, dan status publikasinya.</p>
+            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ __('Materi Pembelajaran') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('Kelola materi, kategori, tingkat kelas, dan status publikasinya.') }}</p>
         </div>
         <a href="{{ route('admin.materials.create') }}" class="{{ $primary }}">
             <i data-lucide="plus" class="size-4"></i>
-            Tambah Materi
+            {{ __('Tambah Materi') }}
         </a>
     </div>
 
-    <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan materi">
+    <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Ringkasan materi') }}">
         @foreach ([
             ['Total materi', $stats['total'], 'book-open-text', 'text-brand-200'],
             ['Terbit', $stats['published'], 'circle-check', 'text-emerald-200'],
@@ -39,21 +39,21 @@
         @endforeach
     </section>
 
-    <section class="mt-5 {{ $card }}" aria-label="Daftar materi">
+    <section class="mt-5 {{ $card }}" aria-label="{{ __('Daftar materi') }}">
         <div class="border-b border-white/5 p-4 sm:p-5">
             <form method="GET" action="{{ route('admin.materials.index') }}" class="grid gap-3 md:grid-cols-12">
                 <div class="relative md:col-span-6">
-                    <label for="material-search" class="sr-only">Cari materi</label>
+                    <label for="material-search" class="sr-only">{{ __('Cari materi') }}</label>
                     <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-muted/60">
                         <i data-lucide="search" class="size-4"></i>
                     </span>
-                    <input id="material-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari judul, deskripsi, atau kategori..." class="{{ $input }} pl-10">
+                    <input id="material-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Cari judul, deskripsi, atau kategori...') }}" class="{{ $input }} pl-10">
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="material-subject" class="sr-only">Filter mata pelajaran</label>
+                    <label for="material-subject" class="sr-only">{{ __('Filter mata pelajaran') }}</label>
                     <select id="material-subject" name="subject" class="{{ $input }}">
-                        <option value="">Semua mapel</option>
+                        <option value="">{{ __('Semua mapel') }}</option>
                         @foreach ($subjects as $subject)
                             <option value="{{ $subject->id }}" @selected((int) ($filters['subject'] ?? 0) === $subject->id)>{{ $subject->name }}</option>
                         @endforeach
@@ -61,9 +61,9 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="material-status" class="sr-only">Filter status</label>
+                    <label for="material-status" class="sr-only">{{ __('Filter status') }}</label>
                     <select id="material-status" name="status" class="{{ $input }}">
-                        <option value="">Semua status</option>
+                        <option value="">{{ __('Semua status') }}</option>
                         @foreach (\App\Models\LearningMaterial::STATUSES as $value => $label)
                             <option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>
                         @endforeach
@@ -73,10 +73,10 @@
                 <div class="flex gap-2 md:col-span-2">
                     <button type="submit" class="{{ $primary }} flex-1">
                         <i data-lucide="filter" class="size-4"></i>
-                        Filter
+                        {{ __('Filter') }}
                     </button>
                     @if (array_filter($filters))
-                        <a href="{{ route('admin.materials.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-muted transition hover:border-white/20 hover:text-ink" aria-label="Reset filter">
+                        <a href="{{ route('admin.materials.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-muted transition hover:border-white/20 hover:text-ink" aria-label="{{ __('Reset filter') }}">
                             <i data-lucide="rotate-ccw" class="size-4"></i>
                         </a>
                     @endif
@@ -86,20 +86,20 @@
 
         @if ($materials->isEmpty())
             <div class="p-5">
-                <x-app.empty-state icon="book-open" title="Belum ada materi" description="Tambahkan materi pertama, atau ubah filter pencarian bila materi sudah ada." />
+                <x-app.empty-state icon="book-open" title="{{ __('Belum ada materi') }}" description="{{ __('Tambahkan materi pertama, atau ubah filter pencarian bila materi sudah ada.') }}" />
             </div>
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[60rem] text-left text-sm">
                     <thead>
                         <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
-                            <th class="px-4 py-3 font-semibold sm:px-5">Materi</th>
-                            <th class="px-3 py-3 font-semibold">Mata Pelajaran</th>
-                            <th class="px-3 py-3 font-semibold">Kategori</th>
-                            <th class="px-3 py-3 font-semibold">Kelas</th>
-                            <th class="px-3 py-3 font-semibold">Status</th>
-                            <th class="px-3 py-3 font-semibold">Dibuat</th>
-                            <th class="px-4 py-3 text-right font-semibold sm:px-5">Aksi</th>
+                            <th class="px-4 py-3 font-semibold sm:px-5">{{ __('Materi') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Mata Pelajaran') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Kategori') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Kelas') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Status') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Dibuat') }}</th>
+                            <th class="px-4 py-3 text-right font-semibold sm:px-5">{{ __('Aksi') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-white/5">
@@ -124,22 +124,22 @@
                                         {{ $material->statusLabel() }}
                                     </span>
                                 </td>
-                                <td class="px-3 py-3.5 text-xs text-muted">{{ $material->created_at?->locale('id')->translatedFormat('d M Y') }}</td>
+                                <td class="px-3 py-3.5 text-xs text-muted">{{ $material->created_at?->locale(app()->getLocale())->translatedFormat('d M Y') }}</td>
                                 <td class="px-4 py-3.5 sm:px-5">
                                     <div class="flex items-center justify-end gap-1.5">
-                                        <a href="{{ route('admin.materials.show', $material) }}" title="Lihat detail" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                                        <a href="{{ route('admin.materials.show', $material) }}" title="{{ __('Lihat detail') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                                             <i data-lucide="eye" class="size-3.5"></i>
                                             <span class="sr-only">Lihat {{ $material->title }}</span>
                                         </a>
-                                        <a href="{{ route('admin.materials.edit', $material) }}" title="Edit materi" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                                        <a href="{{ route('admin.materials.edit', $material) }}" title="{{ __('Edit materi') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                                             <i data-lucide="pencil" class="size-3.5"></i>
                                             <span class="sr-only">Edit {{ $material->title }}</span>
                                         </a>
                                         <x-admin.confirm-modal
                                             :action="route('admin.materials.destroy', $material)"
-                                            title="Hapus materi ini?"
+                                            title="{{ __('Hapus materi ini?') }}"
                                             :description="'Materi \"'.$material->title.'\" dan dokumennya akan dihapus permanen.'"
-                                            label="Hapus"
+                                            label="{{ __('Hapus') }}"
                                             icon-only
                                             button-class="grid size-8 place-items-center rounded-lg border border-rose-400/20 bg-rose-400/5 text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
                                         />

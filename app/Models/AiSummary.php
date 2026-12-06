@@ -53,7 +53,7 @@ class AiSummary extends Model
 
     public function lengthLabel(): string
     {
-        return self::LENGTHS[$this->summary_length] ?? ucfirst((string) $this->summary_length);
+        return __(self::LENGTHS[$this->summary_length] ?? ucfirst((string) $this->summary_length));
     }
 
     /**

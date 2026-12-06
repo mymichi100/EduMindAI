@@ -18,6 +18,8 @@
     },
     "dependencies": {
         "alpinejs": "^3.17.5",
-        "lucide": "^1.78.0"
+        "dompurify": "^3.5.1",
+        "lucide": "^1.78.0",
+        "marked": "^18.4.0"
     }
 }

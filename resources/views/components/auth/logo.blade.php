@@ -32,10 +32,10 @@
         ></span>
 
         <span class="flex min-w-0 flex-col gap-0.5 text-left leading-tight">
-            <span class="{{ $taglineText }} font-medium text-ink/85">Belajar Lebih Cerdas,</span>
+            <span class="{{ $taglineText }} font-medium text-ink/85">{{ __('Belajar Lebih Cerdas,') }}</span>
             <span class="{{ $taglineText }} font-semibold text-ink">
-                Bersama
-                <span class="bg-linear-to-r from-sky-300 via-brand-300 to-fuchsia-300 bg-clip-text text-transparent">Mindy!</span>
+                {{ __('Bersama') }}
+                <span class="bg-linear-to-r from-sky-300 via-brand-300 to-fuchsia-300 bg-clip-text text-transparent">{{ __('Mindy!') }}</span>
             </span>
         </span>
     @endif

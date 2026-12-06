@@ -1,19 +1,19 @@
 @extends('layouts.admin')
 
-@section('title', 'Detail Bank Soal')
+@section('title', __('Detail Bank Soal'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
     $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
     $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110';
-    $fmt = fn ($value) => $value?->copy()->locale('id')->translatedFormat('d M Y, H:i') ?? '—';
+    $fmt = fn ($value) => $value?->copy()->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? '—';
     $essayCount = $quiz->questions->where('type', \App\Models\Question::TYPE_ESSAY)->count();
     $multipleChoiceCount = $quiz->questions->where('type', \App\Models\Question::TYPE_MULTIPLE_CHOICE)->count();
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('admin.quizzes.index') }}" class="rounded transition hover:text-ink">Latihan Soal</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('admin.quizzes.index') }}" class="rounded transition hover:text-ink">{{ __('Latihan Soal') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
         <span aria-current="page" class="truncate text-brand-200">{{ $quiz->title }}</span>
     </nav>
@@ -34,15 +34,15 @@
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.quizzes.index') }}" class="{{ $secondary }}">
                 <i data-lucide="arrow-left" class="size-4"></i>
-                Kembali
+                {{ __('Kembali') }}
             </a>
             <a href="{{ route('admin.quizzes.edit', $quiz) }}" class="{{ $secondary }}">
                 <i data-lucide="pencil" class="size-4"></i>
-                Edit
+                {{ __('Edit') }}
             </a>
             <a href="{{ route('admin.questions.create', $quiz) }}" class="{{ $primary }}">
                 <i data-lucide="plus" class="size-4"></i>
-                Tambah Soal
+                {{ __('Tambah Soal') }}
             </a>
         </div>
     </div>
@@ -70,9 +70,9 @@
             <p class="text-xs leading-relaxed text-muted">Dibuat {{ $fmt($quiz->created_at) }}</p>
             <x-admin.confirm-modal
                 :action="route('admin.quizzes.destroy', $quiz)"
-                title="Hapus bank soal ini?"
+                title="{{ __('Hapus bank soal ini?') }}"
                 :description="'Bank soal \"'.$quiz->title.'\" akan dihapus. Sistem menolak penghapusan bila sudah ada percobaan pengguna.'"
-                label="Hapus bank soal"
+                label="{{ __('Hapus bank soal') }}"
                 button-class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
             />
         </div>
@@ -82,12 +82,12 @@
         <div class="mt-4 flex items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-400/[0.06] px-4 py-3.5">
             <i data-lucide="triangle-alert" class="mt-0.5 size-4.5 shrink-0 text-amber-300"></i>
             <p class="text-xs leading-relaxed text-amber-100/80">
-                Soal esai tersimpan di bank soal, tetapi tidak dimasukkan ke latihan otomatis pengguna karena penilaian esai membutuhkan koreksi manual.
+                {{ __('Soal esai tersimpan di bank soal, tetapi tidak dimasukkan ke latihan otomatis pengguna karena penilaian esai membutuhkan koreksi manual.') }}
             </p>
         </div>
     @endif
 
-    <section class="mt-5 space-y-3" aria-label="Daftar soal">
+    <section class="mt-5 space-y-3" aria-label="{{ __('Daftar soal') }}">
         @forelse ($quiz->questions->sortBy('position') as $index => $question)
             <article class="{{ $card }}">
                 <div class="flex flex-wrap items-start justify-between gap-3">
@@ -107,15 +107,15 @@
                     </div>
 
                     <div class="flex shrink-0 items-center gap-1.5">
-                        <a href="{{ route('admin.questions.edit', [$quiz, $question]) }}" title="Edit soal" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                        <a href="{{ route('admin.questions.edit', [$quiz, $question]) }}" title="{{ __('Edit soal') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                             <i data-lucide="pencil" class="size-3.5"></i>
                             <span class="sr-only">Edit soal {{ $index + 1 }}</span>
                         </a>
                         <x-admin.confirm-modal
                             :action="route('admin.questions.destroy', [$quiz, $question])"
-                            title="Hapus soal ini?"
+                            title="{{ __('Hapus soal ini?') }}"
                             :description="'Soal nomor '.($index + 1).' akan dihapus. Soal yang sudah dijawab pengguna tidak dapat dihapus.'"
-                            label="Hapus"
+                            label="{{ __('Hapus') }}"
                             button-class="grid size-8 place-items-center rounded-lg border border-rose-400/20 bg-rose-400/5 text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
                         />
                     </div>
@@ -137,18 +137,18 @@
 
                 @if ($question->explanation)
                     <div class="mt-3 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5 sm:ml-12">
-                        <p class="text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-muted/60">Pembahasan</p>
+                        <p class="text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-muted/60">{{ __('Pembahasan') }}</p>
                         <p class="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-muted">{{ $question->explanation }}</p>
                     </div>
                 @endif
             </article>
         @empty
             <div class="{{ $card }}">
-                <x-app.empty-state icon="list-checks" title="Bank soal masih kosong" description="Tambahkan soal pilihan ganda atau esai pertama untuk bank soal ini." />
+                <x-app.empty-state icon="list-checks" title="{{ __('Bank soal masih kosong') }}" description="{{ __('Tambahkan soal pilihan ganda atau esai pertama untuk bank soal ini.') }}" />
                 <div class="mt-4 flex justify-center">
                     <a href="{{ route('admin.questions.create', $quiz) }}" class="{{ $primary }}">
                         <i data-lucide="plus" class="size-4"></i>
-                        Tambah Soal Pertama
+                        {{ __('Tambah Soal Pertama') }}
                     </a>
                 </div>
             </div>

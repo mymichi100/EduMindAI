@@ -7,15 +7,22 @@ use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Admin\QuizController as AdminQuizController;
 use App\Http\Controllers\Admin\SecurityController as AdminSecurityController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\WhatsAppController as AdminWhatsAppController;
+use App\Http\Controllers\Admin\WhatsAppInboxApiController;
+use App\Http\Controllers\Admin\WhatsAppSettingsController;
+use App\Http\Controllers\Admin\WhatsAppStatsController;
+use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AiSummaryController;
 use App\Http\Controllers\AppVersionController;
-use App\Http\Controllers\MaterialActionController;
-use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\GuestAssistantController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\MaterialActionController;
+use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\QuizAttemptController;
 use App\Http\Controllers\QuizController;
@@ -28,6 +35,11 @@ use App\Http\Controllers\StudyTaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('home');
+
+// Chatbot publik untuk halaman Login/Register. Tanpa login, tanpa penyimpanan DB.
+Route::post('/guest-assistant/messages', [GuestAssistantController::class, 'send'])
+    ->middleware('throttle:guest-assistant')
+    ->name('guest-assistant.send');
 
 Route::get('/avatars/{user}', [ProfilePhotoController::class, 'show'])->name('profile.avatar.show');
 
@@ -110,6 +122,19 @@ Route::middleware(['auth', 'active'])->group(function () {
             ->name('planner');
     });
 
+    // AI Assistant — halaman chat, riwayat percakapan, dan jawaban Gemini.
+    Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
+        Route::get('/', [AiAssistantController::class, 'index'])->name('index');
+        Route::get('/conversations/{conversation}', [AiAssistantController::class, 'show'])->name('conversations.show');
+        Route::delete('/conversations/{conversation}', [AiAssistantController::class, 'destroy'])->name('conversations.destroy');
+        Route::post('/conversations/{conversation}/regenerate', [AiAssistantController::class, 'regenerate'])
+            ->middleware('throttle:15,1')
+            ->name('conversations.regenerate');
+        Route::post('/messages', [AiAssistantController::class, 'send'])
+            ->middleware('throttle:20,1')
+            ->name('messages.send');
+    });
+
     Route::get('/study-analytics', [StudyAnalyticsController::class, 'index'])->name('study-analytics');
 
     // Rangkuman AI — hanya rangkuman milik pengguna yang sedang login.
@@ -124,6 +149,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/profile/avatar', [ProfilePhotoController::class, 'update'])->name('profile.avatar');
     Route::delete('/profile/avatar', [ProfilePhotoController::class, 'destroy'])->name('profile.avatar.destroy');
     Route::view('/settings', 'settings')->name('settings');
+    Route::post('/settings/language', [LanguageController::class, 'update'])->name('settings.language');
 
     // Latihan Soal (Practice Quiz)
     Route::prefix('quiz')->name('quiz.')->group(function () {
@@ -179,6 +205,30 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::get('/keamanan', [AdminSecurityController::class, 'index'])->name('security.index');
     Route::delete('/keamanan/pengguna/{user}/sesi', [AdminSecurityController::class, 'destroySessions'])->name('security.sessions.destroy');
 
+    // WhatsApp AI Customer Service — dashboard CS, inbox, panel chat, pengaturan.
+    Route::prefix('whatsapp')->name('whatsapp.')->group(function () {
+        Route::get('/', [AdminWhatsAppController::class, 'dashboard'])->name('dashboard');
+        Route::get('/inbox', [AdminWhatsAppController::class, 'inbox'])->name('inbox');
+        Route::get('/inbox/{conversation}', [AdminWhatsAppController::class, 'conversation'])->name('conversation');
+        Route::get('/pengaturan', [AdminWhatsAppController::class, 'settings'])->name('settings');
+    });
+
     Route::get('/akun', [AdminAccountController::class, 'edit'])->name('account.edit');
     Route::put('/akun/password', [AdminAccountController::class, 'updatePassword'])->name('account.password');
+
+    // WhatsApp CS — API JSON untuk inbox admin (dipakai frontend Agent 2).
+    // Otorisasi admin sudah dijamin middleware grup ini (auth + active + admin).
+    Route::prefix('whatsapp/api')->name('whatsapp.api.')->middleware('throttle:whatsapp-admin')->group(function () {
+        Route::get('/stats', WhatsAppStatsController::class)->name('stats');
+        Route::get('/settings', WhatsAppSettingsController::class)->name('settings');
+
+        Route::get('/conversations', [WhatsAppInboxApiController::class, 'index'])->name('conversations.index');
+        Route::get('/conversations/{conversation}', [WhatsAppInboxApiController::class, 'show'])->name('conversations.show');
+        Route::get('/conversations/{conversation}/messages', [WhatsAppInboxApiController::class, 'messages'])->name('conversations.messages');
+        Route::post('/conversations/{conversation}/messages', [WhatsAppInboxApiController::class, 'reply'])
+            ->middleware('throttle:whatsapp-reply')
+            ->name('conversations.reply');
+        Route::patch('/conversations/{conversation}/mode', [WhatsAppInboxApiController::class, 'updateMode'])->name('conversations.mode');
+        Route::patch('/conversations/{conversation}/status', [WhatsAppInboxApiController::class, 'updateStatus'])->name('conversations.status');
+    });
 });

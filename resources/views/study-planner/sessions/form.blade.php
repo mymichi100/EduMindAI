@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Catat Aktivitas Belajar')
+@section('title', __('Catat Aktivitas Belajar'))
 
 @php
     $dateDefault = old('study_date', today()->toDateString());
@@ -10,18 +10,18 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Dashboard') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <a href="{{ route('study-planner', ['tab' => 'aktivitas']) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Study Planner</a>
+        <a href="{{ route('study-planner', ['tab' => 'aktivitas']) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Study Planner') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <span aria-current="page" class="text-brand-200">Catat Aktivitas</span>
+        <span aria-current="page" class="text-brand-200">{{ __('Catat Aktivitas') }}</span>
     </nav>
 
     <header class="mt-3">
-        <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Catat Aktivitas Belajar</h1>
+        <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ __('Catat Aktivitas Belajar') }}</h1>
         <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-            Catat sesi belajar yang sudah berlangsung. Data ini masuk ke riwayat dan Statistik Belajar.
+            {{ __('Catat sesi belajar yang sudah berlangsung. Data ini masuk ke riwayat dan Statistik Belajar.') }}
         </p>
     </header>
 
@@ -60,18 +60,18 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <x-app.input
                 name="study_subject"
-                label="Mata Pelajaran"
+                label="{{ __('Mata Pelajaran') }}"
                 value="{{ old('study_subject') }}"
                 optional
                 list="planner-subjects"
-                placeholder="Contoh: Fisika"
-                hint="Ketik nama baru untuk membuat mata pelajaran."
+                placeholder="{{ __('Contoh: Fisika') }}"
+                hint="{{ __('Ketik nama baru untuk membuat mata pelajaran.') }}"
             />
 
             <x-app.input
                 name="study_date"
                 type="date"
-                label="Tanggal Aktivitas"
+                label="{{ __('Tanggal Aktivitas') }}"
                 :value="$dateDefault"
                 max="{{ today()->toDateString() }}"
                 required
@@ -80,7 +80,7 @@
             <x-app.input
                 name="start_time"
                 type="time"
-                label="Waktu Mulai Belajar"
+                label="{{ __('Waktu Mulai Belajar') }}"
                 x-model="start"
                 x-on:change="shiftStart()"
                 required
@@ -89,7 +89,7 @@
             <x-app.input
                 name="end_time"
                 type="time"
-                label="Waktu Selesai Belajar"
+                label="{{ __('Waktu Selesai Belajar') }}"
                 x-model="end"
                 x-on:change="syncFromTimes()"
                 required
@@ -98,13 +98,13 @@
             <x-app.input
                 name="duration_minutes"
                 type="number"
-                label="Durasi Belajar (menit)"
+                label="{{ __('Durasi Belajar (menit)') }}"
                 min="1"
                 max="1440"
                 x-model.number="duration"
                 x-on:change="syncFromDuration()"
                 required
-                hint="Mengubah durasi akan menyesuaikan waktu selesai."
+                hint="{{ __('Mengubah durasi akan menyesuaikan waktu selesai.') }}"
             />
 
             <div class="flex items-end pb-1 text-xs text-muted/70">
@@ -118,10 +118,10 @@
                 <x-app.input
                     name="notes"
                     type="textarea"
-                    label="Catatan Aktivitas"
+                    label="{{ __('Catatan Aktivitas') }}"
                     :value="old('notes')"
                     optional
-                    placeholder="Materi yang dipelajari, hambatan, atau hal yang ingin diulang."
+                    placeholder="{{ __('Materi yang dipelajari, hambatan, atau hal yang ingin diulang.') }}"
                 />
             </div>
         </div>
@@ -131,14 +131,14 @@
                 href="{{ route('study-planner', ['tab' => 'aktivitas']) }}"
                 class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
             >
-                Batal
+                {{ __('Batal') }}
             </a>
             <button
                 type="submit"
                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_18px_40px_-18px_rgba(124,58,237,0.9)] transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
             >
                 <i data-lucide="save" class="size-4"></i>
-                Simpan Aktivitas
+                {{ __('Simpan Aktivitas') }}
             </button>
         </div>
     </form>

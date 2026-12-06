@@ -11,8 +11,8 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('admin.users.index') }}" class="rounded transition hover:text-ink">Manajemen Pengguna</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('admin.users.index') }}" class="rounded transition hover:text-ink">{{ __('Manajemen Pengguna') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
         <span aria-current="page" class="text-brand-200">{{ $mode === 'create' ? 'Tambah' : 'Edit' }}</span>
     </nav>
@@ -29,7 +29,7 @@
     @if ($isSelf)
         <div class="mt-5 flex items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-400/[0.06] px-4 py-3.5">
             <i data-lucide="triangle-alert" class="mt-0.5 size-4.5 shrink-0 text-amber-300"></i>
-            <p class="text-xs leading-relaxed text-amber-100/80">Ini akunmu sendiri. Role dan status dikunci agar kamu tidak kehilangan akses admin secara tidak sengaja.</p>
+            <p class="text-xs leading-relaxed text-amber-100/80">{{ __('Ini akunmu sendiri. Role dan status dikunci agar kamu tidak kehilangan akses admin secara tidak sengaja.') }}</p>
         </div>
     @endif
 
@@ -40,15 +40,15 @@
         @endif
 
         <div class="{{ $card }} space-y-4 lg:col-span-2">
-            <h3 class="text-base font-semibold tracking-tight text-ink">Informasi Akun</h3>
+            <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Informasi Akun') }}</h3>
 
-            <x-app.input name="name" label="Nama lengkap" :value="$user->name" required maxlength="100" autocomplete="name" />
-            <x-app.input name="email" label="Email" type="email" :value="$user->email" required maxlength="191" autocomplete="email" hint="Email digunakan untuk login dan reset password." />
+            <x-app.input name="name" label="{{ __('Nama lengkap') }}" :value="$user->name" required maxlength="100" autocomplete="name" />
+            <x-app.input name="email" label="{{ __('Email') }}" type="email" :value="$user->email" required maxlength="191" autocomplete="email" hint="{{ __('Email digunakan untuk login dan reset password.') }}" />
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="role" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                        Role <span class="text-rose-300" aria-hidden="true">*</span>
+                        {{ __('Role') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="role" name="role" required @disabled($isSelf) class="{{ $input }} @error('role') border-rose-400/60 @enderror">
                         @foreach (\App\Models\User::ROLES as $value => $label)
@@ -65,7 +65,7 @@
 
                 <div>
                     <label for="status" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                        Status akun <span class="text-rose-300" aria-hidden="true">*</span>
+                        {{ __('Status akun') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="status" name="status" required @disabled($isSelf) class="{{ $input }} @error('status') border-rose-400/60 @enderror">
                         @foreach (\App\Models\User::STATUSES as $value => $label)
@@ -84,16 +84,16 @@
             <div class="rounded-xl border border-white/5 bg-white/[0.03] p-3.5 text-xs leading-relaxed text-muted">
                 <p class="flex items-start gap-2">
                     <i data-lucide="shield-check" class="mt-0.5 size-3.5 shrink-0 text-brand-300"></i>
-                    Hanya role <span class="font-medium text-ink">Admin</span> yang dapat membuka Admin Panel. Status nonaktif langsung mengakhiri sesi pengguna lain.
+                    {{ __('Hanya role') }} <span class="font-medium text-ink">{{ __('Admin') }}</span> {{ __('yang dapat membuka Admin Panel. Status nonaktif langsung mengakhiri sesi pengguna lain.') }}
                 </p>
             </div>
         </div>
 
         <div class="{{ $card }} space-y-4">
-            <h3 class="text-base font-semibold tracking-tight text-ink">Password</h3>
+            <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Password') }}</h3>
 
             <x-app.input name="password" label="{{ $mode === 'create' ? 'Password awal' : 'Password baru' }}" type="password" :required="$mode === 'create'" :optional="$mode === 'edit'" autocomplete="new-password" hint="{{ $mode === 'edit' ? 'Kosongkan jika tidak ingin mengganti password.' : 'Minimal 8 karakter.' }}" />
-            <x-app.input name="password_confirmation" label="Konfirmasi password" type="password" :required="$mode === 'create'" autocomplete="new-password" />
+            <x-app.input name="password_confirmation" label="{{ __('Konfirmasi password') }}" type="password" :required="$mode === 'create'" autocomplete="new-password" />
 
             <p class="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.03] p-3 text-[0.7rem] leading-relaxed text-muted/70">
                 <i data-lucide="lock-keyhole" class="mt-0.5 size-3.5 shrink-0 text-brand-300"></i>
@@ -102,7 +102,7 @@
         </div>
 
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end lg:col-span-3">
-            <a href="{{ route('admin.users.index') }}" class="{{ $secondary }}">Batal</a>
+            <a href="{{ route('admin.users.index') }}" class="{{ $secondary }}">{{ __('Batal') }}</a>
             <button type="submit" class="{{ $primary }}">
                 <i data-lucide="save" class="size-4"></i>
                 {{ $mode === 'create' ? 'Simpan Pengguna' : 'Simpan Perubahan' }}

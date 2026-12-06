@@ -11,6 +11,8 @@
 
     @include('partials.theme-script')
 
+    @include('partials.locale-script')
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-night-950 font-sans text-ink">
@@ -55,7 +57,7 @@
                     <button
                         type="button"
                         x-on:click="sidebarOpen = true"
-                        aria-label="Buka menu navigasi"
+                        aria-label="{{ __('Buka menu navigasi') }}"
                         class="grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:hidden"
                     >
                         <i data-lucide="menu" class="size-5"></i>
@@ -63,7 +65,7 @@
 
                     <div class="min-w-0 flex-1">
                         <p class="text-[0.62rem] font-medium uppercase tracking-[0.08em] text-muted/70 sm:text-[0.7rem] sm:tracking-[0.16em]">
-                            Selamat Datang Kembali!
+                            {{ __('Selamat Datang Kembali!') }}
                         </p>
                         <p class="truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
                             {{ auth()->user()->name }}
@@ -71,7 +73,7 @@
                     </div>
 
                     <div class="order-last w-full sm:order-none sm:w-auto sm:min-w-[15rem] md:min-w-[19rem]">
-                        <label for="dashboard-search" class="sr-only">Cari materi</label>
+                        <label for="dashboard-search" class="sr-only">{{ __('Cari materi') }}</label>
                         <div class="relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-muted/70">
                                 <i data-lucide="search" class="size-4"></i>
@@ -79,7 +81,7 @@
                             <input
                                 id="dashboard-search"
                                 type="search"
-                                placeholder="Cari materi, topik, atau pertanyaan..."
+                                placeholder="{{ __('Cari materi, topik, atau pertanyaan...') }}"
                                 autocomplete="off"
                                 class="w-full rounded-xl border border-white/10 bg-night-900/60 py-2.5 pl-10 pr-3 text-sm text-ink outline-none transition placeholder:text-muted/50 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30"
                             >
@@ -89,8 +91,8 @@
                     <div class="flex items-center gap-2 sm:gap-3">
                         <button
                             type="button"
-                            x-on:click="$dispatch('toast', { message: 'Belum ada notifikasi baru.' })"
-                            aria-label="Notifikasi"
+                            x-on:click="$dispatch('toast', { message: __t('Belum ada notifikasi baru.') })"
+                            aria-label="{{ __('Notifikasi') }}"
                             class="relative grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                         >
                             <i data-lucide="bell" class="size-4.5"></i>
@@ -112,7 +114,7 @@
                                     @endif
                                 </span>
                                 <i data-lucide="chevron-down" class="size-4 transition" x-bind:class="profileOpen ? 'rotate-180' : ''"></i>
-                                <span class="sr-only">Menu profil</span>
+                                <span class="sr-only">{{ __('Menu profil') }}</span>
                             </button>
 
                             <div
@@ -133,7 +135,7 @@
                                     class="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:bg-white/5 focus-visible:text-ink"
                                 >
                                     <i data-lucide="user-round" class="size-4"></i>
-                                    Profil Saya
+                                    {{ __('Profil Saya') }}
                                 </a>
 
                                 <a
@@ -142,7 +144,7 @@
                                     class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:bg-white/5 focus-visible:text-ink"
                                 >
                                     <i data-lucide="settings" class="size-4"></i>
-                                    Pengaturan
+                                    {{ __('Pengaturan') }}
                                 </a>
 
                                 <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-white/5 pt-1">
@@ -153,7 +155,7 @@
                                         class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-rose-300 transition hover:bg-rose-400/10 focus:outline-none focus-visible:bg-rose-400/10"
                                     >
                                         <i data-lucide="log-out" class="size-4"></i>
-                                        Keluar
+                                        {{ __('Keluar') }}
                                     </button>
                                 </form>
                             </div>
@@ -175,6 +177,8 @@
             </main>
         </div>
 
+        <x-app.whatsapp-button />
+
         {{-- Toast --}}
         <div
             x-show="toastVisible"
@@ -185,7 +189,8 @@
             x-transition:leave="transition duration-200 ease-in"
             x-transition:leave-start="translate-y-0 opacity-100"
             x-transition:leave-end="translate-y-4 opacity-0"
-            class="pointer-events-none fixed inset-x-4 bottom-5 z-50 flex justify-center sm:inset-x-auto sm:bottom-6 sm:right-6 sm:justify-end"
+            {{-- Digeser ke atas agar tidak menutupi tombol WhatsApp di pojok kanan bawah. --}}
+            class="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center sm:inset-x-auto sm:right-6 sm:justify-end"
         >
             <div
                 role="status"
@@ -193,7 +198,7 @@
                 class="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-brand-400/25 bg-night-800/95 px-4 py-3 text-sm text-brand-100 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
             >
                 <i data-lucide="sparkles" class="size-4 shrink-0 text-brand-300"></i>
-                <span x-text="toastMessage">Fitur sedang dalam pengembangan</span>
+                <span x-text="toastMessage">{{ __('Fitur sedang dalam pengembangan') }}</span>
             </div>
         </div>
     </div>

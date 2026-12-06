@@ -13,8 +13,8 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('admin.quizzes.index') }}" class="rounded transition hover:text-ink">Latihan Soal</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('admin.quizzes.index') }}" class="rounded transition hover:text-ink">{{ __('Latihan Soal') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
         <a href="{{ route('admin.quizzes.show', $quiz) }}" class="max-w-[14rem] truncate rounded transition hover:text-ink">{{ $quiz->title }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
@@ -33,11 +33,11 @@
         @endif
 
         <div class="{{ $card }} space-y-4 lg:col-span-2">
-            <h3 class="text-base font-semibold tracking-tight text-ink">Pertanyaan</h3>
+            <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Pertanyaan') }}</h3>
 
             <div>
                 <label for="type" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                    Jenis soal <span class="text-rose-300" aria-hidden="true">*</span>
+                    {{ __('Jenis soal') }} <span class="text-rose-300" aria-hidden="true">*</span>
                 </label>
                 <select id="type" name="type" x-model="type" required class="{{ $input }} @error('type') border-rose-400/60 @enderror">
                     @foreach (\App\Models\Question::TYPES as $value => $label)
@@ -49,14 +49,14 @@
                 @enderror
             </div>
 
-            <x-app.input name="body" label="Pertanyaan" type="textarea" :value="$question->body" rows="4" required />
+            <x-app.input name="body" label="{{ __('Pertanyaan') }}" type="textarea" :value="$question->body" rows="4" required />
 
-            <x-app.input name="explanation" label="Pembahasan" type="textarea" :value="$question->explanation" rows="4" optional hint="Pembahasan membantu pengguna memahami jawaban pada halaman review." />
+            <x-app.input name="explanation" label="{{ __('Pembahasan') }}" type="textarea" :value="$question->explanation" rows="4" optional hint="{{ __('Pembahasan membantu pengguna memahami jawaban pada halaman review.') }}" />
         </div>
 
         <div class="space-y-5">
             <div class="{{ $card }} space-y-4" x-show="type === 'pilihan_ganda'" x-cloak>
-                <h3 class="text-base font-semibold tracking-tight text-ink">Pilihan Jawaban</h3>
+                <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Pilihan Jawaban') }}</h3>
 
                 @foreach (range(0, 3) as $index)
                     <div>
@@ -82,7 +82,7 @@
 
                 <div>
                     <label for="correct_answer" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                        Kunci jawaban <span class="text-rose-300" aria-hidden="true">*</span>
+                        {{ __('Kunci jawaban') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="correct_answer" name="correct_answer" x-bind:required="type === 'pilihan_ganda'" class="{{ $input }} @error('correct_answer') border-rose-400/60 @enderror">
                         @foreach (range(0, 3) as $index)
@@ -98,21 +98,21 @@
             <div class="{{ $card }} space-y-3" x-show="type === 'esai'" x-cloak>
                 <h3 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                     <i data-lucide="file-text" class="size-4 text-amber-300"></i>
-                    Soal Esai
+                    {{ __('Soal Esai') }}
                 </h3>
                 <p class="text-xs leading-relaxed text-muted">
-                    Soal esai tidak memerlukan pilihan jawaban dan kunci otomatis. Soal esai tersimpan di bank soal dan tidak dimasukkan ke latihan pilihan ganda pengguna.
+                    {{ __('Soal esai tidak memerlukan pilihan jawaban dan kunci otomatis. Soal esai tersimpan di bank soal dan tidak dimasukkan ke latihan pilihan ganda pengguna.') }}
                 </p>
             </div>
 
             <div class="{{ $card }} space-y-2">
-                <h3 class="text-base font-semibold tracking-tight text-ink">Catatan</h3>
-                <p class="text-xs leading-relaxed text-muted">Soal pilihan ganda harus memiliki 4 opsi terisi dan tepat satu kunci jawaban. Validasi dijalankan kembali di server.</p>
+                <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Catatan') }}</h3>
+                <p class="text-xs leading-relaxed text-muted">{{ __('Soal pilihan ganda harus memiliki 4 opsi terisi dan tepat satu kunci jawaban. Validasi dijalankan kembali di server.') }}</p>
             </div>
         </div>
 
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end lg:col-span-3">
-            <a href="{{ route('admin.quizzes.show', $quiz) }}" class="{{ $secondary }}">Batal</a>
+            <a href="{{ route('admin.quizzes.show', $quiz) }}" class="{{ $secondary }}">{{ __('Batal') }}</a>
             <button type="submit" class="{{ $primary }}">
                 <i data-lucide="save" class="size-4"></i>
                 {{ $mode === 'create' ? 'Simpan Soal' : 'Simpan Perubahan' }}

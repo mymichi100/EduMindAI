@@ -56,7 +56,7 @@ class StudyMaterial extends Model
 
     public function depthLabel(): string
     {
-        return self::DEPTHS[$this->depth] ?? ucfirst((string) $this->depth);
+        return __(self::DEPTHS[$this->depth] ?? ucfirst((string) $this->depth));
     }
 
     /**

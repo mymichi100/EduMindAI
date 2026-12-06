@@ -10,15 +10,15 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('admin.materials.index') }}" class="rounded transition hover:text-ink">Materi Pembelajaran</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('admin.materials.index') }}" class="rounded transition hover:text-ink">{{ __('Materi Pembelajaran') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
         <span aria-current="page" class="text-brand-200">{{ $mode === 'create' ? 'Tambah' : 'Edit' }}</span>
     </nav>
 
     <div class="mt-3">
         <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ $mode === 'create' ? 'Tambah Materi Baru' : 'Edit Materi' }}</h2>
-        <p class="mt-1 text-sm text-muted">Isi informasi materi dan dokumen pendukung bila tersedia.</p>
+        <p class="mt-1 text-sm text-muted">{{ __('Isi informasi materi dan dokumen pendukung bila tersedia.') }}</p>
     </div>
 
     <form method="POST" action="{{ $mode === 'create' ? route('admin.materials.store') : route('admin.materials.update', $material) }}" enctype="multipart/form-data" class="mt-5 grid gap-5 lg:grid-cols-3">
@@ -28,23 +28,23 @@
         @endif
 
         <div class="{{ $card }} space-y-4 lg:col-span-2">
-            <h3 class="text-base font-semibold tracking-tight text-ink">Konten Materi</h3>
+            <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Konten Materi') }}</h3>
 
-            <x-app.input name="title" label="Judul materi" :value="$material->title" required maxlength="160" />
-            <x-app.input name="description" label="Deskripsi singkat" type="textarea" :value="$material->description" rows="3" maxlength="2000" hint="Ringkasan yang tampil pada daftar materi." />
-            <x-app.input name="content" label="Isi materi" type="textarea" :value="$material->content" rows="14" hint="Tulis materi dalam teks biasa. Baris baru akan ditampilkan apa adanya." />
+            <x-app.input name="title" label="{{ __('Judul materi') }}" :value="$material->title" required maxlength="160" />
+            <x-app.input name="description" label="{{ __('Deskripsi singkat') }}" type="textarea" :value="$material->description" rows="3" maxlength="2000" hint="{{ __('Ringkasan yang tampil pada daftar materi.') }}" />
+            <x-app.input name="content" label="{{ __('Isi materi') }}" type="textarea" :value="$material->content" rows="14" hint="{{ __('Tulis materi dalam teks biasa. Baris baru akan ditampilkan apa adanya.') }}" />
         </div>
 
         <div class="space-y-5">
             <div class="{{ $card }} space-y-4">
-                <h3 class="text-base font-semibold tracking-tight text-ink">Klasifikasi</h3>
+                <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Klasifikasi') }}</h3>
 
                 <div>
                     <label for="quiz_subject_id" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                        Mata pelajaran <span class="text-rose-300" aria-hidden="true">*</span>
+                        {{ __('Mata pelajaran') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="quiz_subject_id" name="quiz_subject_id" required class="{{ $input }} @error('quiz_subject_id') border-rose-400/60 @enderror">
-                        <option value="">Pilih mata pelajaran</option>
+                        <option value="">{{ __('Pilih mata pelajaran') }}</option>
                         @foreach ($subjects as $subject)
                             <option value="{{ $subject->id }}" @selected((int) old('quiz_subject_id', $material->quiz_subject_id) === $subject->id)>{{ $subject->name }}</option>
                         @endforeach
@@ -54,12 +54,12 @@
                     @enderror
                 </div>
 
-                <x-app.input name="category" label="Kategori" :value="$material->category" maxlength="80" hint="Contoh: Aljabar, Grammar, Ekosistem." />
+                <x-app.input name="category" label="{{ __('Kategori') }}" :value="$material->category" maxlength="80" hint="{{ __('Contoh: Aljabar, Grammar, Ekosistem.') }}" />
 
                 <div>
-                    <label for="grade_level" class="mb-1.5 block text-xs font-medium text-muted">Tingkat kelas</label>
+                    <label for="grade_level" class="mb-1.5 block text-xs font-medium text-muted">{{ __('Tingkat kelas') }}</label>
                     <select id="grade_level" name="grade_level" class="{{ $input }} @error('grade_level') border-rose-400/60 @enderror">
-                        <option value="">Pilih tingkat</option>
+                        <option value="">{{ __('Pilih tingkat') }}</option>
                         @foreach (\App\Models\LearningMaterial::GRADE_LEVELS as $value => $label)
                             <option value="{{ $value }}" @selected(old('grade_level', $material->grade_level) === $value)>{{ $label }}</option>
                         @endforeach
@@ -71,7 +71,7 @@
 
                 <div>
                     <label for="status" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                        Status publikasi <span class="text-rose-300" aria-hidden="true">*</span>
+                        {{ __('Status publikasi') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="status" name="status" required class="{{ $input }} @error('status') border-rose-400/60 @enderror">
                         @foreach (\App\Models\LearningMaterial::STATUSES as $value => $label)
@@ -85,16 +85,16 @@
             </div>
 
             <div class="{{ $card }} space-y-3">
-                <h3 class="text-base font-semibold tracking-tight text-ink">Dokumen</h3>
+                <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Dokumen') }}</h3>
 
                 @if ($material->document_path)
                     <div class="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-white/[0.03] p-3 text-xs">
                         <span class="flex min-w-0 items-center gap-2 text-muted">
                             <i data-lucide="file-text" class="size-4 shrink-0 text-brand-300"></i>
-                            <span class="truncate">Dokumen saat ini</span>
+                            <span class="truncate">{{ __('Dokumen saat ini') }}</span>
                         </span>
                         <a href="{{ $material->documentUrl() }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center gap-1 text-brand-300 transition hover:text-brand-200">
-                            Buka
+                            {{ __('Buka') }}
                             <i data-lucide="download" class="size-3.5"></i>
                         </a>
                     </div>
@@ -105,12 +105,12 @@
                 @error('document')
                     <p class="text-[0.7rem] text-rose-300">{{ $message }}</p>
                 @enderror
-                <p class="text-[0.68rem] leading-relaxed text-muted/60">PDF, DOC, DOCX, PPT, atau PPTX. Maksimal 10 MB. File dicek tipe dan ukurannya di server.</p>
+                <p class="text-[0.68rem] leading-relaxed text-muted/60">{{ __('PDF, DOC, DOCX, PPT, atau PPTX. Maksimal 10 MB. File dicek tipe dan ukurannya di server.') }}</p>
             </div>
         </div>
 
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end lg:col-span-3">
-            <a href="{{ route('admin.materials.index') }}" class="{{ $secondary }}">Batal</a>
+            <a href="{{ route('admin.materials.index') }}" class="{{ $secondary }}">{{ __('Batal') }}</a>
             <button type="submit" class="{{ $primary }}">
                 <i data-lucide="save" class="size-4"></i>
                 {{ $mode === 'create' ? 'Simpan Materi' : 'Simpan Perubahan' }}

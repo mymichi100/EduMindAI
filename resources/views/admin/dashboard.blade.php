@@ -1,18 +1,18 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard')
+@section('title', __('Dashboard'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
-    $date = fn ($value) => $value?->copy()->locale('id')->translatedFormat('d M Y, H:i') ?? '—';
+    $date = fn ($value) => $value?->copy()->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? '—';
     $initial = fn ($name) => mb_strtoupper(mb_substr((string) $name, 0, 1));
 @endphp
 
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Ringkasan Platform</h2>
-            <p class="mt-1 text-sm text-muted">Semua angka diambil langsung dari database EduMindAI.</p>
+            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ __('Ringkasan Platform') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('Semua angka diambil langsung dari database EduMindAI.') }}</p>
         </div>
         <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
             <span class="size-1.5 rounded-full bg-emerald-400"></span>
@@ -20,23 +20,23 @@
         </span>
     </div>
 
-    <section class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Statistik utama">
-        <x-app.stat-card label="Total Pengguna" :value="number_format($stats['users'], 0, ',', '.')" unit="akun" icon="users" tone="brand" badge="Database" :hint="$newThisWeek.' pengguna baru 7 hari terakhir'" hint-icon="user-plus" />
-        <x-app.stat-card label="Pengguna Aktif" :value="number_format($stats['activeUsers'], 0, ',', '.')" unit="akun" icon="user-check" tone="emerald" badge="Aktif" :hint="$activeToday.' akun login hari ini'" hint-icon="log-in" />
-        <x-app.stat-card label="Materi Pembelajaran" :value="number_format($stats['materials'], 0, ',', '.')" unit="materi" icon="book-open" tone="sky" badge="Konten" :hint="$publishedMaterials.' materi berstatus terbit'" hint-icon="circle-check" />
-        <x-app.stat-card label="Total Latihan Soal" :value="number_format($stats['questions'], 0, ',', '.')" unit="soal" icon="list-checks" tone="amber" badge="Bank soal" :hint="$stats['quizzes'].' set kuis tersedia'" hint-icon="layers" />
-        <x-app.stat-card label="Aktivitas Keamanan" :value="number_format($stats['failedToday'], 0, ',', '.')" unit="gagal" icon="shield-alert" tone="rose" badge="24 jam" :hint="$stats['suspiciousIps'].' IP perlu dipantau'" hint-icon="radar" />
+    <section class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="{{ __('Statistik utama') }}">
+        <x-app.stat-card label="{{ __('Total Pengguna') }}" :value="number_format($stats['users'], 0, ',', '.')" unit="akun" icon="users" tone="brand" badge="{{ __('Database') }}" :hint="$newThisWeek.' pengguna baru 7 hari terakhir'" hint-icon="user-plus" />
+        <x-app.stat-card label="{{ __('Pengguna Aktif') }}" :value="number_format($stats['activeUsers'], 0, ',', '.')" unit="akun" icon="user-check" tone="emerald" badge="{{ __('Aktif') }}" :hint="$activeToday.' akun login hari ini'" hint-icon="log-in" />
+        <x-app.stat-card label="{{ __('Materi Pembelajaran') }}" :value="number_format($stats['materials'], 0, ',', '.')" unit="materi" icon="book-open" tone="sky" badge="{{ __('Konten') }}" :hint="$publishedMaterials.' materi berstatus terbit'" hint-icon="circle-check" />
+        <x-app.stat-card label="{{ __('Total Latihan Soal') }}" :value="number_format($stats['questions'], 0, ',', '.')" unit="soal" icon="list-checks" tone="amber" badge="{{ __('Bank soal') }}" :hint="$stats['quizzes'].' set kuis tersedia'" hint-icon="layers" />
+        <x-app.stat-card label="{{ __('Aktivitas Keamanan') }}" :value="number_format($stats['failedToday'], 0, ',', '.')" unit="gagal" icon="shield-alert" tone="rose" badge="{{ __('24 jam') }}" :hint="$stats['suspiciousIps'].' IP perlu dipantau'" hint-icon="radar" />
     </section>
 
-    <section class="mt-6 grid gap-4 lg:grid-cols-2" aria-label="Grafik platform">
+    <section class="mt-6 grid gap-4 lg:grid-cols-2" aria-label="{{ __('Grafik platform') }}">
         <div class="{{ $card }}">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="trending-up" class="size-4.5 text-brand-300"></i>
-                        Pertumbuhan Pengguna
+                        {{ __('Pertumbuhan Pengguna') }}
                     </h2>
-                    <p class="mt-1 text-xs text-muted">Total pengguna terdaftar kumulatif, 14 hari terakhir.</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Total pengguna terdaftar kumulatif, 14 hari terakhir.') }}</p>
                 </div>
                 <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
                     {{ $stats['users'] }} akun
@@ -44,7 +44,7 @@
             </div>
 
             <div class="mt-4">
-                <x-app.trend-chart id="admin-user-growth" :series="$userGrowth" unit="akun" aria-label="Grafik pertumbuhan pengguna 14 hari terakhir" />
+                <x-app.trend-chart id="admin-user-growth" :series="$userGrowth" unit="akun" aria-label="{{ __('Grafik pertumbuhan pengguna 14 hari terakhir') }}" />
             </div>
         </div>
 
@@ -53,43 +53,43 @@
                 <div>
                     <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="activity" class="size-4.5 text-sky-300"></i>
-                        Aktivitas Platform
+                        {{ __('Aktivitas Platform') }}
                     </h2>
-                    <p class="mt-1 text-xs text-muted">Kuis selesai dan sesi belajar, 7 hari terakhir.</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Kuis selesai dan sesi belajar, 7 hari terakhir.') }}</p>
                 </div>
                 <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
-                    Real-time
+                    {{ __('Real-time') }}
                 </span>
             </div>
 
-            <x-app.stats-chart id="admin-platform-activity" :series="$platformActivity" unit="aktivitas" tone="sky" aria-label="Grafik aktivitas platform tujuh hari terakhir" empty="Belum ada aktivitas kuis atau sesi belajar pada periode ini." />
+            <x-app.stats-chart id="admin-platform-activity" :series="$platformActivity" unit="aktivitas" tone="sky" aria-label="{{ __('Grafik aktivitas platform tujuh hari terakhir') }}" empty="Belum ada aktivitas kuis atau sesi belajar pada periode ini." />
         </div>
     </section>
 
-    <section class="mt-6 grid gap-4 lg:grid-cols-5" aria-label="Data terbaru">
+    <section class="mt-6 grid gap-4 lg:grid-cols-5" aria-label="{{ __('Data terbaru') }}">
         <div class="{{ $card }} lg:col-span-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                     <i data-lucide="users" class="size-4.5 text-brand-300"></i>
-                    Pengguna Terbaru
+                    {{ __('Pengguna Terbaru') }}
                 </h2>
                 <a href="{{ route('admin.users.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-300 transition hover:text-brand-200">
-                    Lihat semua
+                    {{ __('Lihat semua') }}
                     <i data-lucide="arrow-right" class="size-4"></i>
                 </a>
             </div>
 
             @if ($recentUsers->isEmpty())
-                <x-app.empty-state icon="users" title="Belum ada pengguna" description="Pengguna yang mendaftar akan muncul di sini." />
+                <x-app.empty-state icon="users" title="{{ __('Belum ada pengguna') }}" description="{{ __('Pengguna yang mendaftar akan muncul di sini.') }}" />
             @else
                 <div class="mt-4 overflow-x-auto">
                     <table class="w-full min-w-[34rem] text-left text-sm">
                         <thead>
                             <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
-                                <th class="pb-2.5 pr-3 font-semibold">Pengguna</th>
-                                <th class="px-3 pb-2.5 font-semibold">Role</th>
-                                <th class="px-3 pb-2.5 font-semibold">Status</th>
-                                <th class="pb-2.5 pl-3 font-semibold">Terdaftar</th>
+                                <th class="pb-2.5 pr-3 font-semibold">{{ __('Pengguna') }}</th>
+                                <th class="px-3 pb-2.5 font-semibold">{{ __('Role') }}</th>
+                                <th class="px-3 pb-2.5 font-semibold">{{ __('Status') }}</th>
+                                <th class="pb-2.5 pl-3 font-semibold">{{ __('Terdaftar') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-white/5">
@@ -120,7 +120,7 @@
                                             {{ $user->isActive() ? 'Aktif' : 'Nonaktif' }}
                                         </span>
                                     </td>
-                                    <td class="pl-3 py-3 text-xs text-muted">{{ $user->created_at?->locale('id')->translatedFormat('d M Y') }}</td>
+                                    <td class="pl-3 py-3 text-xs text-muted">{{ $user->created_at?->locale(app()->getLocale())->translatedFormat('d M Y') }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -132,12 +132,12 @@
         <div class="{{ $card }} lg:col-span-2">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="history" class="size-4.5 text-amber-300"></i>
-                Aktivitas Admin Terbaru
+                {{ __('Aktivitas Admin Terbaru') }}
             </h2>
-            <p class="mt-1 text-xs text-muted">Login dan perubahan data penting tercatat di sini.</p>
+            <p class="mt-1 text-xs text-muted">{{ __('Login dan perubahan data penting tercatat di sini.') }}</p>
 
             @if ($recentActivities->isEmpty())
-                <x-app.empty-state icon="history" title="Belum ada aktivitas" description="Aktivitas admin akan tercatat otomatis setelah kamu mengelola data." />
+                <x-app.empty-state icon="history" title="{{ __('Belum ada aktivitas') }}" description="{{ __('Aktivitas admin akan tercatat otomatis setelah kamu mengelola data.') }}" />
             @else
                 <ol class="mt-4 space-y-3.5">
                     @foreach ($recentActivities as $activity)
@@ -151,7 +151,7 @@
                                     <span class="text-muted">— {{ $activity->description }}</span>
                                 </p>
                                 <p class="mt-0.5 text-[0.65rem] text-muted/60">
-                                    {{ $activity->user?->name ?? 'Sistem' }} &middot; {{ $activity->created_at?->locale('id')->diffForHumans() }}
+                                    {{ $activity->user?->name ?? 'Sistem' }} &middot; {{ $activity->created_at?->locale(app()->getLocale())->diffForHumans() }}
                                 </p>
                             </div>
                         </li>
@@ -159,7 +159,7 @@
                 </ol>
 
                 <a href="{{ route('admin.security.index') }}" class="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-brand-300 transition hover:text-brand-200">
-                    Lihat riwayat keamanan
+                    {{ __('Lihat riwayat keamanan') }}
                     <i data-lucide="arrow-right" class="size-3.5"></i>
                 </a>
             @endif

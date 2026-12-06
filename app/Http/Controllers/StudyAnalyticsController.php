@@ -108,7 +108,7 @@ class StudyAnalyticsController extends Controller
             'range' => $range,
             'rangeLabel' => self::RANGES[$range],
             'rangeDescription' => $this->rangeDescription($range),
-            'windowLabel' => $start->locale('id')->translatedFormat('d M Y').' – '.$end->locale('id')->translatedFormat('d M Y'),
+            'windowLabel' => $start->locale(app()->getLocale())->translatedFormat('d M Y').' – '.$end->locale(app()->getLocale())->translatedFormat('d M Y'),
             'rangeNavigations' => collect(self::RANGES)
                 ->map(fn (string $label, string $value): array => [
                     'value' => $value,
@@ -376,14 +376,14 @@ class StudyAnalyticsController extends Controller
     private function bucketTemplate(CarbonInterface $cursor, string $range): array
     {
         if ($range === 'bulanan') {
-            $label = $cursor->copy()->locale('id')->translatedFormat('M Y');
-            $title = $cursor->copy()->locale('id')->translatedFormat('F Y');
+            $label = $cursor->copy()->locale(app()->getLocale())->translatedFormat('M Y');
+            $title = $cursor->copy()->locale(app()->getLocale())->translatedFormat('F Y');
         } elseif ($range === 'mingguan') {
-            $label = $cursor->copy()->locale('id')->translatedFormat('d M');
-            $title = $cursor->copy()->locale('id')->translatedFormat('d M').' – '.$cursor->copy()->endOfWeek()->locale('id')->translatedFormat('d M Y');
+            $label = $cursor->copy()->locale(app()->getLocale())->translatedFormat('d M');
+            $title = $cursor->copy()->locale(app()->getLocale())->translatedFormat('d M').' – '.$cursor->copy()->endOfWeek()->locale(app()->getLocale())->translatedFormat('d M Y');
         } else {
-            $label = $cursor->copy()->locale('id')->translatedFormat('d M');
-            $title = $cursor->copy()->locale('id')->translatedFormat('l, d F Y');
+            $label = $cursor->copy()->locale(app()->getLocale())->translatedFormat('d M');
+            $title = $cursor->copy()->locale(app()->getLocale())->translatedFormat('l, d F Y');
         }
 
         return [

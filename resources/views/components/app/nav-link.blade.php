@@ -19,13 +19,13 @@
 @else
     <button
         type="button"
-        x-on:click="$dispatch('toast', { message: 'Fitur sedang dalam pengembangan' })"
+        x-on:click="$dispatch('toast', { message: __t('Fitur sedang dalam pengembangan') })"
         {{ $attributes->merge(['class' => $base.' '.$state.' w-full text-left']) }}
     >
         <i data-lucide="{{ $icon }}" class="size-[1.1rem] shrink-0 transition {{ $iconState }}"></i>
         <span class="truncate">{{ $label }}</span>
         <span class="ml-auto shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/50 opacity-0 transition group-hover:opacity-100">
-            Soon
+            {{ __('Soon') }}
         </span>
     </button>
 @endif

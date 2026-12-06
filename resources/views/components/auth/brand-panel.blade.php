@@ -19,15 +19,15 @@
         <div class="max-w-md space-y-5">
             <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-brand-200">
                 <i data-lucide="sparkles" class="size-3.5"></i>
-                Pembelajaran Cerdas Berbasis AI
+                {{ __('Pembelajaran Cerdas Berbasis AI') }}
             </span>
 
             <h2 class="text-3xl font-semibold leading-[1.15] tracking-tight text-white xl:text-[2.6rem]">
-                Belajar Lebih Cerdas,<br>Raih Masa Depan Lebih Baik.
+                {{ __('Belajar Lebih Cerdas,') }}<br>{{ __('Raih Masa Depan Lebih Baik.') }}
             </h2>
 
             <p class="max-w-sm text-sm leading-relaxed text-brand-100/70">
-                Temukan pengalaman belajar yang lebih personal bersama kecerdasan buatan. Pahami materi, eksplorasi pengetahuan, dan kembangkan potensimu tanpa batas.
+                {{ __('Temukan pengalaman belajar yang lebih personal bersama kecerdasan buatan. Pahami materi, eksplorasi pengetahuan, dan kembangkan potensimu tanpa batas.') }}
             </p>
         </div>
 
@@ -56,7 +56,7 @@
 
             <div class="absolute -left-1 top-[46%] flex items-center gap-2 rounded-full border border-white/10 bg-night-950/60 px-3 py-1.5 text-[0.68rem] font-medium text-white/80 shadow-lg backdrop-blur-md">
                 <span class="size-1.5 rounded-full bg-emerald-400"></span>
-                AI Siap Membantu
+                {{ __('AI Siap Membantu') }}
             </div>
         </div>
     </div>
@@ -65,12 +65,12 @@
         <div class="flex flex-wrap items-center gap-4 text-xs text-brand-100/60">
             <span class="inline-flex items-center gap-2">
                 <i data-lucide="shield-check" class="size-4 text-brand-300"></i>
-                Pembelajaran Personal
+                {{ __('Pembelajaran Personal') }}
             </span>
             <span class="h-4 w-px bg-white/10"></span>
             <span class="inline-flex items-center gap-2">
                 <i data-lucide="check" class="size-4 text-brand-300"></i>
-                Didukung Artificial Intelligence
+                {{ __('Didukung Artificial Intelligence') }}
             </span>
         </div>
     </div>

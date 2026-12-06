@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Atur Latihan Soal')
+@section('title', __('Atur Latihan Soal'))
 
 @php
     $preselectSubject = (int) request('subject');
@@ -10,24 +10,23 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Dashboard') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <a href="{{ route('quiz.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Latihan Soal</a>
+        <a href="{{ route('quiz.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Latihan Soal') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <span aria-current="page" class="text-brand-200">Atur Latihan</span>
+        <span aria-current="page" class="text-brand-200">{{ __('Atur Latihan') }}</span>
     </nav>
 
     <header class="mt-3">
-        <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Atur Latihan</h1>
+        <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ __('Atur Latihan') }}</h1>
         <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-            Tentukan mata pelajaran, materi, tingkat kesulitan, jumlah soal, dan mode pengerjaan.
-            Hanya pilihan yang memiliki soal tersedia yang ditampilkan.
+            {{ __('Tentukan mata pelajaran, materi, tingkat kesulitan, jumlah soal, dan mode pengerjaan. Hanya pilihan yang memiliki soal tersedia yang ditampilkan.') }}
         </p>
     </header>
 
     @if ($catalog->isEmpty())
-        <x-app.empty-state icon="list-checks" title="Belum ada soal tersedia" description="Bank soal masih kosong, jadi latihan belum bisa dimulai." />
+        <x-app.empty-state icon="list-checks" title="{{ __('Belum ada soal tersedia') }}" description="{{ __('Bank soal masih kosong, jadi latihan belum bisa dimulai.') }}" />
     @else
         <form
             method="POST"
@@ -46,7 +45,7 @@
                 get topic() { return this.topics.find((item) => item.id === this.topicId) ?? null; },
                 get quizzes() { return this.topic ? this.topic.quizzes : []; },
                 get quiz() { return this.quizzes.find((item) => item.id === this.quizId) ?? null; },
-                get availableCounts() { return this.counts.filter((value) => value <= (this.quiz ? this.quiz.questions : 0)); },
+                get availableCounts() { return this.counts.filter((value) => {{ __('value') }} <= (this.quiz ? this.quiz.questions : 0)); },
                 init() {
                     if (this.subjectId) {
                         this.pickSubject(this.subjectId);
@@ -78,27 +77,27 @@
 
             <div class="space-y-5 lg:col-span-7">
                 <section class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
-                    <h2 class="text-base font-semibold tracking-tight text-ink">Materi Latihan</h2>
-                    <p class="mt-0.5 text-xs text-muted">Pilih kategori, materi, lalu tingkat kesulitan.</p>
+                    <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Materi Latihan') }}</h2>
+                    <p class="mt-0.5 text-xs text-muted">{{ __('Pilih kategori, materi, lalu tingkat kesulitan.') }}</p>
 
                     <div class="mt-5 space-y-4">
                         <div>
-                            <label for="quiz-subject" class="{{ $label }}">Mata pelajaran <span class="text-rose-300" aria-hidden="true">*</span></label>
+                            <label for="quiz-subject" class="{{ $label }}">{{ __('Mata pelajaran') }} <span class="text-rose-300" aria-hidden="true">*</span></label>
                             <select
                                 id="quiz-subject"
                                 x-model.number="subjectId"
                                 x-on:change="pickSubject($event.target.valueAsNumber)"
                                 class="{{ $input }}"
                             >
-                                <option value="" disabled>Pilih mata pelajaran</option>
+                                <option value="" disabled>{{ __('Pilih mata pelajaran') }}</option>
                                 <template x-for="item in catalog" :key="item.id">
-                                    <option :value="item.id" x-text="item.name + ' (' + item.questions + ' soal)'"></option>
+                                    <option :value="item.id" x-text="item.name + ' (' + item.questions + ' ' + __t('soal') + ')'"></option>
                                 </template>
                             </select>
                         </div>
 
                         <div>
-                            <label for="quiz-topic" class="{{ $label }}">Materi / topik <span class="text-rose-300" aria-hidden="true">*</span></label>
+                            <label for="quiz-topic" class="{{ $label }}">{{ __('Materi / topik') }} <span class="text-rose-300" aria-hidden="true">*</span></label>
                             <select
                                 id="quiz-topic"
                                 x-model.number="topicId"
@@ -106,7 +105,7 @@
                                 x-bind:disabled="topics.length === 0"
                                 class="{{ $input }} disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                <option value="" disabled>Pilih materi</option>
+                                <option value="" disabled>{{ __('Pilih materi') }}</option>
                                 <template x-for="item in topics" :key="item.id">
                                     <option :value="item.id" x-text="item.name"></option>
                                 </template>
@@ -114,7 +113,7 @@
                         </div>
 
                         <div>
-                            <label for="quiz-difficulty" class="{{ $label }}">Tingkat kesulitan <span class="text-rose-300" aria-hidden="true">*</span></label>
+                            <label for="quiz-difficulty" class="{{ $label }}">{{ __('Tingkat kesulitan') }} <span class="text-rose-300" aria-hidden="true">*</span></label>
                             <select
                                 id="quiz-difficulty"
                                 x-model.number="quizId"
@@ -122,19 +121,19 @@
                                 x-bind:disabled="quizzes.length === 0"
                                 class="{{ $input }} disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                <option value="" disabled>Pilih tingkat kesulitan</option>
+                                <option value="" disabled>{{ __('Pilih tingkat kesulitan') }}</option>
                                 <template x-for="item in quizzes" :key="item.id">
-                                    <option :value="item.id" x-text="item.label + ' · ' + item.questions + ' soal'"></option>
+                                    <option :value="item.id" x-text="item.label + ' · ' + item.questions + ' ' + __t('soal')"></option>
                                 </template>
                             </select>
                             <p class="mt-1.5 text-[0.7rem] text-muted/70" x-show="quizzes.length === 0">
-                                Materi ini belum memiliki varian tingkat kesulitan.
+                                {{ __('Materi ini belum memiliki varian tingkat kesulitan.') }}
                             </p>
                         </div>
 
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
-                                <label for="quiz-count" class="{{ $label }}">Jumlah soal <span class="text-rose-300" aria-hidden="true">*</span></label>
+                                <label for="quiz-count" class="{{ $label }}">{{ __('Jumlah soal') }} <span class="text-rose-300" aria-hidden="true">*</span></label>
                                 <select
                                     id="quiz-count"
                                     name="question_count"
@@ -142,31 +141,31 @@
                                     x-bind:disabled="availableCounts.length === 0"
                                     class="{{ $input }} disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    <option value="" disabled>Pilih jumlah soal</option>
+                                    <option value="" disabled>{{ __('Pilih jumlah soal') }}</option>
                                     <template x-for="value in availableCounts" :key="value">
-                                        <option :value="value" x-text="value + ' soal'"></option>
+                                        <option :value="value" x-text="value + ' ' + __t('soal')"></option>
                                     </template>
                                 </select>
                                 <p class="mt-1.5 text-[0.7rem] text-muted/70" x-show="quiz">
-                                    Tersedia <span x-text="quiz ? quiz.questions : 0"></span> soal; hanya jumlah yang muat yang bisa dipilih.
+                                    {{ __('Tersedia') }} <span x-text="quiz ? quiz.questions : 0"></span> {{ __('soal; hanya jumlah yang muat yang bisa dipilih.') }}
                                 </p>
                             </div>
 
                             <div>
-                                <span class="{{ $label }}">Mode pengerjaan <span class="text-rose-300" aria-hidden="true">*</span></span>
+                                <span class="{{ $label }}">{{ __('Mode pengerjaan') }} <span class="text-rose-300" aria-hidden="true">*</span></span>
                                 <div class="grid gap-2">
                                     <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 transition has-[:checked]:border-brand-400/60 has-[:checked]:bg-brand-500/10">
                                         <input type="radio" name="mode" value="untimed" x-model="mode" class="mt-0.5 size-4 accent-brand-500">
                                         <span class="min-w-0">
-                                            <span class="block text-sm font-medium text-ink">Tanpa batas waktu</span>
-                                            <span class="block text-[0.68rem] text-muted">Kerjakan dengan tenang.</span>
+                                            <span class="block text-sm font-medium text-ink">{{ __('Tanpa batas waktu') }}</span>
+                                            <span class="block text-[0.68rem] text-muted">{{ __('Kerjakan dengan tenang.') }}</span>
                                         </span>
                                     </label>
                                     <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 transition has-[:checked]:border-brand-400/60 has-[:checked]:bg-brand-500/10">
                                         <input type="radio" name="mode" value="timed" x-model="mode" class="mt-0.5 size-4 accent-brand-500">
                                         <span class="min-w-0">
-                                            <span class="block text-sm font-medium text-ink">Dengan batas waktu</span>
-                                            <span class="block text-[0.68rem] text-muted">Waktu dihitung dari server.</span>
+                                            <span class="block text-sm font-medium text-ink">{{ __('Dengan batas waktu') }}</span>
+                                            <span class="block text-[0.68rem] text-muted">{{ __('Waktu dihitung dari server.') }}</span>
                                         </span>
                                     </label>
                                 </div>
@@ -188,43 +187,43 @@
 
             <aside class="lg:sticky lg:top-24 lg:col-span-5">
                 <section class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
-                    <h2 class="text-base font-semibold tracking-tight text-ink">Ringkasan Latihan</h2>
+                    <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Ringkasan Latihan') }}</h2>
 
                     <dl class="mt-4 space-y-2.5 border-t border-white/5 pt-4 text-sm">
                         <div class="flex items-start justify-between gap-4">
-                            <dt class="text-muted">Mata pelajaran</dt>
+                            <dt class="text-muted">{{ __('Mata pelajaran') }}</dt>
                             <dd class="text-right font-medium text-ink" x-text="subject ? subject.name : '—'">—</dd>
                         </div>
                         <div class="flex items-start justify-between gap-4">
-                            <dt class="text-muted">Materi</dt>
+                            <dt class="text-muted">{{ __('Materi') }}</dt>
                             <dd class="text-right font-medium text-ink" x-text="topic ? topic.name : '—'">—</dd>
                         </div>
                         <div class="flex items-start justify-between gap-4">
-                            <dt class="text-muted">Kesulitan</dt>
+                            <dt class="text-muted">{{ __('Kesulitan') }}</dt>
                             <dd class="text-right font-medium text-ink" x-text="quiz ? quiz.label : '—'">—</dd>
                         </div>
                         <div class="flex items-start justify-between gap-4">
-                            <dt class="text-muted">Jumlah soal</dt>
-                            <dd class="text-right font-medium text-ink" x-text="count ? count + ' soal' : '—'">—</dd>
+                            <dt class="text-muted">{{ __('Jumlah soal') }}</dt>
+                            <dd class="text-right font-medium text-ink" x-text="count ? count + ' ' + __t('soal') : '—'">—</dd>
                         </div>
                         <div class="flex items-start justify-between gap-4">
-                            <dt class="text-muted">Mode</dt>
-                            <dd class="text-right font-medium text-ink" x-text="mode === 'timed' ? 'Dengan batas waktu' : 'Tanpa batas waktu'">Tanpa batas waktu</dd>
+                            <dt class="text-muted">{{ __('Mode') }}</dt>
+                            <dd class="text-right font-medium text-ink" x-text="mode === 'timed' ? __t('Dengan batas waktu') : __t('Tanpa batas waktu')">{{ __('Tanpa batas waktu') }}</dd>
                         </div>
                     </dl>
 
                     <p class="mt-4 flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-3 text-[0.7rem] leading-relaxed text-muted/70">
                         <i data-lucide="info" class="mt-0.5 size-3.5 shrink-0 text-brand-300"></i>
-                        Kunci jawaban tidak ditampilkan saat mengerjakan. Nilai dihitung otomatis setelah kamu mengumpulkan jawaban.
+                        {{ __('Kunci jawaban tidak ditampilkan saat mengerjakan. Nilai dihitung otomatis setelah kamu mengumpulkan jawaban.') }}
                     </p>
 
                     <button type="submit" class="{{ $primary }} mt-4" x-bind:disabled="! quizId || ! count">
                         <i data-lucide="play" class="size-4"></i>
-                        Mulai Latihan
+                        {{ __('Mulai Latihan') }}
                     </button>
 
                     <a href="{{ route('quiz.index') }}" class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
-                        Batal
+                        {{ __('Batal') }}
                     </a>
                 </section>
             </aside>

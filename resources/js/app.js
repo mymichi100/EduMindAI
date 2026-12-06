@@ -1,6 +1,10 @@
 import Alpine from 'alpinejs';
+import { aiAssistant } from './ai-assistant';
+import { guestAssistant } from './guest-assistant';
+import { whatsappInbox } from './whatsapp-inbox';
 import {
     Activity,
+    ArrowDown,
     ArrowLeft,
     ArrowRight,
     ArrowUpRight,
@@ -14,6 +18,7 @@ import {
     BookOpen,
     BookOpenCheck,
     BookOpenText,
+    Bot,
     BrainCircuit,
     Briefcase,
     Calculator,
@@ -28,6 +33,7 @@ import {
     ChevronRight,
     CircleAlert,
     CircleCheck,
+    CircleDot,
     Clock,
     ClipboardList,
     Copy,
@@ -43,9 +49,11 @@ import {
     Flag,
     FlaskConical,
     FolderOpen,
+    Headset,
     Globe2,
     GraduationCap,
     History,
+    Inbox,
     Info,
     KeyRound,
     Landmark,
@@ -61,6 +69,9 @@ import {
     Mail,
     Menu,
     MessageCircle,
+    MessageSquareText,
+    MessageSquareWarning,
+    MessagesSquare,
     Minus,
     Monitor,
     MonitorSmartphone,
@@ -71,10 +82,12 @@ import {
     PanelLeftOpen,
     Paperclip,
     Pencil,
+    Phone,
     Percent,
     Play,
     Plus,
     Radar,
+    RefreshCw,
     RotateCcw,
     Save,
     Scale,
@@ -85,6 +98,7 @@ import {
     ShieldAlert,
     ShieldCheck,
     ShieldX,
+    SignalHigh,
     Sparkles,
     Square,
     Star,
@@ -104,11 +118,15 @@ import {
     Users,
     UserX,
     WandSparkles,
+    Webhook,
     X,
     createIcons,
 } from 'lucide';
 
 window.Alpine = Alpine;
+Alpine.data('aiAssistant', aiAssistant);
+Alpine.data('guestAssistant', guestAssistant);
+Alpine.data('whatsappInbox', whatsappInbox);
 
 const themeKey = 'edumind-theme';
 const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
@@ -170,6 +188,7 @@ const renderIcons = () =>
     createIcons({
         icons: {
             Activity,
+            ArrowDown,
             ArrowLeft,
             ArrowRight,
             ArrowUpRight,
@@ -183,6 +202,7 @@ const renderIcons = () =>
             BookOpen,
             BookOpenCheck,
             BookOpenText,
+            Bot,
             BrainCircuit,
             Briefcase,
             Calculator,
@@ -197,6 +217,7 @@ const renderIcons = () =>
             ChevronRight,
             CircleAlert,
             CircleCheck,
+            CircleDot,
             Clock,
             ClipboardList,
             Copy,
@@ -212,9 +233,11 @@ const renderIcons = () =>
             Flag,
             FlaskConical,
             FolderOpen,
+            Headset,
             Globe2,
             GraduationCap,
             History,
+            Inbox,
             Info,
             KeyRound,
             Landmark,
@@ -230,6 +253,9 @@ const renderIcons = () =>
             Mail,
             Menu,
             MessageCircle,
+            MessageSquareText,
+            MessageSquareWarning,
+            MessagesSquare,
             Minus,
             Monitor,
             MonitorSmartphone,
@@ -240,10 +266,12 @@ const renderIcons = () =>
             PanelLeftOpen,
             Paperclip,
             Pencil,
+            Phone,
             Percent,
             Play,
             Plus,
             Radar,
+            RefreshCw,
             RotateCcw,
             Save,
             Scale,
@@ -254,6 +282,7 @@ const renderIcons = () =>
             ShieldAlert,
             ShieldCheck,
             ShieldX,
+            SignalHigh,
             Sparkles,
             Square,
             Star,
@@ -273,6 +302,7 @@ const renderIcons = () =>
             Users,
             UserX,
             WandSparkles,
+            Webhook,
             X,
         },
         attrs: {
@@ -280,6 +310,9 @@ const renderIcons = () =>
             'aria-hidden': 'true',
         },
     });
+
+// Dipakai halaman yang menambahkan ikon secara dinamis (mis. chat AI).
+window.EduMindIcons = { refresh: renderIcons };
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', renderIcons);

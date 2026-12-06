@@ -14,6 +14,8 @@
 
     @include('partials.theme-script')
 
+    @include('partials.locale-script')
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-night-950 font-sans text-ink">

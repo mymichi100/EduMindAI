@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pembahasan Latihan')
+@section('title', __('Pembahasan Latihan'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
@@ -8,17 +8,17 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('quiz.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Latihan Soal</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('quiz.index') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Latihan Soal') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <a href="{{ route('quiz.attempt.result', $attempt) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Hasil Latihan</a>
+        <a href="{{ route('quiz.attempt.result', $attempt) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Hasil Latihan') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <span aria-current="page" class="text-brand-200">Pembahasan</span>
+        <span aria-current="page" class="text-brand-200">{{ __('Pembahasan') }}</span>
     </nav>
 
     <header class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div class="min-w-0">
-            <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Pembahasan Jawaban</h1>
+            <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ __('Pembahasan Jawaban') }}</h1>
             <p class="mt-1.5 text-sm text-muted">
                 {{ $attempt->quiz->subject?->name }} &middot; {{ $attempt->quiz->topic?->name }} &middot;
                 nilai {{ $attempt->score }} &middot; {{ $attempt->correct_count }} dari {{ $attempt->question_count }} benar
@@ -28,11 +28,11 @@
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('quiz.attempt.result', $attempt) }}" class="{{ $secondary }}">
                 <i data-lucide="arrow-left" class="size-4"></i>
-                Hasil
+                {{ __('Hasil') }}
             </a>
             <a href="{{ route('quiz.index') }}" class="{{ $secondary }}">
                 <i data-lucide="list-checks" class="size-4"></i>
-                Latihan Soal
+                {{ __('Latihan Soal') }}
             </a>
         </div>
     </header>
@@ -54,24 +54,24 @@
                         @if ($answer->marked_for_review)
                             <span class="inline-flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-400/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-amber-200">
                                 <i data-lucide="bookmark" class="size-3"></i>
-                                Ditandai
+                                {{ __('Ditandai') }}
                             </span>
                         @endif
 
                         @if ($status === 'benar')
                             <span class="inline-flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-emerald-200">
                                 <i data-lucide="check" class="size-3"></i>
-                                Benar
+                                {{ __('Benar') }}
                             </span>
                         @elseif ($status === 'salah')
                             <span class="inline-flex items-center gap-1 rounded-full border border-rose-300/25 bg-rose-400/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-rose-200">
                                 <i data-lucide="x" class="size-3"></i>
-                                Salah
+                                {{ __('Salah') }}
                             </span>
                         @else
                             <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted">
                                 <i data-lucide="minus" class="size-3"></i>
-                                Tidak dijawab
+                                {{ __('Tidak dijawab') }}
                             </span>
                         @endif
                     </div>
@@ -97,13 +97,13 @@
 
                             <span class="flex shrink-0 items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.08em]">
                                 @if ($isCorrect)
-                                    <span class="text-emerald-300">Jawaban benar</span>
+                                    <span class="text-emerald-300">{{ __('Jawaban benar') }}</span>
                                 @endif
                                 @if ($isSelected && ! $isCorrect)
-                                    <span class="text-rose-300">Pilihanmu</span>
+                                    <span class="text-rose-300">{{ __('Pilihanmu') }}</span>
                                 @endif
                                 @if ($isSelected && $isCorrect)
-                                    <span class="text-emerald-200">Pilihanmu</span>
+                                    <span class="text-emerald-200">{{ __('Pilihanmu') }}</span>
                                 @endif
                             </span>
                         </li>
@@ -113,7 +113,7 @@
                 <div class="mt-4 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3.5">
                     <p class="flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                         <i data-lucide="lightbulb" class="size-3.5 text-amber-300"></i>
-                        Pembahasan
+                        {{ __('Pembahasan') }}
                     </p>
                     <p class="mt-1.5 text-sm leading-relaxed text-muted">
                         {{ $question->explanation ?: 'Pembahasan belum tersedia untuk soal ini.' }}

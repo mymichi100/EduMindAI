@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Cyber Security')
+@section('title', __('Cyber Security'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
-    $fmt = fn ($value) => $value?->copy()->locale('id')->translatedFormat('d M Y, H:i') ?? '—';
+    $fmt = fn ($value) => $value?->copy()->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? '—';
     $stateMap = [
         'ok' => [
             'icon' => 'shield-check',
@@ -37,8 +37,8 @@
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Cyber Security</h2>
-            <p class="mt-1 text-sm text-muted">Pemantauan defensif berdasarkan pemeriksaan konfigurasi dan log nyata.</p>
+            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ __('Cyber Security') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('Pemantauan defensif berdasarkan pemeriksaan konfigurasi dan log nyata.') }}</p>
         </div>
         <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted">
             <i data-lucide="activity" class="size-3.5 text-brand-300"></i>
@@ -46,14 +46,14 @@
         </span>
     </div>
 
-    <section class="mt-5 {{ $state['banner'] }} rounded-2xl border px-4 py-4 sm:px-5" aria-label="Status keamanan">
+    <section class="mt-5 {{ $state['banner'] }} rounded-2xl border px-4 py-4 sm:px-5" aria-label="{{ __('Status keamanan') }}">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="flex min-w-0 items-start gap-3">
                 <span class="grid size-11 shrink-0 place-items-center rounded-xl border {{ $state['iconClass'] }}">
                     <i data-lucide="{{ $state['icon'] }}" class="size-5"></i>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.14em] {{ $state['text'] }}">Status keamanan aplikasi</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.14em] {{ $state['text'] }}">{{ __('Status keamanan aplikasi') }}</p>
                     <p class="mt-0.5 text-lg font-semibold {{ $state['title'] }}">{{ $state['label'] }}</p>
                     <p class="mt-1 max-w-2xl text-xs leading-relaxed {{ $state['text'] }}">
                         {{ $dangers }} pemeriksaan berisiko dan {{ $warnings }} peringatan dari {{ count($checks) }} pemeriksaan yang tersedia. Status ini tidak menjamin keamanan absolut; gunakan bersama audit dan pemantauan server.
@@ -63,12 +63,12 @@
 
             <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-ink transition hover:border-white/20">
                 <i data-lucide="users" class="size-4"></i>
-                Kelola akun admin
+                {{ __('Kelola akun admin') }}
             </a>
         </div>
     </section>
 
-    <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan keamanan">
+    <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Ringkasan keamanan') }}">
         @foreach ([
             ['Login gagal 24 jam', number_format($failedCount, 0, ',', '.'), 'gagal', 'ban', 'text-rose-300'],
             ['Gagal 1 jam terakhir', number_format($failedLastHour, 0, ',', '.'), 'percobaan', 'clock', 'text-amber-200'],
@@ -88,13 +88,13 @@
         @endforeach
     </section>
 
-    <section class="mt-4 grid gap-4 lg:grid-cols-2" aria-label="Pemeriksaan keamanan">
+    <section class="mt-4 grid gap-4 lg:grid-cols-2" aria-label="{{ __('Pemeriksaan keamanan') }}">
         <div class="{{ $card }}">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="clipboard-list" class="size-4.5 text-brand-300"></i>
-                Pemeriksaan Konfigurasi
+                {{ __('Pemeriksaan Konfigurasi') }}
             </h2>
-            <p class="mt-1 text-xs text-muted">Dibaca dari konfigurasi Laravel dan kondisi server saat halaman dibuka.</p>
+            <p class="mt-1 text-xs text-muted">{{ __('Dibaca dari konfigurasi Laravel dan kondisi server saat halaman dibuka.') }}</p>
 
             <ul class="mt-4 space-y-2.5">
                 @foreach ($checks as $check)
@@ -118,20 +118,20 @@
         <div class="{{ $card }}">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="radar" class="size-4.5 text-rose-300"></i>
-                Indikasi Login Berulang
+                {{ __('Indikasi Login Berulang') }}
             </h2>
-            <p class="mt-1 text-xs text-muted">IP dengan minimal 5 login gagal dalam 24 jam terakhir.</p>
+            <p class="mt-1 text-xs text-muted">{{ __('IP dengan minimal 5 login gagal dalam 24 jam terakhir.') }}</p>
 
             @if ($suspicious->isEmpty())
-                <x-app.empty-state icon="shield-check" title="Tidak ada indikasi berulang" description="Belum ada IP yang melewati ambang 5 login gagal dalam 24 jam." />
+                <x-app.empty-state icon="shield-check" title="{{ __('Tidak ada indikasi berulang') }}" description="{{ __('Belum ada IP yang melewati ambang 5 login gagal dalam 24 jam.') }}" />
             @else
                 <div class="mt-4 overflow-x-auto">
                     <table class="w-full min-w-[26rem] text-left text-sm">
                         <thead>
                             <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
-                                <th class="pb-2.5 pr-3 font-semibold">Alamat IP</th>
-                                <th class="px-3 pb-2.5 font-semibold">Percobaan</th>
-                                <th class="pb-2.5 pl-3 font-semibold">Terakhir</th>
+                                <th class="pb-2.5 pr-3 font-semibold">{{ __('Alamat IP') }}</th>
+                                <th class="px-3 pb-2.5 font-semibold">{{ __('Percobaan') }}</th>
+                                <th class="pb-2.5 pl-3 font-semibold">{{ __('Terakhir') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-white/5">
@@ -141,7 +141,7 @@
                                     <td class="px-3 py-2.5">
                                         <span class="inline-flex rounded-full border border-rose-400/20 bg-rose-400/10 px-2 py-0.5 text-[0.62rem] font-semibold text-rose-300">{{ $row->attempts }}×</span>
                                     </td>
-                                    <td class="pl-3 py-2.5 text-xs text-muted">{{ \Illuminate\Support\Carbon::parse($row->last_attempt)->locale('id')->diffForHumans() }}</td>
+                                    <td class="pl-3 py-2.5 text-xs text-muted">{{ \Illuminate\Support\Carbon::parse($row->last_attempt)->locale(app()->getLocale())->diffForHumans() }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -149,9 +149,9 @@
                 </div>
             @endif
 
-            <h3 class="mt-5 border-t border-white/5 pt-4 text-sm font-semibold text-ink">Aktivitas Login Mencurigakan Terbaru</h3>
+            <h3 class="mt-5 border-t border-white/5 pt-4 text-sm font-semibold text-ink">{{ __('Aktivitas Login Mencurigakan Terbaru') }}</h3>
             @if ($recentFailures->isEmpty())
-                <p class="mt-2 text-xs text-muted">Belum ada login gagal yang tercatat.</p>
+                <p class="mt-2 text-xs text-muted">{{ __('Belum ada login gagal yang tercatat.') }}</p>
             @else
                 <ul class="mt-3 space-y-2">
                     @foreach ($recentFailures as $attempt)
@@ -168,16 +168,16 @@
         </div>
     </section>
 
-    <section class="mt-4 grid gap-4 lg:grid-cols-2" aria-label="Riwayat keamanan">
+    <section class="mt-4 grid gap-4 lg:grid-cols-2" aria-label="{{ __('Riwayat keamanan') }}">
         <div class="{{ $card }}">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="log-in" class="size-4.5 text-emerald-300"></i>
-                Riwayat Login Admin
+                {{ __('Riwayat Login Admin') }}
             </h2>
-            <p class="mt-1 text-xs text-muted">Login berhasil oleh akun berrole admin.</p>
+            <p class="mt-1 text-xs text-muted">{{ __('Login berhasil oleh akun berrole admin.') }}</p>
 
             @if ($adminLogins->isEmpty())
-                <p class="mt-4 text-xs text-muted">Belum ada login admin yang tercatat.</p>
+                <p class="mt-4 text-xs text-muted">{{ __('Belum ada login admin yang tercatat.') }}</p>
             @else
                 <ul class="mt-3 divide-y divide-white/5 text-sm">
                     @foreach ($adminLogins as $attempt)
@@ -196,12 +196,12 @@
         <div class="{{ $card }}">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="history" class="size-4.5 text-amber-300"></i>
-                Riwayat Perubahan Data Penting
+                {{ __('Riwayat Perubahan Data Penting') }}
             </h2>
-            <p class="mt-1 text-xs text-muted">Perubahan akun, materi, kuis, dan password admin.</p>
+            <p class="mt-1 text-xs text-muted">{{ __('Perubahan akun, materi, kuis, dan password admin.') }}</p>
 
             @if ($changes->isEmpty())
-                <p class="mt-4 text-xs text-muted">Belum ada perubahan data yang tercatat.</p>
+                <p class="mt-4 text-xs text-muted">{{ __('Belum ada perubahan data yang tercatat.') }}</p>
             @else
                 <ol class="mt-3 space-y-2.5">
                     @foreach ($changes as $activity)
@@ -221,15 +221,15 @@
         </div>
     </section>
 
-    <section class="mt-4 {{ $card }}" aria-label="Status sesi pengguna">
+    <section class="mt-4 {{ $card }}" aria-label="{{ __('Status sesi pengguna') }}">
         <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
             <i data-lucide="monitor-smartphone" class="size-4.5 text-sky-300"></i>
-            Status Sesi Pengguna
+            {{ __('Status Sesi Pengguna') }}
         </h2>
-        <p class="mt-1 text-xs text-muted">Sesi disimpan di driver database. ID sesi tidak ditampilkan untuk menjaga keamanan.</p>
+        <p class="mt-1 text-xs text-muted">{{ __('Sesi disimpan di driver database. ID sesi tidak ditampilkan untuk menjaga keamanan.') }}</p>
 
         @if ($sessionsByUser->isEmpty())
-            <x-app.empty-state icon="monitor-smartphone" title="Tidak ada sesi aktif" description="Sesi pengguna akan muncul setelah mereka login." />
+            <x-app.empty-state icon="monitor-smartphone" title="{{ __('Tidak ada sesi aktif') }}" description="{{ __('Sesi pengguna akan muncul setelah mereka login.') }}" />
         @else
             <div class="mt-4 grid gap-2.5 md:grid-cols-2">
                 @foreach ($sessionsByUser as $userId => $sessions)
@@ -247,11 +247,11 @@
                                 <p class="truncate text-xs font-medium text-ink">
                                     {{ $first->name }}
                                     @if ((int) $userId === auth()->id())
-                                        <span class="ml-1 rounded-full border border-brand-400/20 bg-brand-500/10 px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.08em] text-brand-200">Sesi ini</span>
+                                        <span class="ml-1 rounded-full border border-brand-400/20 bg-brand-500/10 px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.08em] text-brand-200">{{ __('Sesi ini') }}</span>
                                     @endif
                                 </p>
                                 <p class="truncate text-[0.65rem] text-muted">{{ $first->email }} &middot; {{ $otherSessions }} sesi</p>
-                                <p class="truncate text-[0.62rem] text-muted/60">{{ $sessions->pluck('ip_address')->filter()->unique()->implode(', ') ?: 'IP tidak tersedia' }} &middot; aktif {{ $lastActivity->locale('id')->diffForHumans() }}</p>
+                                <p class="truncate text-[0.62rem] text-muted/60">{{ $sessions->pluck('ip_address')->filter()->unique()->implode(', ') ?: 'IP tidak tersedia' }} &middot; aktif {{ $lastActivity->locale(app()->getLocale())->diffForHumans() }}</p>
                             </div>
                         </div>
 
@@ -260,7 +260,7 @@
                             @method('DELETE')
                             <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[0.68rem] font-medium text-muted transition hover:border-rose-400/30 hover:text-rose-300">
                                 <i data-lucide="log-out" class="size-3.5"></i>
-                                Akhiri sesi lain
+                                {{ __('Akhiri sesi lain') }}
                             </button>
                         </form>
                     </div>

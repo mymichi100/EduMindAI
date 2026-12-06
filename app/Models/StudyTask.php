@@ -62,20 +62,20 @@ class StudyTask extends Model
 
     public function statusLabel(): string
     {
-        return match ($this->status) {
+        return __(match ($this->status) {
             self::STATUS_IN_PROGRESS => 'Sedang Dikerjakan',
             self::STATUS_DONE => 'Selesai',
             default => 'Belum Dikerjakan',
-        };
+        });
     }
 
     public function priorityLabel(): string
     {
-        return match ($this->priority) {
+        return __(match ($this->priority) {
             self::PRIORITY_HIGH => 'Tinggi',
             self::PRIORITY_LOW => 'Rendah',
             default => 'Sedang',
-        };
+        });
     }
 
     /**

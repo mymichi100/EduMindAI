@@ -15,15 +15,15 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('admin.quizzes.index') }}" class="rounded transition hover:text-ink">Latihan Soal</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('admin.quizzes.index') }}" class="rounded transition hover:text-ink">{{ __('Latihan Soal') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
         <span aria-current="page" class="text-brand-200">{{ $mode === 'create' ? 'Buat' : 'Edit' }}</span>
     </nav>
 
     <div class="mt-3">
         <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ $mode === 'create' ? 'Buat Bank Soal Baru' : 'Edit Bank Soal' }}</h2>
-        <p class="mt-1 text-sm text-muted">Satu bank soal mewakili satu topik pada satu tingkat kesulitan.</p>
+        <p class="mt-1 text-sm text-muted">{{ __('Satu bank soal mewakili satu topik pada satu tingkat kesulitan.') }}</p>
     </div>
 
     <form method="POST" action="{{ $mode === 'create' ? route('admin.quizzes.store') : route('admin.quizzes.update', $quiz) }}" class="mt-5 grid gap-5 lg:grid-cols-3" x-data="{ subjectId: '{{ $selectedSubject }}', topics: {{ Js::from($topics) }} }">
@@ -33,17 +33,17 @@
         @endif
 
         <div class="{{ $card }} space-y-4 lg:col-span-2">
-            <h3 class="text-base font-semibold tracking-tight text-ink">Informasi Bank Soal</h3>
+            <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Informasi Bank Soal') }}</h3>
 
-            <x-app.input name="title" label="Judul bank soal" :value="$quiz->title" required maxlength="150" hint="Contoh: Latihan Aljabar — Mudah." />
+            <x-app.input name="title" label="{{ __('Judul bank soal') }}" :value="$quiz->title" required maxlength="150" hint="{{ __('Contoh: Latihan Aljabar — Mudah.') }}" />
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="quiz_subject_id" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                        Mata pelajaran <span class="text-rose-300" aria-hidden="true">*</span>
+                        {{ __('Mata pelajaran') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="quiz_subject_id" name="quiz_subject_id" x-model="subjectId" required class="{{ $input }} @error('quiz_subject_id') border-rose-400/60 @enderror">
-                        <option value="">Pilih mata pelajaran</option>
+                        <option value="">{{ __('Pilih mata pelajaran') }}</option>
                         @foreach ($subjects as $subject)
                             <option value="{{ $subject->id }}">{{ $subject->name }}</option>
                         @endforeach
@@ -55,10 +55,10 @@
 
                 <div>
                     <label for="quiz_topic_id" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                        Kategori / topik <span class="text-rose-300" aria-hidden="true">*</span>
+                        {{ __('Kategori / topik') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="quiz_topic_id" name="quiz_topic_id" required class="{{ $input }} @error('quiz_topic_id') border-rose-400/60 @enderror">
-                        <option value="">Pilih topik</option>
+                        <option value="">{{ __('Pilih topik') }}</option>
                         <template x-for="topic in (topics[subjectId] || [])" :key="topic.id">
                             <option :value="topic.id" x-text="topic.name" :selected="String(topic.id) === '{{ $selectedTopic }}'"></option>
                         </template>
@@ -72,7 +72,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="difficulty" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                        Tingkat kesulitan <span class="text-rose-300" aria-hidden="true">*</span>
+                        {{ __('Tingkat kesulitan') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="difficulty" name="difficulty" required class="{{ $input }} @error('difficulty') border-rose-400/60 @enderror">
                         @foreach (\App\Models\Quiz::DIFFICULTIES as $value => $label)
@@ -84,23 +84,23 @@
                     @enderror
                 </div>
 
-                <x-app.input name="seconds_per_question" label="Durasi per soal (detik)" type="number" :value="$quiz->seconds_per_question ?? 60" required min="15" max="600" />
+                <x-app.input name="seconds_per_question" label="{{ __('Durasi per soal (detik)') }}" type="number" :value="$quiz->seconds_per_question ?? 60" required min="15" max="600" />
             </div>
 
-            <x-app.input name="description" label="Deskripsi" type="textarea" :value="$quiz->description" rows="3" maxlength="255" optional />
+            <x-app.input name="description" label="{{ __('Deskripsi') }}" type="textarea" :value="$quiz->description" rows="3" maxlength="255" optional />
         </div>
 
         <div class="{{ $card }} space-y-4">
-            <h3 class="text-base font-semibold tracking-tight text-ink">Publikasi</h3>
+            <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Publikasi') }}</h3>
 
             <label class="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
                 <span class="min-w-0">
-                    <span class="block text-sm font-medium text-ink">Aktifkan bank soal</span>
-                    <span class="mt-0.5 block text-xs leading-relaxed text-muted">Bank nonaktif tetap tersimpan tetapi tidak dipakai untuk latihan baru.</span>
+                    <span class="block text-sm font-medium text-ink">{{ __('Aktifkan bank soal') }}</span>
+                    <span class="mt-0.5 block text-xs leading-relaxed text-muted">{{ __('Bank nonaktif tetap tersimpan tetapi tidak dipakai untuk latihan baru.') }}</span>
                 </span>
                 <span class="relative mt-0.5 inline-flex shrink-0 items-center">
                     <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" value="1" class="peer sr-only" aria-label="Aktifkan bank soal" @checked(old('is_active', $quiz->is_active ?? true))>
+                    <input type="checkbox" name="is_active" value="1" class="peer sr-only" aria-label="{{ __('Aktifkan bank soal') }}" @checked(old('is_active', $quiz->is_active ?? true))>
                     <span class="block h-6 w-11 rounded-full bg-white/10 transition peer-checked:bg-brand-500 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/60 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-night-800"></span>
                     <span class="pointer-events-none absolute left-1 top-1 size-4 rounded-full bg-slate-50 shadow-sm transition peer-checked:translate-x-5"></span>
                 </span>
@@ -108,12 +108,12 @@
 
             <p class="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.03] p-3 text-[0.7rem] leading-relaxed text-muted/70">
                 <i data-lucide="info" class="mt-0.5 size-3.5 shrink-0 text-brand-300"></i>
-                Setelah bank soal disimpan, kamu dapat menambahkan soal pilihan ganda atau esai pada halaman detail.
+                {{ __('Setelah bank soal disimpan, kamu dapat menambahkan soal pilihan ganda atau esai pada halaman detail.') }}
             </p>
         </div>
 
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end lg:col-span-3">
-            <a href="{{ $mode === 'create' ? route('admin.quizzes.index') : route('admin.quizzes.show', $quiz) }}" class="{{ $secondary }}">Batal</a>
+            <a href="{{ $mode === 'create' ? route('admin.quizzes.index') : route('admin.quizzes.show', $quiz) }}" class="{{ $secondary }}">{{ __('Batal') }}</a>
             <button type="submit" class="{{ $primary }}">
                 <i data-lucide="save" class="size-4"></i>
                 {{ $mode === 'create' ? 'Simpan Bank Soal' : 'Simpan Perubahan' }}

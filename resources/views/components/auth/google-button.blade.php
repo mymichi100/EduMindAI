@@ -3,7 +3,7 @@
 <div {{ $attributes->merge(['class' => 'mt-6']) }}>
     <div class="flex items-center gap-3" aria-hidden="true">
         <span class="h-px flex-1 bg-white/10"></span>
-        <span class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted/60">ATAU</span>
+        <span class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted/60">{{ __('ATAU') }}</span>
         <span class="h-px flex-1 bg-white/10"></span>
     </div>
 

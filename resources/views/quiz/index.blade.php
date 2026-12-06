@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Latihan Soal')
+@section('title', __('Latihan Soal'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
@@ -14,38 +14,38 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Dashboard') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <span aria-current="page" class="text-brand-200">Latihan Soal</span>
+        <span aria-current="page" class="text-brand-200">{{ __('Latihan Soal') }}</span>
     </nav>
 
     <div class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div class="min-w-0">
-            <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Latihan Soal</h1>
+            <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ __('Latihan Soal') }}</h1>
             <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-                Uji pemahamanmu dengan latihan interaktif, dapatkan nilai otomatis, lalu pelajari pembahasan setiap soal.
+                {{ __('Uji pemahamanmu dengan latihan interaktif, dapatkan nilai otomatis, lalu pelajari pembahasan setiap soal.') }}
             </p>
         </div>
 
         <a href="{{ route('quiz.create') }}" class="{{ $primary }} shrink-0">
             <i data-lucide="play" class="size-4"></i>
-            Mulai Latihan
+            {{ __('Mulai Latihan') }}
         </a>
     </div>
 
     {{-- Statistik ringkas --}}
     <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-app.stat-card label="Total Latihan" :value="$attemptCount" icon="list-checks" badge="" hint="{{ $totalQuestions }} soal tersedia di bank soal" hint-icon="database" />
-        <x-app.stat-card label="Rata-rata Nilai" :value="$averageScore" icon="chart-line" tone="emerald" badge="" hint="Dihitung dari semua latihan selesai" />
-        <x-app.stat-card label="Nilai Tertinggi" :value="$bestScore" icon="trophy" tone="amber" badge="" hint="Pencapaian terbaikmu sejauh ini" />
+        <x-app.stat-card label="{{ __('Total Latihan') }}" :value="$attemptCount" icon="list-checks" badge="" hint="{{ $totalQuestions }} soal tersedia di bank soal" hint-icon="database" />
+        <x-app.stat-card label="{{ __('Rata-rata Nilai') }}" :value="$averageScore" icon="chart-line" tone="emerald" badge="" hint="{{ __('Dihitung dari semua latihan selesai') }}" />
+        <x-app.stat-card label="{{ __('Nilai Tertinggi') }}" :value="$bestScore" icon="trophy" tone="amber" badge="" hint="{{ __('Pencapaian terbaikmu sejauh ini') }}" />
         <x-app.stat-card
-            label="Nilai Terakhir"
+            label="{{ __('Nilai Terakhir') }}"
             :value="$lastAttempt?->score ?? '—'"
             icon="history"
             tone="sky"
             badge=""
-            :hint="$lastAttempt ? 'Dikerjakan '.$lastAttempt->completed_at?->locale('id')->translatedFormat('d F Y') : 'Belum ada latihan yang selesai'"
+            :hint="$lastAttempt ? 'Dikerjakan '.$lastAttempt->completed_at?->locale(app()->getLocale())->translatedFormat('d F Y') : 'Belum ada latihan yang selesai'"
         />
     </div>
 
@@ -53,14 +53,14 @@
     <section class="mt-6" aria-labelledby="kategori-latihan">
         <div class="flex flex-wrap items-end justify-between gap-2">
             <div>
-                <h2 id="kategori-latihan" class="text-base font-semibold tracking-tight text-ink">Kategori Mata Pelajaran</h2>
-                <p class="mt-0.5 text-xs text-muted">Pilih kategori, lalu atur materi, tingkat kesulitan, dan jumlah soal.</p>
+                <h2 id="kategori-latihan" class="text-base font-semibold tracking-tight text-ink">{{ __('Kategori Mata Pelajaran') }}</h2>
+                <p class="mt-0.5 text-xs text-muted">{{ __('Pilih kategori, lalu atur materi, tingkat kesulitan, dan jumlah soal.') }}</p>
             </div>
             <span class="text-xs text-muted/70">{{ $catalog->count() }} kategori &middot; {{ $totalQuestions }} soal</span>
         </div>
 
         @if ($catalog->isEmpty())
-            <x-app.empty-state icon="list-checks" title="Belum ada soal tersedia" description="Bank soal belum diisi. Jalankan seeder kuis untuk menambahkan soal latihan." />
+            <x-app.empty-state icon="list-checks" title="{{ __('Belum ada soal tersedia') }}" description="{{ __('Bank soal belum diisi. Jalankan seeder kuis untuk menambahkan soal latihan.') }}" />
         @else
             <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($catalog as $subject)
@@ -85,7 +85,7 @@
                             class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100 focus-visible:ring-2 focus-visible:ring-brand-400/60"
                         >
                             <i data-lucide="play" class="size-4"></i>
-                            Mulai latihan
+                            {{ __('Mulai latihan') }}
                         </a>
                     </article>
                 @endforeach
@@ -98,8 +98,8 @@
         <section class="{{ $card }} lg:col-span-7" aria-labelledby="perkembangan-nilai">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 id="perkembangan-nilai" class="text-base font-semibold tracking-tight text-ink">Perkembangan Nilai</h2>
-                    <p class="mt-0.5 text-xs text-muted">8 latihan terakhir yang kamu selesaikan.</p>
+                    <h2 id="perkembangan-nilai" class="text-base font-semibold tracking-tight text-ink">{{ __('Perkembangan Nilai') }}</h2>
+                    <p class="mt-0.5 text-xs text-muted">{{ __('8 latihan terakhir yang kamu selesaikan.') }}</p>
                 </div>
                 @if ($favoriteSubject)
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/80">
@@ -110,7 +110,7 @@
             </div>
 
             <div class="mt-4">
-                <x-app.trend-chart :series="$trend" unit="poin" tone="brand" id="quiz-trend" aria-label="Grafik perkembangan nilai latihan soal" />
+                <x-app.trend-chart :series="$trend" unit="poin" tone="brand" id="quiz-trend" aria-label="{{ __('Grafik perkembangan nilai latihan soal') }}" />
             </div>
         </section>
 
@@ -118,16 +118,16 @@
         <section class="{{ $card }} lg:col-span-5" aria-labelledby="riwayat-terbaru">
             <div class="flex items-start justify-between gap-3">
                 <div>
-                    <h2 id="riwayat-terbaru" class="text-base font-semibold tracking-tight text-ink">Riwayat Terbaru</h2>
-                    <p class="mt-0.5 text-xs text-muted">5 latihan terakhir.</p>
+                    <h2 id="riwayat-terbaru" class="text-base font-semibold tracking-tight text-ink">{{ __('Riwayat Terbaru') }}</h2>
+                    <p class="mt-0.5 text-xs text-muted">{{ __('5 latihan terakhir.') }}</p>
                 </div>
                 <a href="{{ route('quiz.history') }}" class="shrink-0 rounded text-xs font-medium text-brand-200 outline-none transition hover:text-brand-100 focus-visible:ring-2 focus-visible:ring-brand-400/60">
-                    Lihat semua
+                    {{ __('Lihat semua') }}
                 </a>
             </div>
 
             @if ($recentAttempts->isEmpty())
-                <x-app.empty-state icon="history" title="Belum ada riwayat" description="Riwayat latihan akan muncul di sini setelah kamu menyelesaikan latihan pertama." />
+                <x-app.empty-state icon="history" title="{{ __('Belum ada riwayat') }}" description="{{ __('Riwayat latihan akan muncul di sini setelah kamu menyelesaikan latihan pertama.') }}" />
             @else
                 <ul class="mt-4 space-y-2.5">
                     @foreach ($recentAttempts as $attempt)
@@ -142,7 +142,7 @@
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-medium text-ink">{{ $attempt->quiz->subject?->name }} &middot; {{ $attempt->quiz->topic?->name }}</span>
                                     <span class="mt-0.5 block text-[0.7rem] text-muted/70">
-                                        {{ $attempt->completed_at?->locale('id')->translatedFormat('d F Y, H:i') }} &middot; {{ $attempt->question_count }} soal
+                                        {{ $attempt->completed_at?->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }} &middot; {{ $attempt->question_count }} soal
                                     </span>
                                 </span>
                                 <i data-lucide="chevron-right" class="size-4 shrink-0 text-muted/50"></i>

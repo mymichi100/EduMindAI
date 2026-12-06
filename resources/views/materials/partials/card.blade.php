@@ -14,7 +14,7 @@
 
         <div class="flex items-center gap-1.5">
             @if ($card['favorite'])
-                <span class="grid size-7 place-items-center rounded-lg border border-amber-300/25 bg-amber-300/10 text-amber-200" title="Favorit">
+                <span class="grid size-7 place-items-center rounded-lg border border-amber-300/25 bg-amber-300/10 text-amber-200" title="{{ __('Favorit') }}">
                     <i data-lucide="star" class="size-3.5"></i>
                 </span>
             @endif
@@ -40,11 +40,11 @@
             </span>
             @if ($done)
                 <span class="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-0.5 font-semibold text-emerald-200">
-                    <i data-lucide="check" class="size-3"></i> Selesai
+                    <i data-lucide="check" class="size-3"></i> {{ __('Selesai') }}
                 </span>
             @elseif ($progress)
                 <span class="inline-flex items-center gap-1 rounded-full border border-brand-400/25 bg-brand-500/10 px-2 py-0.5 font-semibold text-brand-200">
-                    <i data-lucide="clock" class="size-3"></i> Dipelajari
+                    <i data-lucide="clock" class="size-3"></i> {{ __('Dipelajari') }}
                 </span>
             @endif
         </div>

@@ -40,7 +40,7 @@
             type="button"
             x-data="{ visible: false }"
             x-on:click="visible = ! visible; $el.parentElement.querySelector('input').type = visible ? 'text' : 'password'"
-            x-bind:aria-label="visible ? 'Sembunyikan password' : 'Tampilkan password'"
+            x-bind:aria-label="visible ? __t('Sembunyikan password') : __t('Tampilkan password')"
             x-bind:aria-pressed="visible"
             class="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted transition hover:text-ink focus:outline-none focus-visible:text-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400/60"
         >

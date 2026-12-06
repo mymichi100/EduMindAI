@@ -12,10 +12,10 @@
 @endphp
 
 @section('content')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted/70">
-        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Dashboard</a>
+    <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
+        <a href="{{ route('dashboard') }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Dashboard') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
-        <a href="{{ route('study-planner', ['tab' => 'target']) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">Study Planner</a>
+        <a href="{{ route('study-planner', ['tab' => 'target']) }}" class="rounded transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">{{ __('Study Planner') }}</a>
         <i data-lucide="chevron-right" class="size-3.5 text-muted/40"></i>
         <span aria-current="page" class="text-brand-200">{{ $goal ? 'Edit Target' : 'Tambah Target' }}</span>
     </nav>
@@ -25,7 +25,7 @@
             {{ $goal ? 'Edit Target Belajar' : 'Tambah Target Belajar' }}
         </h1>
         <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-            Progres target dihitung otomatis dari durasi belajar atau tugas yang selesai pada periode ini.
+            {{ __('Progres target dihitung otomatis dari durasi belajar atau tugas yang selesai pada periode ini.') }}
         </p>
     </header>
 
@@ -61,26 +61,26 @@
             <div class="sm:col-span-2">
                 <x-app.input
                     name="title"
-                    label="Nama Target"
+                    label="{{ __('Nama Target') }}"
                     :value="$goal?->title"
                     required
-                    placeholder="Contoh: Belajar Matematika 5 jam"
+                    placeholder="{{ __('Contoh: Belajar Matematika 5 jam') }}"
                 />
             </div>
 
             <x-app.input
                 name="study_subject"
-                label="Mata Pelajaran"
+                label="{{ __('Mata Pelajaran') }}"
                 :value="old('study_subject', $goal?->subject?->name)"
                 optional
                 list="planner-subjects"
-                placeholder="Kosongkan untuk semua mata pelajaran"
-                hint="Jika diisi, progres hanya menghitung aktivitas mata pelajaran ini."
+                placeholder="{{ __('Kosongkan untuk semua mata pelajaran') }}"
+                hint="{{ __('Jika diisi, progres hanya menghitung aktivitas mata pelajaran ini.') }}"
             />
 
             <div>
                 <label for="type" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                    Jenis Target <span class="text-rose-300" aria-hidden="true">*</span>
+                    {{ __('Jenis Target') }} <span class="text-rose-300" aria-hidden="true">*</span>
                 </label>
                 <select
                     id="type"
@@ -100,7 +100,7 @@
 
             <div>
                 <label for="period" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                    Periode Target <span class="text-rose-300" aria-hidden="true">*</span>
+                    {{ __('Periode Target') }} <span class="text-rose-300" aria-hidden="true">*</span>
                 </label>
                 <select
                     id="period"
@@ -122,26 +122,26 @@
             <x-app.input
                 name="target_value"
                 type="number"
-                label="Nilai Target"
+                label="{{ __('Nilai Target') }}"
                 :value="old('target_value', $goal?->target_value)"
                 min="1"
                 max="100000"
                 required
-                placeholder="Contoh: 300"
+                placeholder="{{ __('Contoh: 300') }}"
             >
             </x-app.input>
 
             <div class="flex items-end pb-1 text-xs text-muted/70">
                 <p class="flex items-center gap-1.5">
                     <i data-lucide="target" class="size-3.5"></i>
-                    <span>Diukur dalam <span class="font-semibold text-ink" x-text="unit()"></span></span>
+                    <span>{{ __('Diukur dalam') }} <span class="font-semibold text-ink" x-text="unit()"></span></span>
                 </p>
             </div>
 
             <x-app.input
                 name="start_date"
                 type="date"
-                label="Tanggal Mulai"
+                label="{{ __('Tanggal Mulai') }}"
                 x-model="start"
                 required
             />
@@ -149,7 +149,7 @@
             <x-app.input
                 name="end_date"
                 type="date"
-                label="Tanggal Berakhir"
+                label="{{ __('Tanggal Berakhir') }}"
                 x-model="end"
                 required
             />
@@ -158,10 +158,10 @@
                 <x-app.input
                     name="description"
                     type="textarea"
-                    label="Deskripsi Target"
+                    label="{{ __('Deskripsi Target') }}"
                     :value="$goal?->description"
                     optional
-                    placeholder="Alasan atau rencana untuk mencapai target ini."
+                    placeholder="{{ __('Alasan atau rencana untuk mencapai target ini.') }}"
                 />
             </div>
         </div>
@@ -171,14 +171,14 @@
                 href="{{ route('study-planner', ['tab' => 'target']) }}"
                 class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
             >
-                Batal
+                {{ __('Batal') }}
             </a>
             <button
                 type="submit"
                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_18px_40px_-18px_rgba(124,58,237,0.9)] transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
             >
                 <i data-lucide="save" class="size-4"></i>
-                Simpan Target
+                {{ __('Simpan Target') }}
             </button>
         </div>
     </form>

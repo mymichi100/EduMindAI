@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Latihan Soal')
+@section('title', __('Latihan Soal'))
 
 @php
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
@@ -16,16 +16,16 @@
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Latihan Soal</h2>
-            <p class="mt-1 text-sm text-muted">Kelola bank soal EduMindAI tanpa mengubah riwayat latihan pengguna.</p>
+            <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ __('Latihan Soal') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('Kelola bank soal EduMindAI tanpa mengubah riwayat latihan pengguna.') }}</p>
         </div>
         <a href="{{ route('admin.quizzes.create') }}" class="{{ $primary }}">
             <i data-lucide="plus" class="size-4"></i>
-            Buat Bank Soal
+            {{ __('Buat Bank Soal') }}
         </a>
     </div>
 
-    <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan bank soal">
+    <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Ringkasan bank soal') }}">
         @foreach ([
             ['Set bank soal', $stats['sets'], 'layers', 'text-brand-200'],
             ['Bank aktif', $stats['active'], 'circle-check', 'text-emerald-200'],
@@ -44,21 +44,21 @@
         @endforeach
     </section>
 
-    <section class="mt-5 {{ $card }}" aria-label="Daftar bank soal">
+    <section class="mt-5 {{ $card }}" aria-label="{{ __('Daftar bank soal') }}">
         <div class="border-b border-white/5 p-4 sm:p-5">
             <form method="GET" action="{{ route('admin.quizzes.index') }}" class="grid gap-3 md:grid-cols-12">
                 <div class="relative md:col-span-4">
-                    <label for="quiz-search" class="sr-only">Cari bank soal</label>
+                    <label for="quiz-search" class="sr-only">{{ __('Cari bank soal') }}</label>
                     <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-muted/60">
                         <i data-lucide="search" class="size-4"></i>
                     </span>
-                    <input id="quiz-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari judul atau deskripsi..." class="{{ $input }} pl-10">
+                    <input id="quiz-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="{{ __('Cari judul atau deskripsi...') }}" class="{{ $input }} pl-10">
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="quiz-subject-filter" class="sr-only">Filter mata pelajaran</label>
+                    <label for="quiz-subject-filter" class="sr-only">{{ __('Filter mata pelajaran') }}</label>
                     <select id="quiz-subject-filter" name="subject" class="{{ $input }}">
-                        <option value="">Semua mapel</option>
+                        <option value="">{{ __('Semua mapel') }}</option>
                         @foreach ($subjects as $subject)
                             <option value="{{ $subject->id }}" @selected((int) ($filters['subject'] ?? 0) === $subject->id)>{{ $subject->name }}</option>
                         @endforeach
@@ -66,9 +66,9 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="quiz-difficulty-filter" class="sr-only">Filter kesulitan</label>
+                    <label for="quiz-difficulty-filter" class="sr-only">{{ __('Filter kesulitan') }}</label>
                     <select id="quiz-difficulty-filter" name="difficulty" class="{{ $input }}">
-                        <option value="">Semua tingkat</option>
+                        <option value="">{{ __('Semua tingkat') }}</option>
                         @foreach (\App\Models\Quiz::DIFFICULTIES as $value => $label)
                             <option value="{{ $value }}" @selected(($filters['difficulty'] ?? '') === $value)>{{ $label }}</option>
                         @endforeach
@@ -76,21 +76,21 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="quiz-status-filter" class="sr-only">Filter status</label>
+                    <label for="quiz-status-filter" class="sr-only">{{ __('Filter status') }}</label>
                     <select id="quiz-status-filter" name="status" class="{{ $input }}">
-                        <option value="">Semua status</option>
-                        <option value="aktif" @selected(($filters['status'] ?? '') === 'aktif')>Aktif</option>
-                        <option value="nonaktif" @selected(($filters['status'] ?? '') === 'nonaktif')>Nonaktif</option>
+                        <option value="">{{ __('Semua status') }}</option>
+                        <option value="aktif" @selected(($filters['status'] ?? '') === 'aktif')>{{ __('Aktif') }}</option>
+                        <option value="nonaktif" @selected(($filters['status'] ?? '') === 'nonaktif')>{{ __('Nonaktif') }}</option>
                     </select>
                 </div>
 
                 <div class="flex gap-2 md:col-span-2">
                     <button type="submit" class="{{ $primary }} flex-1">
                         <i data-lucide="filter" class="size-4"></i>
-                        Filter
+                        {{ __('Filter') }}
                     </button>
                     @if (array_filter($filters))
-                        <a href="{{ route('admin.quizzes.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-muted transition hover:border-white/20 hover:text-ink" aria-label="Reset filter">
+                        <a href="{{ route('admin.quizzes.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-muted transition hover:border-white/20 hover:text-ink" aria-label="{{ __('Reset filter') }}">
                             <i data-lucide="rotate-ccw" class="size-4"></i>
                         </a>
                     @endif
@@ -100,19 +100,19 @@
 
         @if ($quizzes->isEmpty())
             <div class="p-5">
-                <x-app.empty-state icon="list-checks" title="Belum ada bank soal" description="Buat bank soal pertama, atau sesuaikan filter pencarian." />
+                <x-app.empty-state icon="list-checks" title="{{ __('Belum ada bank soal') }}" description="{{ __('Buat bank soal pertama, atau sesuaikan filter pencarian.') }}" />
             </div>
         @else
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[48rem] text-left text-sm">
                     <thead>
                         <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
-                            <th class="px-4 py-3 font-semibold sm:px-5">Bank Soal</th>
+                            <th class="px-4 py-3 font-semibold sm:px-5">{{ __('Bank Soal') }}</th>
                             <th class="px-3 py-3 font-semibold">Mapel &amp; Kategori</th>
-                            <th class="px-3 py-3 font-semibold">Kesulitan</th>
-                            <th class="px-3 py-3 font-semibold">Soal</th>
-                            <th class="hidden px-3 py-3 font-semibold md:table-cell">Dibuat</th>
-                            <th class="sticky right-0 z-10 border-l border-white/5 bg-night-900/95 px-4 py-3 text-right font-semibold backdrop-blur sm:px-5">Aksi</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Kesulitan') }}</th>
+                            <th class="px-3 py-3 font-semibold">{{ __('Soal') }}</th>
+                            <th class="hidden px-3 py-3 font-semibold md:table-cell">{{ __('Dibuat') }}</th>
+                            <th class="sticky right-0 z-10 border-l border-white/5 bg-night-900/95 px-4 py-3 text-right font-semibold backdrop-blur sm:px-5">{{ __('Aksi') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-white/5">
@@ -140,20 +140,20 @@
                                         {{ $quiz->multiple_choice_questions_count }} PG &middot; {{ $quiz->essay_questions_count }} esai
                                     </p>
                                 </td>
-                                <td class="hidden whitespace-nowrap px-3 py-3.5 text-xs text-muted md:table-cell">{{ $quiz->created_at?->locale('id')->translatedFormat('d M Y') }}</td>
+                                <td class="hidden whitespace-nowrap px-3 py-3.5 text-xs text-muted md:table-cell">{{ $quiz->created_at?->locale(app()->getLocale())->translatedFormat('d M Y') }}</td>
                                 <td class="sticky right-0 border-l border-white/5 bg-night-900/95 px-4 py-3.5 transition group-hover:bg-night-800/95 sm:px-5">
                                     <div class="ml-auto flex w-fit items-center gap-0.5 rounded-xl border border-white/10 bg-night-950/40 p-1">
-                                        <a href="{{ route('admin.quizzes.show', $quiz) }}" title="Lihat bank soal" aria-label="Lihat bank soal {{ $quiz->title }}" class="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-white/10 hover:text-ink">
+                                        <a href="{{ route('admin.quizzes.show', $quiz) }}" title="{{ __('Lihat bank soal') }}" aria-label="Lihat bank soal {{ $quiz->title }}" class="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-white/10 hover:text-ink">
                                             <i data-lucide="eye" class="size-3.5"></i>
                                         </a>
-                                        <a href="{{ route('admin.quizzes.edit', $quiz) }}" title="Edit bank soal" aria-label="Edit bank soal {{ $quiz->title }}" class="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-white/10 hover:text-ink">
+                                        <a href="{{ route('admin.quizzes.edit', $quiz) }}" title="{{ __('Edit bank soal') }}" aria-label="Edit bank soal {{ $quiz->title }}" class="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-white/10 hover:text-ink">
                                             <i data-lucide="pencil" class="size-3.5"></i>
                                         </a>
                                         <x-admin.confirm-modal
                                             :action="route('admin.quizzes.destroy', $quiz)"
-                                            title="Hapus bank soal ini?"
+                                            title="{{ __('Hapus bank soal ini?') }}"
                                             :description="'Bank soal \"'.$quiz->title.'\" beserta seluruh soalnya akan dihapus. Bank yang sudah dipakai pengguna akan ditolak oleh sistem.'"
-                                            label="Hapus"
+                                            label="{{ __('Hapus') }}"
                                             icon-only
                                             button-class="grid size-8 place-items-center rounded-lg text-rose-300/90 transition hover:bg-rose-400/10 hover:text-rose-200"
                                         />

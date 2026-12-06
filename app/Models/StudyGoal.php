@@ -54,12 +54,12 @@ class StudyGoal extends Model
 
     public function typeLabel(): string
     {
-        return self::TYPES[$this->type] ?? self::TYPES[self::TYPE_DURATION];
+        return __(self::TYPES[$this->type] ?? self::TYPES[self::TYPE_DURATION]);
     }
 
     public function periodLabel(): string
     {
-        return self::PERIODS[$this->period] ?? self::PERIODS[self::PERIOD_WEEKLY];
+        return __(self::PERIODS[$this->period] ?? self::PERIODS[self::PERIOD_WEEKLY]);
     }
 
     /**
@@ -67,7 +67,7 @@ class StudyGoal extends Model
      */
     public function unitForType(): string
     {
-        return $this->type === self::TYPE_TASK ? 'tugas' : 'menit';
+        return $this->type === self::TYPE_TASK ? __('tugas') : __('menit');
     }
 
     public function progressPercentage(): int

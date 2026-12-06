@@ -59,7 +59,7 @@ class Quiz extends Model
 
     public function difficultyLabel(): string
     {
-        return self::DIFFICULTIES[$this->difficulty] ?? ucfirst($this->difficulty);
+        return __(self::DIFFICULTIES[$this->difficulty] ?? ucfirst($this->difficulty));
     }
 
     /**

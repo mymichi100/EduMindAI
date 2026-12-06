@@ -151,7 +151,7 @@ class StudyPlannerController extends Controller
             $schedule->id => [
                 'title' => $schedule->title,
                 'subject' => $schedule->subject?->name ?? 'Umum',
-                'date' => $schedule->study_date->locale('id')->translatedFormat('l, d F Y'),
+                'date' => $schedule->study_date->locale(app()->getLocale())->translatedFormat('l, d F Y'),
                 'time' => $schedule->startTimeLabel().' – '.$schedule->endTimeLabel(),
                 'duration' => $schedule->durationMinutes().' menit',
                 'description' => $schedule->description ?: 'Tidak ada catatan tambahan.',
@@ -208,7 +208,7 @@ class StudyPlannerController extends Controller
 
         return [
             $start,
-            $start->locale('id')->translatedFormat('F Y'),
+            $start->locale(app()->getLocale())->translatedFormat('F Y'),
             $start->format('Y-m'),
             $start->copy()->subMonth()->format('Y-m'),
             $start->copy()->addMonth()->format('Y-m'),

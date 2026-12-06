@@ -1,15 +1,15 @@
 @extends('layouts.auth')
 
-@section('title', 'Reset Password')
+@section('title', __('Reset Password'))
 
 @section('content')
     <x-auth.card>
         <div class="mb-7 space-y-2">
             <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
-                Reset Password
+                {{ __('Reset Password') }}
             </h1>
             <p class="text-sm leading-relaxed text-muted">
-                Buat password baru yang kuat untuk mengamankan akunmu.
+                {{ __('Buat password baru yang kuat untuk mengamankan akunmu.') }}
             </p>
         </div>
 
@@ -27,7 +27,7 @@
 
             <x-auth.input
                 name="email"
-                label="Email Address"
+                label="{{ __('Email Address') }}"
                 type="email"
                 icon="mail"
                 placeholder="nama@email.com"
@@ -40,28 +40,28 @@
 
             <x-auth.password-input
                 name="password"
-                label="Password Baru"
+                label="{{ __('Password Baru') }}"
                 autocomplete="new-password"
-                placeholder="Buat password yang kuat"
+                placeholder="{{ __('Buat password yang kuat') }}"
                 minlength="8"
                 required
             />
 
             <x-auth.password-input
                 name="password_confirmation"
-                label="Confirm Password"
+                label="{{ __('Confirm Password') }}"
                 icon="key-round"
                 autocomplete="new-password"
-                placeholder="Ulangi password baru"
+                placeholder="{{ __('Ulangi password baru') }}"
                 minlength="8"
                 required
             />
 
             <p class="text-xs leading-relaxed text-muted/70">
-                Minimal 8 karakter, mengandung huruf besar, huruf kecil, dan angka.
+                {{ __('Minimal 8 karakter, mengandung huruf besar, huruf kecil, dan angka.') }}
             </p>
 
-            <x-auth.button>Simpan Password Baru</x-auth.button>
+            <x-auth.button>{{ __('Simpan Password Baru') }}</x-auth.button>
         </form>
 
         <a
@@ -69,7 +69,7 @@
             class="mt-7 flex items-center justify-center gap-2 text-sm font-medium text-muted transition hover:text-ink focus:outline-none focus-visible:underline"
         >
             <i data-lucide="arrow-left" class="size-4"></i>
-            Kembali ke halaman masuk
+            {{ __('Kembali ke halaman masuk') }}
         </a>
     </x-auth.card>
 @endsection

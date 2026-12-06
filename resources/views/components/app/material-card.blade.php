@@ -17,7 +17,7 @@
 
     <div class="mt-auto pt-5">
         <div class="flex items-center justify-between text-xs text-muted">
-            <span>Progress</span>
+            <span>{{ __('Progress') }}</span>
             <span class="font-semibold text-ink">{{ $progress }}%</span>
         </div>
 
@@ -34,10 +34,10 @@
 
         <button
             type="button"
-            x-on:click="$dispatch('toast', { message: 'Fitur sedang dalam pengembangan' })"
+            x-on:click="$dispatch('toast', { message: __t('Fitur sedang dalam pengembangan') })"
             class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
         >
-            Lihat Materi
+            {{ __('Lihat Materi') }}
             <i data-lucide="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5"></i>
         </button>
     </div>

@@ -9,7 +9,7 @@
         [
             'label' => 'Belajar',
             'items' => [
-                ['label' => 'AI Assistant', 'icon' => 'sparkles'],
+                ['label' => 'AI Assistant', 'icon' => 'sparkles', 'href' => route('ai-assistant.index'), 'active' => request()->routeIs('ai-assistant.*')],
                 ['label' => 'Materi Belajar', 'icon' => 'book-open', 'href' => route('materials.index'), 'active' => request()->routeIs('materials.*')],
                 ['label' => 'Rangkuman', 'icon' => 'notebook-pen', 'href' => route('summaries.index'), 'active' => request()->routeIs('summaries.*')],
                 ['label' => 'Latihan Soal', 'icon' => 'list-checks', 'href' => route('quiz.index'), 'active' => request()->routeIs('quiz.*')],
@@ -42,14 +42,14 @@
         <button
             type="button"
             x-on:click="sidebarOpen = false"
-            aria-label="Tutup menu navigasi"
+            aria-label="{{ __('Tutup menu navigasi') }}"
             class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:hidden"
         >
             <i data-lucide="x" class="size-4.5"></i>
         </button>
     </div>
 
-    <nav aria-label="Navigasi utama" class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+    <nav aria-label="{{ __('Navigasi utama') }}" class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         @foreach ($groups as $group)
             <div class="space-y-1.5">
                 <p class="px-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted/50">

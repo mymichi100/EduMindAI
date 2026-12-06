@@ -110,15 +110,15 @@
     <div class="meta">
         <span>Mata pelajaran: {{ $summary->subject }}</span>
         <span>Panjang: {{ $summary->lengthLabel() }}</span>
-        <span>Dibuat: {{ $summary->created_at?->locale('id')->translatedFormat('d F Y, H:i') }}</span>
+        <span>Dibuat: {{ $summary->created_at?->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }}</span>
     </div>
 
     <div class="rule"></div>
 
-    <h2>Ringkasan Umum</h2>
+    <h2>{{ __('Ringkasan Umum') }}</h2>
     <p>{{ $summary->summary ?: 'Informasi ini tidak tersedia dalam materi.' }}</p>
 
-    <h2>Poin-Poin Penting</h2>
+    <h2>{{ __('Poin-Poin Penting') }}</h2>
     @if (count((array) $summary->key_points) > 0)
         <ol>
             @foreach ($summary->key_points as $point)
@@ -126,10 +126,10 @@
             @endforeach
         </ol>
     @else
-        <p class="muted">AI tidak menemukan poin penting yang bisa dipisahkan dari materi ini.</p>
+        <p class="muted">{{ __('AI tidak menemukan poin penting yang bisa dipisahkan dari materi ini.') }}</p>
     @endif
 
-    <h2>Penjelasan Konsep Utama</h2>
+    <h2>{{ __('Penjelasan Konsep Utama') }}</h2>
     @if (count((array) $summary->concepts) > 0)
         @foreach ($summary->concepts as $concept)
             <div class="box">
@@ -138,10 +138,10 @@
             </div>
         @endforeach
     @else
-        <p class="muted">Tidak ada konsep khusus yang dijelaskan dalam materi.</p>
+        <p class="muted">{{ __('Tidak ada konsep khusus yang dijelaskan dalam materi.') }}</p>
     @endif
 
-    <h2>Istilah Penting</h2>
+    <h2>{{ __('Istilah Penting') }}</h2>
     @if (count((array) $summary->terms) > 0)
         <ul>
             @foreach ($summary->terms as $term)
@@ -149,16 +149,16 @@
             @endforeach
         </ul>
     @else
-        <p class="muted">Tidak ada istilah khusus dalam materi ini.</p>
+        <p class="muted">{{ __('Tidak ada istilah khusus dalam materi ini.') }}</p>
     @endif
 
-    <h2>Kesimpulan</h2>
+    <h2>{{ __('Kesimpulan') }}</h2>
     <div class="conclusion">
         {{ $summary->conclusion ?: 'Informasi ini tidak tersedia dalam materi.' }}
     </div>
 
     <div class="footer">
-        Dibuat otomatis oleh EduMindAI berdasarkan materi yang diberikan pengguna. Periksa kembali bagian yang penting.
+        {{ __('Dibuat otomatis oleh EduMindAI berdasarkan materi yang diberikan pengguna. Periksa kembali bagian yang penting.') }}
     </div>
 </body>
 </html>

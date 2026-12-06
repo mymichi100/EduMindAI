@@ -1,15 +1,15 @@
 @extends('layouts.auth')
 
-@section('title', 'Masuk')
+@section('title', __('Masuk'))
 
 @section('content')
     <x-auth.card>
         <div class="mb-7 space-y-2">
             <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
-                Welcome Back!
+                {{ __('Welcome Back!') }}
             </h1>
             <p class="text-sm leading-relaxed text-muted">
-                Masuk ke akunmu untuk melanjutkan aktivitas.
+                {{ __('Masuk ke akunmu untuk melanjutkan aktivitas.') }}
             </p>
         </div>
 
@@ -26,7 +26,7 @@
 
             <x-auth.input
                 name="email"
-                label="Email Address"
+                label="{{ __('Email Address') }}"
                 type="email"
                 icon="mail"
                 placeholder="nama@email.com"
@@ -38,9 +38,9 @@
 
             <x-auth.password-input
                 name="password"
-                label="Password"
+                label="{{ __('Password') }}"
                 autocomplete="current-password"
-                placeholder="Masukkan password"
+                placeholder="{{ __('Masukkan password') }}"
                 required
             >
                 <x-slot:aside>
@@ -48,27 +48,27 @@
                         href="{{ route('password.request') }}"
                         class="rounded text-xs font-medium text-brand-300 transition hover:text-brand-400 focus:outline-none focus-visible:underline focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-night-800"
                     >
-                        Lupa password?
+                        {{ __('Lupa password?') }}
                     </a>
                 </x-slot:aside>
             </x-auth.password-input>
 
             <x-auth.checkbox name="remember" id="remember">
-                Ingat saya
+                {{ __('Ingat saya') }}
             </x-auth.checkbox>
 
-            <x-auth.button>Login</x-auth.button>
+            <x-auth.button>{{ __('Login') }}</x-auth.button>
         </form>
 
-        <x-auth.google-button label="Masuk dengan Google" />
+        <x-auth.google-button label="{{ __('Masuk dengan Google') }}" />
 
         <p class="mt-7 text-center text-sm text-muted">
-            Belum punya akun?
+            {{ __('Belum punya akun?') }}
             <a
                 href="{{ route('register') }}"
                 class="font-semibold text-brand-300 underline-offset-4 transition hover:text-brand-400 hover:underline focus:outline-none focus-visible:underline"
             >
-                Daftar sekarang
+                {{ __('Daftar sekarang') }}
             </a>
         </p>
     </x-auth.card>
