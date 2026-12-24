@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Models\UserNotification;
+use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +45,7 @@ class UserController extends Controller
             'stats' => [
                 'total' => User::count(),
                 'active' => User::where('status', User::STATUS_ACTIVE)->count(),
-                'admins' => User::where('role', User::ROLE_ADMIN)->count(),
+                'admins' => User::whereIn('role', User::ADMIN_ROLES)->count(),
                 'inactive' => User::where('status', User::STATUS_INACTIVE)->count(),
             ],
         ]);
@@ -57,7 +59,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function store(UserRequest $request): RedirectResponse
+    public function store(UserRequest $request, NotificationService $notifications): RedirectResponse
     {
         $data = $request->validated();
 
@@ -71,6 +73,14 @@ class UserController extends Controller
         ]);
 
         ActivityLog::record('user.created', 'Menambah pengguna '.$user->email, $user);
+
+        $notifications->sendTo(
+            $user,
+            UserNotification::TYPE_INFO,
+            'Selamat datang di EduMindAI',
+            'Akun kamu sudah dibuat. Mulai belajar dari materi yang tersedia.',
+            route('library.index', [], false),
+        );
 
         return redirect()
             ->route('admin.users.index')
@@ -104,10 +114,18 @@ class UserController extends Controller
         $data = $request->validated();
         $isSelf = $user->id === $request->user()->id;
 
+        abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403, 'Hanya Super Admin yang dapat mengubah akun Super Admin.');
+
         if ($isSelf) {
             // Admin tidak boleh menurunkan role atau menonaktifkan akunnya sendiri.
             $data['role'] = $user->role;
             $data['status'] = $user->status;
+        }
+
+        if ($user->isSuperAdmin()
+            && ($data['role'] !== User::ROLE_SUPER_ADMIN || $data['status'] !== User::STATUS_ACTIVE)
+            && $this->wouldRemoveLastSuperAdmin($user)) {
+            return back()->withErrors(['role' => 'Super Admin terakhir tidak boleh diturunkan atau dinonaktifkan.'])->withInput();
         }
 
         $user->fill([
@@ -140,12 +158,18 @@ class UserController extends Controller
             return back()->withErrors(['status' => 'Kamu tidak dapat mengubah status akunmu sendiri.']);
         }
 
+        abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403, 'Hanya Super Admin yang dapat mengubah status akun Super Admin.');
+
         $newStatus = $user->status === User::STATUS_ACTIVE
             ? User::STATUS_INACTIVE
             : User::STATUS_ACTIVE;
 
         if ($newStatus === User::STATUS_INACTIVE && $this->wouldRemoveLastAdmin($user)) {
             return back()->withErrors(['status' => 'Admin terakhir tidak boleh dinonaktifkan.']);
+        }
+
+        if ($newStatus === User::STATUS_INACTIVE && $user->isSuperAdmin() && $this->wouldRemoveLastSuperAdmin($user)) {
+            return back()->withErrors(['status' => 'Super Admin terakhir tidak boleh dinonaktifkan.']);
         }
 
         $user->update(['status' => $newStatus]);
@@ -165,8 +189,14 @@ class UserController extends Controller
             return back()->withErrors(['delete' => 'Kamu tidak dapat menghapus akunmu sendiri.']);
         }
 
+        abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403, 'Hanya Super Admin yang dapat menghapus akun Super Admin.');
+
         if ($this->wouldRemoveLastAdmin($user)) {
             return back()->withErrors(['delete' => 'Admin terakhir tidak boleh dihapus.']);
+        }
+
+        if ($user->isSuperAdmin() && $this->wouldRemoveLastSuperAdmin($user)) {
+            return back()->withErrors(['delete' => 'Super Admin terakhir tidak boleh dihapus.']);
         }
 
         $email = $user->email;
@@ -184,7 +214,19 @@ class UserController extends Controller
             return false;
         }
 
-        return User::where('role', User::ROLE_ADMIN)
+        return User::whereIn('role', User::ADMIN_ROLES)
+            ->where('status', User::STATUS_ACTIVE)
+            ->whereKeyNot($user->id)
+            ->count() === 0;
+    }
+
+    private function wouldRemoveLastSuperAdmin(User $user): bool
+    {
+        if (! $user->isSuperAdmin()) {
+            return false;
+        }
+
+        return User::where('role', User::ROLE_SUPER_ADMIN)
             ->where('status', User::STATUS_ACTIVE)
             ->whereKeyNot($user->id)
             ->count() === 0;

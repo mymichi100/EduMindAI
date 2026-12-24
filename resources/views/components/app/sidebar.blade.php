@@ -10,7 +10,7 @@
             'label' => 'Belajar',
             'items' => [
                 ['label' => 'AI Assistant', 'icon' => 'sparkles', 'href' => route('ai-assistant.index'), 'active' => request()->routeIs('ai-assistant.*')],
-                ['label' => 'Materi Belajar', 'icon' => 'book-open', 'href' => route('materials.index'), 'active' => request()->routeIs('materials.*')],
+                ['label' => 'Materi Belajar', 'icon' => 'book-open', 'href' => route('library.index'), 'active' => request()->routeIs('library.*')],
                 ['label' => 'Rangkuman', 'icon' => 'notebook-pen', 'href' => route('summaries.index'), 'active' => request()->routeIs('summaries.*')],
                 ['label' => 'Latihan Soal', 'icon' => 'list-checks', 'href' => route('quiz.index'), 'active' => request()->routeIs('quiz.*')],
                 ['label' => 'Statistik Belajar', 'icon' => 'chart-column', 'href' => route('study-analytics'), 'active' => request()->routeIs('study-analytics')],

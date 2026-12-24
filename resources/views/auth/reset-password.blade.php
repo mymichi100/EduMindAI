@@ -1,12 +1,12 @@
 @extends('layouts.auth')
 
-@section('title', __('Reset Password'))
+@section('title', __('Atur Ulang Password'))
 
 @section('content')
     <x-auth.card>
         <div class="mb-7 space-y-2">
             <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
-                {{ __('Reset Password') }}
+                {{ __('Atur Ulang Password') }}
             </h1>
             <p class="text-sm leading-relaxed text-muted">
                 {{ __('Buat password baru yang kuat untuk mengamankan akunmu.') }}
@@ -27,7 +27,7 @@
 
             <x-auth.input
                 name="email"
-                label="{{ __('Email Address') }}"
+                label="{{ __('Alamat Email') }}"
                 type="email"
                 icon="mail"
                 placeholder="nama@email.com"
@@ -49,7 +49,7 @@
 
             <x-auth.password-input
                 name="password_confirmation"
-                label="{{ __('Confirm Password') }}"
+                label="{{ __('Konfirmasi Password') }}"
                 icon="key-round"
                 autocomplete="new-password"
                 placeholder="{{ __('Ulangi password baru') }}"

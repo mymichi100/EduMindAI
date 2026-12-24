@@ -7,9 +7,11 @@ use App\Models\ActivityLog;
 use App\Models\LoginAttempt;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as GoogleUser;
 use Throwable;
 
@@ -20,10 +22,8 @@ class GoogleAuthController extends Controller
      */
     public function redirect(): RedirectResponse
     {
-        if (blank(config('services.google.client_id')) || blank(config('services.google.client_secret'))) {
-            return redirect()->route('login')->withErrors([
-                'email' => 'Login dengan Google belum dikonfigurasi. Hubungi admin EduMindAI.',
-            ]);
+        if (! $this->isConfigured()) {
+            return $this->notConfigured();
         }
 
         return Socialite::driver('google')->redirect();
@@ -32,17 +32,46 @@ class GoogleAuthController extends Controller
     /**
      * Handle the callback coming back from Google.
      */
-    public function callback(): RedirectResponse
+    public function callback(Request $request): RedirectResponse
     {
+        if (! $this->isConfigured()) {
+            return $this->notConfigured();
+        }
+
+        $error = (string) $request->query('error', '');
+
+        if ($error === 'access_denied') {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Masuk dengan Google dibatalkan. Silakan coba lagi.',
+            ]);
+        }
+
+        if ($error !== '') {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Google menolak permintaan masuk. Silakan coba lagi.',
+            ]);
+        }
+
+        // Callback tanpa code atau state pasti gagal; tampilkan pesan yang jelas.
+        if (blank($request->query('code')) || blank($request->query('state'))) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Callback Google tidak lengkap atau sudah kedaluwarsa. Silakan ulangi masuk dengan Google.',
+            ]);
+        }
+
         try {
             /** @var GoogleUser $googleUser */
             $googleUser = Socialite::driver('google')->user();
+        } catch (InvalidStateException) {
+            // State tidak cocok atau sesi OAuth sudah kedaluwarsa.
+            return redirect()->route('login')->withErrors([
+                'email' => 'Sesi masuk dengan Google sudah kedaluwarsa. Silakan coba lagi.',
+            ]);
         } catch (Throwable $e) {
-            // Termasuk saat pengguna menekan "Batal" di halaman Google.
             report($e);
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Masuk dengan Google dibatalkan atau gagal. Silakan coba lagi.',
+                'email' => 'Masuk dengan Google gagal. Silakan coba lagi.',
             ]);
         }
 
@@ -117,6 +146,20 @@ class GoogleAuthController extends Controller
         return redirect()
             ->intended(route('dashboard', absolute: false))
             ->with('status', $message);
+    }
+
+    private function isConfigured(): bool
+    {
+        return filled(config('services.google.client_id'))
+            && filled(config('services.google.client_secret'))
+            && filled(config('services.google.redirect'));
+    }
+
+    private function notConfigured(): RedirectResponse
+    {
+        return redirect()->route('login')->withErrors([
+            'email' => 'Login dengan Google belum dikonfigurasi. Hubungi admin EduMindAI.',
+        ]);
     }
 
     /**

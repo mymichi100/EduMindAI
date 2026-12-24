@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\UserNotification;
 use App\Notifications\ResetPasswordNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -46,5 +48,31 @@ class AppServiceProvider extends ServiceProvider
         ResetPassword::toMailUsing(
             fn ($notifiable, string $token): MailMessage => (new ResetPasswordNotification($token))->toMail($notifiable)
         );
+
+        View::composer('layouts.app', function ($view): void {
+            $user = auth()->user();
+
+            if ($user === null) {
+                $view->with([
+                    'navbarNotifications' => collect(),
+                    'unreadNotificationsCount' => 0,
+                ]);
+
+                return;
+            }
+
+            $view->with([
+                'navbarNotifications' => UserNotification::query()
+                    ->where('user_id', $user->id)
+                    ->latest()
+                    ->latest('id')
+                    ->limit(8)
+                    ->get(),
+                'unreadNotificationsCount' => UserNotification::query()
+                    ->where('user_id', $user->id)
+                    ->whereNull('read_at')
+                    ->count(),
+            ]);
+        });
     }
 }

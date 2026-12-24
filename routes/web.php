@@ -5,6 +5,11 @@ use App\Http\Controllers\Admin\AiAssistantSettingsController as AdminAiAssistant
 use App\Http\Controllers\Admin\AiConversationController as AdminAiConversationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KnowledgeBaseController as AdminKnowledgeBaseController;
+use App\Http\Controllers\Admin\LibraryChapterController as AdminLibraryChapterController;
+use App\Http\Controllers\Admin\LibraryMaterialController as AdminLibraryMaterialController;
+use App\Http\Controllers\Admin\LibraryQuestionController as AdminLibraryQuestionController;
+use App\Http\Controllers\Admin\LearningMaterialController as AdminLearningMaterialController;
+use App\Http\Controllers\Admin\LibrarySubjectController as AdminLibrarySubjectController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
 use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Admin\QuizController as AdminQuizController;
@@ -22,10 +27,16 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\DashboardController as StudentDashboardController;
 use App\Http\Controllers\GuestAssistantController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\LibraryActionController;
+use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\LibraryQuizController;
+use App\Http\Controllers\LibraryTutorController;
 use App\Http\Controllers\MaterialActionController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\QuizAttemptController;
 use App\Http\Controllers\QuizController;
@@ -70,7 +81,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
-    Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dashboard', StudentDashboardController::class)->name('dashboard');
+
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/notifikasi/{notification}', [NotificationController::class, 'open'])->whereNumber('notification')->name('notifications.open');
+    Route::post('/notifikasi/{notification}/baca', [NotificationController::class, 'read'])->whereNumber('notification')->name('notifications.read');
+
     Route::get('/study-planner', [StudyPlannerController::class, 'index'])->name('study-planner');
 
     Route::prefix('study-planner')->name('study-planner.')->group(function () {
@@ -131,6 +147,26 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/{type}/{material}/planner', [MaterialActionController::class, 'addToPlanner'])
             ->whereIn('type', ['materi', 'ai'])
             ->name('planner');
+    });
+
+    // Perpustakaan Materi Pembelajaran — konten permanen, latihan bab, progres, AI Tutor.
+    Route::prefix('perpustakaan')->name('library.')->group(function () {
+        Route::get('/', [LibraryController::class, 'index'])->name('index');
+        Route::get('/riwayat', [LibraryQuizController::class, 'history'])->name('history');
+        Route::get('/mapel/{subject:slug}', [LibraryController::class, 'showSubject'])->name('subject');
+        Route::get('/materi/{material}', [LibraryController::class, 'showMaterial'])->name('material');
+
+        Route::post('/materi/{material}/progres', [LibraryActionController::class, 'updateProgress'])->name('material.progress');
+        Route::post('/materi/{material}/favorit', [LibraryActionController::class, 'toggleFavorite'])->name('material.favorite');
+        Route::post('/materi/{material}/waktu', [LibraryActionController::class, 'addTime'])->name('material.time');
+        Route::post('/materi/{material}/tutor', [LibraryTutorController::class, 'ask'])
+            ->middleware('throttle:ai-assist')
+            ->name('material.tutor');
+
+        Route::get('/bab/{chapter}/latihan', [LibraryQuizController::class, 'start'])->name('practice.start');
+        Route::get('/latihan/{attempt}', [LibraryQuizController::class, 'show'])->name('practice.show');
+        Route::post('/latihan/{attempt}', [LibraryQuizController::class, 'submit'])->name('practice.submit');
+        Route::get('/latihan/{attempt}/hasil', [LibraryQuizController::class, 'result'])->name('practice.result');
     });
 
     // AI Assistant — halaman chat, riwayat percakapan, dan jawaban Gemini.
@@ -204,6 +240,19 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::put('/materi/{material}', [AdminMaterialController::class, 'update'])->name('materials.update');
     Route::delete('/materi/{material}', [AdminMaterialController::class, 'destroy'])->name('materials.destroy');
 
+    // Materi Belajar terpadu — sumber data sama dengan halaman siswa, dengan bantuan AI opsional.
+    Route::prefix('materi-belajar')->name('learning.')->group(function () {
+        Route::get('/', [AdminLearningMaterialController::class, 'index'])->name('index');
+        Route::get('/create', [AdminLearningMaterialController::class, 'create'])->name('create');
+        Route::post('/', [AdminLearningMaterialController::class, 'store'])->name('store');
+        Route::post('/bantuan-ai', [AdminLearningMaterialController::class, 'aiDraft'])
+            ->middleware('throttle:ai-generate')
+            ->name('ai');
+        Route::get('/{material}/edit', [AdminLearningMaterialController::class, 'edit'])->name('edit');
+        Route::put('/{material}', [AdminLearningMaterialController::class, 'update'])->name('update');
+        Route::delete('/{material}', [AdminLearningMaterialController::class, 'destroy'])->name('destroy');
+    });
+
     Route::get('/kuis', [AdminQuizController::class, 'index'])->name('quizzes.index');
     Route::get('/kuis/create', [AdminQuizController::class, 'create'])->name('quizzes.create');
     Route::post('/kuis', [AdminQuizController::class, 'store'])->name('quizzes.store');
@@ -243,6 +292,39 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
 
         Route::get('/percakapan', [AdminAiConversationController::class, 'index'])->name('conversations.index');
         Route::get('/percakapan/{conversation}', [AdminAiConversationController::class, 'show'])->name('conversations.show');
+    });
+
+    // Perpustakaan Materi — pengelolaan konten khusus Super Admin aktif.
+    Route::middleware('super_admin')->prefix('perpustakaan')->name('library.')->group(function () {
+        Route::get('/', [AdminLibrarySubjectController::class, 'index'])->name('subjects.index');
+        Route::get('/mapel/create', [AdminLibrarySubjectController::class, 'create'])->name('subjects.create');
+        Route::post('/mapel', [AdminLibrarySubjectController::class, 'store'])->name('subjects.store');
+        Route::get('/mapel/{subject}/edit', [AdminLibrarySubjectController::class, 'edit'])->name('subjects.edit');
+        Route::put('/mapel/{subject}', [AdminLibrarySubjectController::class, 'update'])->name('subjects.update');
+        Route::delete('/mapel/{subject}', [AdminLibrarySubjectController::class, 'destroy'])->name('subjects.destroy');
+        Route::patch('/mapel/{subject}/publikasi', [AdminLibrarySubjectController::class, 'publish'])->name('subjects.publish');
+
+        Route::get('/mapel/{subject}/bab', [AdminLibraryChapterController::class, 'index'])->name('chapters.index');
+        Route::get('/mapel/{subject}/bab/create', [AdminLibraryChapterController::class, 'create'])->name('chapters.create');
+        Route::post('/mapel/{subject}/bab', [AdminLibraryChapterController::class, 'store'])->name('chapters.store');
+        Route::get('/bab/{chapter}', [AdminLibraryChapterController::class, 'show'])->name('chapters.show');
+        Route::get('/bab/{chapter}/edit', [AdminLibraryChapterController::class, 'edit'])->name('chapters.edit');
+        Route::put('/bab/{chapter}', [AdminLibraryChapterController::class, 'update'])->name('chapters.update');
+        Route::delete('/bab/{chapter}', [AdminLibraryChapterController::class, 'destroy'])->name('chapters.destroy');
+        Route::patch('/bab/{chapter}/publikasi', [AdminLibraryChapterController::class, 'publish'])->name('chapters.publish');
+
+        Route::get('/bab/{chapter}/materi/create', [AdminLibraryMaterialController::class, 'create'])->name('materials.create');
+        Route::post('/bab/{chapter}/materi', [AdminLibraryMaterialController::class, 'store'])->name('materials.store');
+        Route::get('/materi/{material}/edit', [AdminLibraryMaterialController::class, 'edit'])->name('materials.edit');
+        Route::put('/materi/{material}', [AdminLibraryMaterialController::class, 'update'])->name('materials.update');
+        Route::delete('/materi/{material}', [AdminLibraryMaterialController::class, 'destroy'])->name('materials.destroy');
+        Route::patch('/materi/{material}/publikasi', [AdminLibraryMaterialController::class, 'publish'])->name('materials.publish');
+
+        Route::get('/bab/{chapter}/soal/create', [AdminLibraryQuestionController::class, 'create'])->name('questions.create');
+        Route::post('/bab/{chapter}/soal', [AdminLibraryQuestionController::class, 'store'])->name('questions.store');
+        Route::get('/soal/{question}/edit', [AdminLibraryQuestionController::class, 'edit'])->name('questions.edit');
+        Route::put('/soal/{question}', [AdminLibraryQuestionController::class, 'update'])->name('questions.update');
+        Route::delete('/soal/{question}', [AdminLibraryQuestionController::class, 'destroy'])->name('questions.destroy');
     });
 
     Route::get('/akun', [AdminAccountController::class, 'edit'])->name('account.edit');

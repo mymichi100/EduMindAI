@@ -9,19 +9,22 @@ use Illuminate\Http\Request;
 class LanguageController extends Controller
 {
     /**
-     * Simpan pilihan bahasa antarmuka di sesi dan cookie perangkat.
+     * Bahasa Indonesia adalah satu-satunya bahasa antarmuka yang tersedia.
+     * Preferensi lama seperti "en" diarahkan ke "id".
      */
     public function update(Request $request): RedirectResponse
     {
-        $data = $request->validate([
+        $request->validate([
             'locale' => ['required', 'string', 'in:'.implode(',', SetLocale::SUPPORTED)],
+        ], [
+            'locale.in' => 'Hanya Bahasa Indonesia yang tersedia.',
         ]);
 
-        $request->session()->put('locale', $data['locale']);
-        app()->setLocale($data['locale']);
+        $request->session()->put('locale', SetLocale::DEFAULT_LOCALE);
+        app()->setLocale(SetLocale::DEFAULT_LOCALE);
 
         return redirect()
             ->back()
-            ->withCookie(cookie()->forever('edumind_locale', $data['locale']));
+            ->withCookie(cookie()->forever('edumind_locale', SetLocale::DEFAULT_LOCALE));
     }
 }

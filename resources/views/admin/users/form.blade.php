@@ -8,6 +8,9 @@
     $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
     $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
     $isSelf = $user->exists && $user->id === auth()->id();
+    $availableRoles = auth()->user()?->isSuperAdmin()
+        ? \App\Models\User::ROLES
+        : array_diff_key(\App\Models\User::ROLES, [\App\Models\User::ROLE_SUPER_ADMIN => true]);
 @endphp
 
 @section('content')
@@ -51,7 +54,7 @@
                         {{ __('Role') }} <span class="text-rose-300" aria-hidden="true">*</span>
                     </label>
                     <select id="role" name="role" required @disabled($isSelf) class="{{ $input }} @error('role') border-rose-400/60 @enderror">
-                        @foreach (\App\Models\User::ROLES as $value => $label)
+                        @foreach ($availableRoles as $value => $label)
                             <option value="{{ $value }}" @selected(old('role', $user->role) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -84,7 +87,7 @@
             <div class="rounded-xl border border-white/5 bg-white/[0.03] p-3.5 text-xs leading-relaxed text-muted">
                 <p class="flex items-start gap-2">
                     <i data-lucide="shield-check" class="mt-0.5 size-3.5 shrink-0 text-brand-300"></i>
-                    {{ __('Hanya role') }} <span class="font-medium text-ink">{{ __('Admin') }}</span> {{ __('yang dapat membuka Admin Panel. Status nonaktif langsung mengakhiri sesi pengguna lain.') }}
+                    {{ __('Hanya role') }} <span class="font-medium text-ink">{{ __('Admin') }}</span> {{ __('dan') }} <span class="font-medium text-ink">{{ __('Super Admin') }}</span> {{ __('yang dapat membuka Admin Panel. Status nonaktif langsung mengakhiri sesi pengguna lain.') }}
                 </p>
             </div>
         </div>

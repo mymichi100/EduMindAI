@@ -86,6 +86,83 @@ PROMPT;
         ]);
     }
 
+    /**
+     * Buat draf materi terstruktur untuk formulir admin. Hasil tidak disimpan
+     * ke database; admin tetap memeriksa dan menyunting sebelum menyimpan.
+     *
+     * @param  array{topic: string, category?: string|null, context?: string|null}  $input
+     * @return array{title: string, description: string, content: array<string, mixed>}
+     */
+    public function draftLibraryMaterial(array $input): array
+    {
+        $topic = trim((string) ($input['topic'] ?? ''));
+        $category = trim((string) ($input['category'] ?? '')) ?: 'Umum';
+        $context = trim((string) ($input['context'] ?? ''));
+        $contextBlock = $context !== ''
+            ? "\nIsi materi yang sudah ada sebagai bahan rujukan (lengkapi dan rapikan, jangan menyalin mentah):\n" . mb_substr($context, 0, 12000) . "\n"
+            : '';
+
+        $prompt = <<<PROMPT
+Buat draf materi pembelajaran lengkap dalam Bahasa Indonesia untuk siswa SMA/SMK.
+
+Topik: {$topic}
+Kategori: {$category}
+{$contextBlock}
+Aturan:
+- Selalu gunakan Bahasa Indonesia yang jelas, edukatif, dan sesuai tingkat pemahaman siswa SMA/SMK.
+- Jangan mengarang fakta, rumus, angka, atau referensi. Jika ada hal yang belum pasti, tulis bahwa perlu dicek pada buku resmi.
+- Isi materi harus benar-benar lengkap, bukan satu atau dua paragraf.
+- theory berisi 3 sampai 5 subbab; setiap subbab memiliki heading dan body berisi beberapa paragraf penjelasan.
+- examples berisi 2 sampai 3 contoh soal beserta pembahasan langkah demi langkah.
+- applications berisi 3 sampai 4 contoh penerapan dalam kehidupan sehari-hari siswa Indonesia.
+- summary berisi rangkuman atau kesimpulan 1 sampai 2 paragraf.
+- references hanya berisi sumber kredibel yang nyata (misalnya buku kurikulum resmi Kemendikdasmen/BSKAP); jika ragu, kosongkan daftar references.
+
+Balas HANYA dengan JSON valid berstruktur berikut:
+{
+  "title": "judul materi yang spesifik",
+  "description": "deskripsi singkat 1-2 kalimat",
+  "objectives": ["tujuan pembelajaran 1", "..."],
+  "competencies": ["kompetensi 1", "..."],
+  "introduction": "paragraf pengantar",
+  "theory": [{"heading": "judul subbab", "body": "pembahasan lengkap"}],
+  "key_terms": [{"term": "istilah", "definition": "penjelasan istilah"}],
+  "applications": ["contoh penerapan 1", "..."],
+  "examples": [{"question": "contoh soal", "answer": "pembahasan langkah demi langkah"}],
+  "common_mistakes": ["kesalahan umum 1", "..."],
+  "summary": "rangkuman dan kesimpulan",
+  "references": ["sumber bacaan kredibel"]
+}
+PROMPT;
+
+        $data = $this->client->generateJson($prompt, null, $this->systemPrompt());
+
+        $content = [
+            'objectives' => $this->stringList($data['objectives'] ?? []),
+            'competencies' => $this->stringList($data['competencies'] ?? []),
+            'introduction' => $this->text($data['introduction'] ?? null),
+            'theory' => $this->sections($data['theory'] ?? []),
+            'key_terms' => $this->terms($data['key_terms'] ?? []),
+            'applications' => $this->stringList($data['applications'] ?? []),
+            'examples' => $this->examples($data['examples'] ?? []),
+            'common_mistakes' => $this->stringList($data['common_mistakes'] ?? []),
+            'summary' => $this->text($data['summary'] ?? null),
+            'references' => $this->stringList($data['references'] ?? []),
+        ];
+
+        if ($content['theory'] === [] && $content['introduction'] === '') {
+            throw new AiServiceException('AI belum menghasilkan isi materi. Coba lagi dengan topik yang lebih spesifik.');
+        }
+
+        $title = $this->text($data['title'] ?? null) ?: $topic;
+
+        return [
+            'title' => mb_substr($title, 0, 180),
+            'description' => mb_substr($this->text($data['description'] ?? null), 0, 2000),
+            'content' => $content,
+        ];
+    }
+
     public function summarize(MaterialDocument $document): string
     {
         $context = $document->aiContext();
@@ -136,7 +213,7 @@ Percakapan sebelumnya:
 Pertanyaan siswa: {$question}
 
 Aturan:
-- Jawab dalam Bahasa Indonesia yang ramah dan sesuai jenjang siswa.
+- Selalu jawab dalam Bahasa Indonesia yang ramah dan sesuai jenjang siswa, termasuk bila pertanyaan memakai bahasa Inggris. Istilah teknis asing boleh dipakai bila perlu, tetapi wajib disertai penjelasan dalam Bahasa Indonesia.
 - Jika siswa meminta penjelasan lebih sederhana atau contoh tambahan, berikan dengan bahasa yang lebih mudah.
 - Jika pertanyaan di luar cakupan materi, katakan dengan jujur bahwa hal itu di luar materi ini, lalu arahkan kembali ke topik.
 - Jangan mengarang referensi atau sumber. Bila tidak yakin, sebutkan bahwa perlu dicek pada buku resmi.
@@ -207,9 +284,36 @@ PROMPT;
         return $questions;
     }
 
+    /**
+     * @return list<array{term: string, definition: string}>
+     */
+    private function terms(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $terms = [];
+
+        foreach ($value as $term) {
+            if (! is_array($term)) {
+                continue;
+            }
+
+            $name = $this->text($term['term'] ?? null);
+            $definition = $this->text($term['definition'] ?? $term['explanation'] ?? null);
+
+            if ($name !== '' && $definition !== '') {
+                $terms[] = ['term' => $name, 'definition' => $definition];
+            }
+        }
+
+        return $terms;
+    }
+
     private function systemPrompt(): string
     {
-        return 'Kamu adalah asisten belajar EduMindAI untuk siswa Indonesia. Selalu jujur, tidak mengarang sumber atau referensi, dan menyesuaikan bahasa dengan tingkat pendidikan siswa.';
+        return 'Kamu adalah asisten belajar EduMindAI untuk siswa Indonesia. Selalu jawab, menjelaskan, merangkum, menulis soal, dan memberi rekomendasi dalam Bahasa Indonesia, termasuk bila pengguna memakai bahasa lain (misalnya bahasa Inggris). Istilah teknis asing boleh dipakai bila perlu, tetapi wajib disertai penjelasan dalam Bahasa Indonesia. Selalu jujur, tidak mengarang sumber atau referensi, dan menyesuaikan tingkat penjelasan dengan pendidikan siswa.';
     }
 
     private function text(mixed $value): string

@@ -1,58 +1,303 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# EduMindAI
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform belajar berbasis Laravel (PHP 8.3+) dengan database MySQL/MariaDB.
 
-## About Laravel
+## Akun Super Admin
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Seeder membuat satu akun Super Admin permanen:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Email | Password | Role |
+| --- | --- | --- |
+| `admin@gmail.com` | `admin12345#` | `super_admin` |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Akun dicocokkan lewat email, jadi seeder aman dijalankan berkali-kali dan tidak membuat duplikat.
+- Password disimpan sebagai hash (`Hash::make`), tidak pernah teks biasa.
+- Bila akun sudah ada, password tidak ditimpa. Hanya role dan status yang dipastikan tetap `super_admin` aktif.
+- Untuk mengganti password awal di hosting, set `ADMIN_INITIAL_PASSWORD` di `.env` sebelum seeder pertama kali dijalankan.
+- Segera ganti password default setelah login pertama melalui menu **Akun → Ganti Password**.
 
-## Learning Laravel
+## Instalasi di komputer baru (setelah clone dari GitHub)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Prasyarat: PHP 8.3+, Composer, Node.js, dan MySQL/MariaDB yang sedang berjalan.
 
 ```bash
-composer require laravel/boost --dev
+git clone <url-repo> edumindai
+cd edumindai
 
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buat database `edumindai` di MySQL, lalu sesuaikan `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`.
 
-## Contributing
+Jalankan migrasi dan seeder:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan migrate
+php artisan db:seed
+```
 
-## Code of Conduct
+`db:seed` menjalankan `DatabaseSeeder`, yang memanggil `AdminSeeder`, `QuizSeeder`, `MaterialSeeder`, dan `LibrarySeeder` (perpustakaan materi). Untuk membuat akun Super Admin saja:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan db:seed --class=AdminSeeder
+```
 
-## Security Vulnerabilities
+Alternatif satu perintah (menjalankan migrasi, seeder admin, dan build aset):
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer run setup
+```
 
-## License
+Jalankan aplikasi:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+npm install
+npm run build
+php artisan serve
+```
+
+Login di `/login` dengan `admin@gmail.com` dan `admin12345#`, lalu buka `/admin`.
+
+## Deploy ke hosting
+
+Database baru:
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan db:seed --class=AdminSeeder --force
+php artisan config:cache
+```
+
+Database yang sudah berjalan: cukup jalankan `php artisan migrate --force`, lalu `php artisan db:seed --class=AdminSeeder --force` dan `php artisan library:import` (atau `php artisan db:seed --class=LibrarySeeder --force`). Seeder tidak menghapus atau menimpa password akun yang sudah ada. Importer perpustakaan tidak pernah menghapus materi dan tidak menimpa materi yang sudah diedit admin.
+
+Akun Super Admin disimpan di tabel `users` pada database, bukan di session atau file lokal. Semua pemeriksaan role membaca langsung dari database.
+
+## Login dengan Google (Google OAuth 2.0)
+
+Tombol **Masuk dengan Google** di halaman login dan **Daftar dengan Google** di halaman daftar memakai `laravel/socialite`. Proses OAuth berjalan penuh di backend; browser tidak pernah menerima Client Secret.
+
+### Penyebab pesan "Login dengan Google belum dikonfigurasi"
+
+Pesan ini muncul saat `GOOGLE_CLIENT_ID` atau `GOOGLE_CLIENT_SECRET` di `.env` masih kosong. Isi keduanya sesuai langkah di bawah, lalu jalankan ulang `php artisan config:clear` (atau `php artisan config:cache` di hosting).
+
+### Langkah mendapatkan Client ID dan Client Secret
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com/) dan buat atau pilih project.
+2. Buka **APIs & Services → OAuth consent screen**.
+   - Pilih **External** (atau **Internal** bila memakai Google Workspace).
+   - Isi App name, User support email, dan Developer contact information.
+   - Pada **Scopes**, tambahkan `openid`, `email`, dan `profile`.
+   - Pada **Test users**, tambahkan alamat Gmail yang akan dipakai selama aplikasi masih berstatus **Testing**.
+   - Untuk publik, klik **Publish app** (atau tetap Testing dan daftarkan test user).
+3. Buka **APIs & Services → Credentials → Create Credentials → OAuth client ID**.
+   - Application type: **Web application**.
+   - Isi **Authorized JavaScript origins** dan **Authorized redirect URIs** seperti tabel di bawah.
+4. Salin **Client ID** dan **Client Secret** ke `.env`. Jangan commit `.env` ke GitHub.
+
+### Authorized JavaScript origins dan Authorized redirect URIs
+
+Gunakan nilai yang sama persis dengan URL callback yang dikirim aplikasi. Google menolak dengan `redirect_uri_mismatch` bila ada beda huruf, port, atau `www`.
+
+| Lingkungan | Authorized JavaScript origins | Authorized redirect URIs | Nilai `.env` |
+| --- | --- | --- | --- |
+| Localhost | `http://localhost:8000`, `http://127.0.0.1:8000` | `http://localhost:8000/auth/google/callback`, `http://127.0.0.1:8000/auth/google/callback` | `APP_URL=http://localhost:8000` dan `GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback` (atau kosongkan agar mengikuti `APP_URL`) |
+| Hosting | `https://domain-website.com`, `https://www.domain-website.com` | `https://domain-website.com/auth/google/callback`, `https://www.domain-website.com/auth/google/callback` | `APP_URL=https://domain-website.com`, `GOOGLE_REDIRECT_URI=https://domain-website.com/auth/google/callback` (atau kosongkan agar mengikuti `APP_URL`) |
+
+Satu OAuth client boleh memiliki beberapa redirect URI. Daftarkan URI localhost dan hosting pada client yang sama, atau buat client terpisah per lingkungan.
+
+Contoh `.env` lokal:
+
+```dotenv
+APP_URL=http://localhost:8000
+GOOGLE_CLIENT_ID=isi-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=isi-client-secret
+GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
+```
+
+Contoh `.env` hosting (wajib HTTPS):
+
+```dotenv
+APP_URL=https://domain-website.com
+GOOGLE_CLIENT_ID=isi-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=isi-client-secret
+GOOGLE_REDIRECT_URI=https://domain-website.com/auth/google/callback
+```
+
+Bila `GOOGLE_REDIRECT_URI` dikosongkan, aplikasi memakai `APP_URL` + `/auth/google/callback`. Semua nilai dibaca lewat `config/services.php`.
+
+### Perilaku setelah login Google
+
+- Email Google harus sudah terverifikasi dan ID Google harus valid.
+- Pengguna dicari lewat `google_id`, lalu lewat email.
+- Pengguna baru dibuat otomatis dengan role `user` dan status aktif.
+- Akun email/password lama dengan email yang sama dihubungkan ke Google tanpa mengubah password atau role.
+- Role dan status tidak pernah diambil dari data Google. Pengguna Google tidak pernah otomatis menjadi admin.
+- Akun nonaktif dan akun yang sudah terhubung ke Google lain ditolak.
+- Jika dibatalkan, state OAuth tidak cocok, callback gagal, atau konfigurasi kosong, pengguna dikembalikan ke halaman login dengan pesan yang jelas.
+- Setelah berhasil, pengguna diarahkan ke dashboard (`/dashboard`). Admin dan Super Admin dapat membuka Admin Panel dari menu yang tersedia.
+
+## Keamanan role
+
+- `super_admin` dan `admin` dapat membuka seluruh fitur Admin Panel.
+- Pengguna biasa (`user`) ditolak dengan 403 di semua halaman admin.
+- Hanya `super_admin` yang dapat memberi role `super_admin` atau mengubah, menonaktifkan, dan menghapus akun `super_admin`.
+- Super Admin terakhir tidak dapat diturunkan, dinonaktifkan, atau dihapus.
+- Halaman login, log, dan pesan error tidak menampilkan password.
+
+## Perpustakaan Materi Pembelajaran
+
+Siswa membuka perpustakaan di `/perpustakaan`. Fitur yang tersedia: kartu mata pelajaran, daftar bab, materi dengan daftar isi, pencarian materi, filter mapel, progres belajar per akun, favorit, waktu belajar, latihan soal acak (nilai dan riwayat tersimpan di database), serta AI Tutor yang memakai isi materi sebagai konteks.
+
+### Struktur database
+
+Tabel utama perpustakaan (migrasi `2026_12_24_000001_create_library_tables.php`):
+
+| Tabel | Isi |
+| --- | --- |
+| `library_subjects` | Mata pelajaran (slug, nama, deskripsi, ikon, warna, urutan, status publish, versi konten, `source_key`). |
+| `library_chapters` | Bab per mata pelajaran (judul, slug, deskripsi, urutan, status publish, versi konten, `source_key`). |
+| `library_materials` | Materi utama per bab; seluruh isi terstruktur disimpan sebagai JSON di kolom `content` (tujuan, kompetensi, pengantar, teori, istilah, penerapan, contoh soal, kesalahan umum, rangkuman, referensi) beserta gambar pendukung. |
+| `library_questions` | Soal latihan per bab: pilihan ganda, benar/salah, isian singkat, uraian, studi kasus, penerapan; berisi kunci dan pembahasan. |
+| `library_attempts` | Nilai, jawaban, rincian penilaian, dan riwayat latihan per pengguna. |
+
+Progres siswa memakai tabel yang sudah ada dengan `material_type = 'library'`: `material_progress` (status, progres, waktu belajar `time_spent_seconds`), `material_favorites`, `material_tutor_messages`, dan `material_summaries`. Semua data terikat `user_id` di database, sehingga tetap sama saat login dari perangkat lain. Migrasi `2026_12_24_000002_add_time_spent_to_material_progress_table.php` menambahkan kolom waktu belajar.
+
+### File konten dan cara memasukkan materi awal
+
+File konten ada di repository: `database/content/perpustakaan/`. Setiap file berisi metadata mapel dan beberapa bab lengkap beserta soal. File untuk mapel yang sama digabung otomatis.
+
+Importer (`App\Services\LibraryContentImporter`) mencocokkan data dengan `source_key`, sehingga:
+
+- Seeder/impor aman dijalankan berulang kali tanpa membuat duplikasi.
+- Baris yang sudah diedit admin (`is_customized = true`) tidak pernah ditimpa.
+- Perubahan file hanya diterapkan bila `version` di file lebih besar daripada `content_version` di database.
+- Konten lama tidak pernah dihapus, termasuk saat deployment versi baru.
+
+Perintah yang tersedia:
+
+```bash
+# Impor semua mapel yang ada di folder konten
+php artisan library:import
+
+# Impor satu mapel saja
+php artisan library:import --subject=matematika
+
+# Sama dengan menjalankan LibrarySeeder
+php artisan db:seed --class=LibrarySeeder --force
+```
+
+Saat `php artisan migrate && php artisan db:seed` dijalankan pada instalasi baru, `LibrarySeeder` otomatis mengisi materi awal ke database. File konten ikut ter-commit di GitHub sehingga tidak bergantung pada file lokal developer.
+
+### Status konten saat ini
+
+| Mapel | Target minimal bab | Status |
+| --- | --- | --- |
+| Matematika | 15 | Lengkap: 15 bab, 150 soal |
+| Bahasa Indonesia | 12 | Belum tersedia |
+| Bahasa Inggris | 12 | Belum tersedia |
+| Informatika dan Teknologi | 18 | Belum tersedia |
+| Dasar-dasar Pemrograman | 15 | Belum tersedia |
+| Fisika | 12 | Belum tersedia |
+| Kimia | 12 | Belum tersedia |
+| Biologi | 12 | Belum tersedia |
+| Sejarah Indonesia | 12 | Belum tersedia |
+| Pendidikan Pancasila | 10 | Belum tersedia |
+| Ekonomi dan Kewirausahaan | 12 | Belum tersedia |
+| Desain dan Multimedia Digital | 10 | Belum tersedia |
+
+Hanya mapel yang sudah memiliki bab yang ditampilkan di halaman perpustakaan, sehingga tidak ada kartu mapel kosong. Mapel lain ditambahkan bertahap dengan file konten baru lalu menjalankan `php artisan library:import`.
+
+### Menambahkan materi baru
+
+Cara 1 (lewat file konten, disarankan untuk batch besar):
+
+1. Buat file baru di `database/content/perpustakaan/`, misalnya `fisika-01.php`, mengikuti format file Matematika (kunci `subject`, `chapters`, `content`, `questions`).
+2. Bila memperbarui bab yang sudah ada, naikkan `version` bab (dan mapel) di file.
+3. Jalankan `php artisan library:import --subject=fisika`.
+4. Periksa hasil impor (dibuat/diperbarui/dilewati) di output perintah.
+
+Cara 2 (lewat dashboard admin): masuk sebagai Super Admin, buka `/admin/perpustakaan`.
+
+### Mengelola materi dari dashboard admin
+
+Menu **Perpustakaan Materi** di sidebar Admin Panel hanya dapat dibuka oleh role `super_admin`; `admin` biasa dan pengguna biasa ditolak (403).
+
+- `/admin/perpustakaan`: daftar mapel, tambah/edit/hapus mapel (dengan konfirmasi), atur urutan, publish/sembunyikan.
+- `/admin/perpustakaan/mapel/{subject}/bab`: daftar bab, tambah/edit/hapus bab, publish/sembunyikan.
+- Halaman detail bab: daftar materi dan soal, jumlah siswa yang mempelajari, tambah/edit/hapus materi dan soal.
+- Form materi mendukung upload gambar pendukung, pengaturan urutan, dan seluruh bagian materi terstruktur.
+- Perubahan dari admin ditandai `is_customized = true` sehingga tidak tertimpa importer saat deployment berikutnya.
+
+Siswa hanya melihat mapel, bab, dan materi yang berstatus published.
+
+### AI Tutor dan konfigurasi
+
+AI Tutor di halaman materi memakai Gemini melalui `GEMINI_API_KEY` di `.env` (lihat `config/services.php`). Aksi yang tersedia: tanya materi, jelaskan sederhana, contoh tambahan, jelaskan bagian sulit, petunjuk mengerjakan soal, evaluasi pemahaman, rangkuman (tersimpan di akun), dan rekomendasi materi lanjutan. Rekomendasi dihitung dari urutan materi di database; jawaban AI lain dibatasi pada isi materi yang sedang dipelajari. Tanpa `GEMINI_API_KEY`, AI Tutor mengembalikan pesan bahwa layanan belum dikonfigurasi (HTTP 503), sedangkan rekomendasi tetap berfungsi.
+
+### Backup dan pemulihan database
+
+Semua materi dan progres siswa ada di database, jadi backup database adalah backup lengkap. File konten di repository tetap menjadi cadangan tambahan.
+
+Backup (MySQL/MariaDB):
+
+```bash
+mysqldump -u root -p edumindai > backup_edumindai_$(date +%F).sql
+```
+
+Pulihkan ke database baru:
+
+```bash
+mysql -u root -p -e "CREATE DATABASE edumindai CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p edumindai < backup_edumindai_2026-12-24.sql
+```
+
+Di hosting tanpa akses SSH, gunakan menu Export/Import database di cPanel atau phpMyAdmin. Bila hanya ingin memulihkan materi awal tanpa data siswa, cukup jalankan `php artisan migrate --force` lalu `php artisan library:import`.
+
+### Alur deployment singkat
+
+1. Upload/pull kode terbaru (termasuk `database/content/perpustakaan`).
+2. `php artisan migrate --force`.
+3. `php artisan library:import` (materi baru/versi baru masuk, editan admin dan materi lama tetap aman).
+4. `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
+
+## Data dummy pengujian (development/testing)
+
+Admin Panel dan Dashboard Siswa bisa diisi data dummy lengkap untuk pengujian. Semua baris dummy diberi penanda `is_dummy = true`, sedangkan data asli tetap `is_dummy = false` dan tidak diubah atau dihapus.
+
+```bash
+# Buat atau isi ulang data dummy (aman dijalankan berkali-kali, tanpa duplikasi)
+php artisan dummy:seed
+
+# Hapus hanya data dummy, data asli dan akun admin utama tetap aman
+php artisan dummy:clear
+```
+
+Bisa juga lewat seeder: `php artisan db:seed --class=DummyDataSeeder`. `DummyDataSeeder` tidak dipanggil otomatis oleh `DatabaseSeeder`. Kedua perintah dan seeder menolak berjalan saat `APP_ENV=production`.
+
+Data yang dibuat antara lain:
+
+- 25 siswa dummy (20 aktif, 5 nonaktif) dan 3 admin dummy dengan email `@dummy.edumindai.test` dan password acak (tidak ada kredensial umum yang dibagikan).
+- 12 kategori materi, 36 materi belajar lengkap (28 terbit, 8 draf), 36 soal latihan materi, dan 24 percobaan latihan materi.
+- 12 materi lama pada tabel `learning_materials` (8 terbit, 4 draf), 37 percobaan kuis, dan 185 jawaban kuis.
+- Aktivitas belajar: progres materi, favorit, ringkasan, pesan tutor, sesi belajar, progres harian, jadwal, tugas, dan target belajar milik siswa dummy.
+- Rangkuman AI, percakapan AI, pengetahuan AI, pencarian AI, percakapan WhatsApp dummy, percobaan login (gagal dan berhasil), serta log aktivitas admin.
+
+Penghapusan hanya tersedia lewat perintah CLI di development/testing, bukan tombol di production. Data dummy dapat diedit atau dihapus lewat fitur admin biasa; `php artisan dummy:clear` tetap hanya membersihkan baris bertanda `is_dummy`.
+
+Pengujian otomatis: `php artisan test --compact tests/Feature/DummyDataTest.php`.
+
+## Bahasa aplikasi
+
+EduMindAI hanya memakai **Bahasa Indonesia** sebagai bahasa antarmuka dan bahasa jawaban AI Assistant. Opsi English sudah dihapus dari halaman Pengaturan. Konfigurasi lokalisasi memakai `APP_LOCALE=id` dan `APP_FALLBACK_LOCALE=id`. Preferensi lama yang tersimpan sebagai `en` di sesi atau cookie otomatis diarahkan ke `id`. Pesan validasi bawaan ada di `lang/id/validation.php`.
+
+## Pengujian
+
+```bash
+php artisan test --compact tests/Feature/SuperAdminSeederTest.php
+php artisan test --compact tests/Feature/AdminPanelTest.php
+php artisan test --compact tests/Feature/LibraryLearningTest.php
+php artisan test --compact tests/Feature/IndonesianLocaleTest.php
+```

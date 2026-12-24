@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'material_id',
     'status',
     'progress',
+    'time_spent_seconds',
     'last_viewed_at',
     'completed_at',
 ])]
@@ -41,6 +42,7 @@ class MaterialProgress extends Model
     {
         return [
             'progress' => 'integer',
+            'time_spent_seconds' => 'integer',
             'last_viewed_at' => 'datetime',
             'completed_at' => 'datetime',
         ];

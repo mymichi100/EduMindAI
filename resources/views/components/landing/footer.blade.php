@@ -28,7 +28,7 @@
 
                 <span class="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-brand-200">
                     <i data-lucide="sparkles" class="size-3"></i>
-                    {{ __('AI-Powered Learning Platform') }}
+                    {{ __('Platform Belajar Berbasis AI') }}
                 </span>
             </div>
 

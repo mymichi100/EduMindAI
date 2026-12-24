@@ -15,20 +15,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Akun demo pengujian; tidak dibuat ulang bila sudah ada.
+        if (! User::where('email', 'test@example.com')->exists()) {
+            User::factory()->create([
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+            ]);
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-
-        // Akun admin utama (idempoten, tidak menimpa akun yang sudah ada).
-        $this->call(AdminUserSeeder::class);
+        // Akun Super Admin utama (idempoten, tidak menimpa akun yang sudah ada).
+        $this->call(AdminSeeder::class);
 
         // Bank soal Latihan Soal.
         $this->call(QuizSeeder::class);
 
         // Kategori Materi Belajar + contoh materi resmi.
         $this->call(MaterialSeeder::class);
+
+        // Perpustakaan materi pembelajaran permanen (idempoten, berversi).
+        $this->call(LibrarySeeder::class);
     }
 }

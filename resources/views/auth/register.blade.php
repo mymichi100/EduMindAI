@@ -6,7 +6,7 @@
     <x-auth.card>
         <div class="mb-7 space-y-2">
             <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
-                {{ __('Create Your Account') }}
+                {{ __('Buat Akunmu') }}
             </h1>
             <p class="text-sm leading-relaxed text-muted">
                 {{ __('Buat akun dan mulai pengalaman barumu.') }}
@@ -43,7 +43,7 @@
 
             <x-auth.input
                 name="email"
-                label="{{ __('Email Address') }}"
+                label="{{ __('Alamat Email') }}"
                 type="email"
                 icon="mail"
                 placeholder="nama@email.com"
@@ -70,7 +70,7 @@
 
             <x-auth.password-input
                 name="password_confirmation"
-                label="{{ __('Confirm Password') }}"
+                label="{{ __('Konfirmasi Password') }}"
                 icon="key-round"
                 autocomplete="new-password"
                 placeholder="{{ __('Ulangi password kamu') }}"
@@ -96,7 +96,7 @@
                 <span class="font-medium text-ink">{{ __('Kebijakan Privasi') }}</span>.
             </x-auth.checkbox>
 
-            <x-auth.button>{{ __('Create Account') }}</x-auth.button>
+            <x-auth.button>{{ __('Buat Akun') }}</x-auth.button>
         </form>
 
         <x-auth.google-button label="{{ __('Daftar dengan Google') }}" />

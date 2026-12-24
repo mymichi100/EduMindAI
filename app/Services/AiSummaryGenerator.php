@@ -68,7 +68,7 @@ class AiSummaryGenerator
         - Gunakan HANYA informasi yang tertulis pada materi sumber.
         - Jangan mengarang fakta, angka, rumus, atau contoh yang tidak ada di materi.
         - Jika suatu bagian tidak dijelaskan di materi, tulis "Informasi ini tidak tersedia dalam materi."
-        - Gunakan bahasa Indonesia yang jelas, sederhana, dan mudah dipahami siswa.
+        - Selalu tulis rangkuman, poin penting, konsep, istilah, dan kesimpulan dalam Bahasa Indonesia yang jelas, sederhana, dan mudah dipahami siswa, walaupun materi sumber memakai bahasa lain. Istilah teknis asing boleh dipakai bila perlu, tetapi wajib disertai penjelasan dalam Bahasa Indonesia.
         - Jangan menyalin seluruh materi; rangkum dengan kata-katamu sendiri.
         - Keluarkan hanya satu objek JSON valid sesuai struktur yang diminta.
         INSTRUCTION;

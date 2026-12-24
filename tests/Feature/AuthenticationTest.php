@@ -14,7 +14,7 @@ class AuthenticationTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Welcome Back!')
+            ->assertSee('Selamat Datang Kembali!')
             ->assertSee('Lupa password?');
     }
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SubmitQuizAttemptRequest;
 use App\Models\QuizAttempt;
+use App\Models\UserNotification;
+use App\Services\NotificationService;
 use App\Services\QuizGrader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,7 +38,7 @@ class QuizAttemptController extends Controller
         ]);
     }
 
-    public function submit(SubmitQuizAttemptRequest $request, QuizAttempt $attempt, QuizGrader $grader): RedirectResponse
+    public function submit(SubmitQuizAttemptRequest $request, QuizAttempt $attempt, QuizGrader $grader, NotificationService $notifications): RedirectResponse
     {
         $this->ensureOwner($request, $attempt);
 
@@ -54,13 +56,21 @@ class QuizAttemptController extends Controller
                     : 'Waktu pengerjaan sudah habis. Latihan dikumpulkan otomatis.');
         }
 
-        $grader->grade(
+        $attempt = $grader->grade(
             $attempt,
             $request->input('answers', []),
             $request->input('marked', []),
         );
 
-        $attempt->refresh();
+        $attempt->refresh()->loadMissing('quiz');
+
+        $notifications->sendTo(
+            $request->user(),
+            UserNotification::TYPE_QUIZ,
+            'Latihan soal selesai',
+            'Skor kamu '.$attempt->score.' pada latihan "'.($attempt->quiz?->title ?? 'Latihan').'".',
+            route('quiz.attempt.result', $attempt, false),
+        );
 
         return redirect()
             ->route('quiz.attempt.result', $attempt)

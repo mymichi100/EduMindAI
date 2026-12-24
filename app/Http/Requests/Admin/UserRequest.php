@@ -11,7 +11,20 @@ class UserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isAdmin();
+        $actor = $this->user();
+
+        if (! $actor?->isAdmin()) {
+            return false;
+        }
+
+        $target = $this->route('user');
+
+        // Hanya Super Admin yang boleh mengubah akun Super Admin.
+        if ($target instanceof User && $target->isSuperAdmin() && ! $actor->isSuperAdmin()) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -22,6 +35,13 @@ class UserRequest extends FormRequest
         /** @var User|null $user */
         $user = $this->route('user');
         $creating = $user === null;
+
+        // Hanya Super Admin yang boleh memberikan role Super Admin.
+        $roles = array_keys(User::ROLES);
+
+        if (! $this->user()?->isSuperAdmin()) {
+            $roles = array_values(array_diff($roles, [User::ROLE_SUPER_ADMIN]));
+        }
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],
@@ -38,7 +58,7 @@ class UserRequest extends FormRequest
                 Password::min(8),
                 'confirmed',
             ],
-            'role' => ['required', Rule::in(array_keys(User::ROLES))],
+            'role' => ['required', Rule::in($roles)],
             'status' => ['required', Rule::in(array_keys(User::STATUSES))],
         ];
     }
@@ -56,6 +76,7 @@ class UserRequest extends FormRequest
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'password.min' => 'Password minimal 8 karakter.',
             'role.required' => 'Role wajib dipilih.',
+            'role.in' => 'Role yang dipilih tidak diizinkan untuk akunmu.',
             'status.required' => 'Status wajib dipilih.',
         ];
     }

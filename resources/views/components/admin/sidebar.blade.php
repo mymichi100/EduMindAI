@@ -5,32 +5,9 @@
             'items' => [
                 ['label' => 'Dashboard', 'icon' => 'layout-dashboard', 'href' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard'), 'title' => 'Statistik dan ringkasan platform'],
                 ['label' => 'Manajemen Pengguna', 'icon' => 'users', 'href' => route('admin.users.index'), 'active' => request()->routeIs('admin.users.*'), 'title' => 'Kelola akun pengguna'],
-                ['label' => 'Materi Pembelajaran', 'icon' => 'book-open', 'href' => route('admin.materials.index'), 'active' => request()->routeIs('admin.materials.*'), 'title' => 'Kelola materi belajar'],
+                ['label' => 'Materi Belajar', 'icon' => 'book-open', 'href' => route('admin.learning.index'), 'active' => request()->routeIs('admin.learning.*'), 'title' => 'Kelola materi belajar dan buat materi dengan AI'],
                 ['label' => 'Latihan Soal', 'icon' => 'list-checks', 'href' => route('admin.quizzes.index'), 'active' => request()->routeIs('admin.quizzes.*', 'admin.questions.*'), 'title' => 'Kelola bank soal'],
                 ['label' => 'Cyber Security', 'icon' => 'shield-check', 'href' => route('admin.security.index'), 'active' => request()->routeIs('admin.security.*'), 'title' => 'Pemantauan keamanan'],
-            ],
-        ],
-        [
-            'label' => 'AI Assistant',
-            'items' => [
-                ['label' => 'Knowledge Base', 'icon' => 'database', 'href' => route('admin.ai-assistant.knowledge.index'), 'active' => request()->routeIs('admin.ai-assistant.knowledge.*'), 'title' => 'Sumber pengetahuan AI'],
-                ['label' => 'Pengaturan AI', 'icon' => 'bot', 'href' => route('admin.ai-assistant.settings.edit'), 'active' => request()->routeIs('admin.ai-assistant.settings.*'), 'title' => 'Status AI, admin, dan eskalasi'],
-                ['label' => 'Riwayat AI', 'icon' => 'messages-square', 'href' => route('admin.ai-assistant.conversations.index'), 'active' => request()->routeIs('admin.ai-assistant.conversations.*'), 'title' => 'Riwayat percakapan AI Assistant'],
-            ],
-        ],
-        [
-            'label' => 'WhatsApp CS',
-            'items' => [
-                ['label' => 'Dashboard CS', 'icon' => 'headset', 'href' => route('admin.whatsapp.dashboard'), 'active' => request()->routeIs('admin.whatsapp.dashboard'), 'title' => 'Ringkasan layanan pelanggan WhatsApp'],
-                ['label' => 'Inbox', 'icon' => 'inbox', 'href' => route('admin.whatsapp.inbox'), 'active' => request()->routeIs('admin.whatsapp.inbox', 'admin.whatsapp.conversation'), 'title' => 'Percakapan pelanggan WhatsApp'],
-                ['label' => 'Pengaturan WhatsApp', 'icon' => 'webhook', 'href' => route('admin.whatsapp.settings'), 'active' => request()->routeIs('admin.whatsapp.settings'), 'title' => 'Status koneksi dan konfigurasi WhatsApp'],
-            ],
-        ],
-        [
-            'label' => 'Pengembangan',
-            'items' => [
-                ['label' => 'Laporan', 'icon' => 'chart-line', 'disabled' => true, 'title' => 'Belum tersedia'],
-                ['label' => 'Pengaturan Sistem', 'icon' => 'settings', 'disabled' => true, 'title' => 'Belum tersedia'],
             ],
         ],
     ];
@@ -88,34 +65,18 @@
                                 : 'text-muted hover:bg-white/5 hover:text-ink focus-visible:bg-white/5 focus-visible:text-ink';
                         @endphp
 
-                        @if (! empty($item['disabled']))
-                            <button
-                                type="button"
-                                disabled
-                                aria-disabled="true"
-                                title="{{ $item['title'] }}"
-                                class="{{ $base }} w-full cursor-not-allowed text-left text-muted/45"
-                            >
-                                <i data-lucide="{{ $item['icon'] }}" class="size-[1.1rem] shrink-0"></i>
-                                <span x-show="! collapsed" x-cloak class="truncate">{{ $item['label'] }}</span>
-                                <span x-show="! collapsed" x-cloak class="ml-auto shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-muted/50">
-                                    {{ __('Soon') }}
-                                </span>
-                            </button>
-                        @else
-                            <a
-                                href="{{ $item['href'] }}"
-                                @if ($active) aria-current="page" @endif
-                                title="{{ $item['title'] }}"
-                                class="{{ $base }} {{ $state }}"
-                            >
-                                @if ($active)
-                                    <span aria-hidden="true" class="absolute inset-y-2 left-0 w-0.5 rounded-full bg-brand-300"></span>
-                                @endif
-                                <i data-lucide="{{ $item['icon'] }}" class="size-[1.1rem] shrink-0 {{ $active ? 'text-brand-300' : 'text-muted/80 group-hover:text-brand-300' }}"></i>
-                                <span x-show="! collapsed" x-cloak class="truncate">{{ $item['label'] }}</span>
-                            </a>
-                        @endif
+                        <a
+                            href="{{ $item['href'] }}"
+                            @if ($active) aria-current="page" @endif
+                            title="{{ $item['title'] }}"
+                            class="{{ $base }} {{ $state }}"
+                        >
+                            @if ($active)
+                                <span aria-hidden="true" class="absolute inset-y-2 left-0 w-0.5 rounded-full bg-brand-300"></span>
+                            @endif
+                            <i data-lucide="{{ $item['icon'] }}" class="size-[1.1rem] shrink-0 {{ $active ? 'text-brand-300' : 'text-muted/80 group-hover:text-brand-300' }}"></i>
+                            <span x-show="! collapsed" x-cloak class="truncate">{{ $item['label'] }}</span>
+                        </a>
                     @endforeach
                 </div>
             </div>

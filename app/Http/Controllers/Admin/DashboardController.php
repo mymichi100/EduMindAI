@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
-use App\Models\LearningMaterial;
+use App\Models\LibraryMaterial;
 use App\Models\LoginAttempt;
 use App\Models\Question;
 use App\Models\Quiz;
@@ -76,13 +76,15 @@ class DashboardController extends Controller
             'stats' => [
                 'users' => User::count(),
                 'activeUsers' => User::where('status', User::STATUS_ACTIVE)->count(),
-                'materials' => LearningMaterial::count(),
+                'admins' => User::whereIn('role', User::ADMIN_ROLES)->count(),
+                'materials' => LibraryMaterial::count(),
                 'questions' => Question::count(),
                 'quizzes' => Quiz::count(),
                 'failedToday' => $failedToday,
                 'suspiciousIps' => $suspiciousIps,
             ],
-            'publishedMaterials' => LearningMaterial::where('status', LearningMaterial::STATUS_PUBLISHED)->count(),
+            'publishedMaterials' => LibraryMaterial::where('is_published', true)->count(),
+            'draftMaterials' => LibraryMaterial::where('is_published', false)->count(),
             'newThisWeek' => User::where('created_at', '>=', $now->copy()->subDays(7))->count(),
             'activeToday' => User::where('last_login_at', '>=', $now->copy()->startOfDay())->count(),
             'userGrowth' => $userGrowth,

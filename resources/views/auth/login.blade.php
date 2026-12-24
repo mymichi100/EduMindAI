@@ -6,7 +6,7 @@
     <x-auth.card>
         <div class="mb-7 space-y-2">
             <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
-                {{ __('Welcome Back!') }}
+                {{ __('Selamat Datang Kembali!') }}
             </h1>
             <p class="text-sm leading-relaxed text-muted">
                 {{ __('Masuk ke akunmu untuk melanjutkan aktivitas.') }}
@@ -26,7 +26,7 @@
 
             <x-auth.input
                 name="email"
-                label="{{ __('Email Address') }}"
+                label="{{ __('Alamat Email') }}"
                 type="email"
                 icon="mail"
                 placeholder="nama@email.com"

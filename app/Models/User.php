@@ -18,9 +18,21 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_SUPER_ADMIN = 'super_admin';
+
     public const ROLE_ADMIN = 'admin';
 
     public const ROLE_USER = 'user';
+
+    /**
+     * Semua role yang boleh membuka Admin Panel.
+     *
+     * @var list<string>
+     */
+    public const ADMIN_ROLES = [
+        self::ROLE_SUPER_ADMIN,
+        self::ROLE_ADMIN,
+    ];
 
     public const STATUS_ACTIVE = 'aktif';
 
@@ -30,6 +42,7 @@ class User extends Authenticatable
      * @var array<string, string>
      */
     public const ROLES = [
+        self::ROLE_SUPER_ADMIN => 'Super Admin',
         self::ROLE_ADMIN => 'Admin',
         self::ROLE_USER => 'Pengguna',
     ];
@@ -44,7 +57,12 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return in_array($this->role, self::ADMIN_ROLES, true);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUPER_ADMIN;
     }
 
     public function isActive(): bool
@@ -156,6 +174,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<UserNotification, $this>
+     */
+    public function appNotifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
+    }
+
+    /**
      * @return HasMany<MaterialFavorite, $this>
      */
     public function materialFavorites(): HasMany
@@ -177,6 +203,14 @@ class User extends Authenticatable
     public function materialTutorMessages(): HasMany
     {
         return $this->hasMany(MaterialTutorMessage::class);
+    }
+
+    /**
+     * @return HasMany<LibraryAttempt, $this>
+     */
+    public function libraryAttempts(): HasMany
+    {
+        return $this->hasMany(LibraryAttempt::class);
     }
 
     /**

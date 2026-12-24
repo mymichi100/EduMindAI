@@ -20,6 +20,7 @@
         x-data="{
             sidebarOpen: false,
             profileOpen: false,
+            notificationsOpen: false,
             toastMessage: '',
             toastVisible: false,
             toastTimer: null,
@@ -31,7 +32,7 @@
             },
         }"
         x-on:toast.window="notify($event.detail?.message)"
-        x-on:keydown.escape.window="sidebarOpen = false; profileOpen = false"
+        x-on:keydown.escape.window="sidebarOpen = false; profileOpen = false; notificationsOpen = false"
         class="relative min-h-screen"
     >
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
@@ -72,32 +73,88 @@
                         </p>
                     </div>
 
-                    <div class="order-last w-full sm:order-none sm:w-auto sm:min-w-[15rem] md:min-w-[19rem]">
-                        <label for="dashboard-search" class="sr-only">{{ __('Cari materi') }}</label>
-                        <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-muted/70">
-                                <i data-lucide="search" class="size-4"></i>
-                            </span>
-                            <input
-                                id="dashboard-search"
-                                type="search"
-                                placeholder="{{ __('Cari materi, topik, atau pertanyaan...') }}"
-                                autocomplete="off"
-                                class="w-full rounded-xl border border-white/10 bg-night-900/60 py-2.5 pl-10 pr-3 text-sm text-ink outline-none transition placeholder:text-muted/50 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30"
-                            >
-                        </div>
-                    </div>
-
                     <div class="flex items-center gap-2 sm:gap-3">
-                        <button
-                            type="button"
-                            x-on:click="$dispatch('toast', { message: __t('Belum ada notifikasi baru.') })"
-                            aria-label="{{ __('Notifikasi') }}"
-                            class="relative grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
-                        >
-                            <i data-lucide="bell" class="size-4.5"></i>
-                            <span class="absolute right-2.5 top-2.5 size-1.5 rounded-full bg-brand-300"></span>
-                        </button>
+                        <div class="relative" x-on:click.outside="notificationsOpen = false">
+                            <button
+                                type="button"
+                                x-on:click="notificationsOpen = ! notificationsOpen; profileOpen = false"
+                                x-bind:aria-expanded="notificationsOpen ? 'true' : 'false'"
+                                aria-haspopup="menu"
+                                aria-controls="notification-menu"
+                                aria-label="{{ __('Notifikasi') }}"
+                                class="relative grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                            >
+                                <i data-lucide="bell" class="size-4.5"></i>
+                                @if ($unreadNotificationsCount > 0)
+                                    <span class="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-500 px-1 text-[0.62rem] font-bold leading-none text-white ring-2 ring-night-950">
+                                        {{ $unreadNotificationsCount > 9 ? '9+' : $unreadNotificationsCount }}
+                                    </span>
+                                @endif
+                            </button>
+
+                            <div
+                                x-show="notificationsOpen"
+                                x-cloak
+                                x-transition.origin.top.right
+                                id="notification-menu"
+                                role="menu"
+                                class="absolute right-0 top-full z-40 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-white/10 bg-night-800/95 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+                            >
+                                <div class="flex items-center justify-between gap-2 border-b border-white/5 px-4 py-3">
+                                    <p class="text-sm font-semibold text-ink">{{ __('Notifikasi') }}</p>
+                                    @if ($unreadNotificationsCount > 0)
+                                        <span class="rounded-full bg-brand-500/15 px-2 py-0.5 text-[0.65rem] font-medium text-brand-200">
+                                            {{ $unreadNotificationsCount }} {{ __('belum dibaca') }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <div class="max-h-96 overflow-y-auto">
+                                    @forelse ($navbarNotifications as $notification)
+                                        <a
+                                            href="{{ route('notifications.open', $notification) }}"
+                                            role="menuitem"
+                                            class="flex gap-3 border-b border-white/5 px-4 py-3 transition hover:bg-white/5 focus:outline-none focus-visible:bg-white/5 {{ $notification->isUnread() ? 'bg-brand-500/[0.07]' : '' }}"
+                                        >
+                                            <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-brand-200">
+                                                <i data-lucide="{{ $notification->icon() }}" class="size-4"></i>
+                                            </span>
+                                            <span class="min-w-0 flex-1">
+                                                <span class="flex items-start justify-between gap-2">
+                                                    <span class="text-sm font-medium leading-snug text-ink">{{ $notification->title }}</span>
+                                                    @if ($notification->isUnread())
+                                                        <span class="mt-1.5 size-2 shrink-0 rounded-full bg-brand-400" aria-label="{{ __('Belum dibaca') }}"></span>
+                                                    @endif
+                                                </span>
+                                                <span class="mt-0.5 block text-xs leading-relaxed text-muted">{{ $notification->message }}</span>
+                                                <span class="mt-1.5 block text-[0.68rem] text-muted/60">{{ $notification->created_at?->locale(app()->getLocale())->diffForHumans() }}</span>
+                                            </span>
+                                        </a>
+                                    @empty
+                                        <div class="px-4 py-8 text-center">
+                                            <span class="mx-auto grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted/70">
+                                                <i data-lucide="bell" class="size-4.5"></i>
+                                            </span>
+                                            <p class="mt-3 text-sm font-medium text-ink">{{ __('Belum ada notifikasi') }}</p>
+                                            <p class="mt-1 text-xs text-muted">{{ __('Notifikasi aktivitas belajarmu akan muncul di sini.') }}</p>
+                                        </div>
+                                    @endforelse
+                                </div>
+
+                                @if ($unreadNotificationsCount > 0)
+                                    <form method="POST" action="{{ route('notifications.read-all') }}" class="p-2">
+                                        @csrf
+                                        <button
+                                            type="submit"
+                                            class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-brand-200 transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                                        >
+                                            <i data-lucide="check-check" class="size-3.5"></i>
+                                            {{ __('Tandai semua dibaca') }}
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
 
                         <div class="relative" x-on:click.outside="profileOpen = false">
                             <button

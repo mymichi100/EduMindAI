@@ -211,23 +211,7 @@
             </div>
         </section>
 
-        {{-- Ringkasan --}}
-        <section aria-label="{{ __('Ringkasan statistik belajar') }}" class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach ($cards as $card)
-                <x-app.stat-card
-                    :label="$card['label']"
-                    :value="$card['value']"
-                    :unit="$card['unit']"
-                    :icon="$card['icon']"
-                    :hint="$card['hint']"
-                    :hint-icon="$card['icon']"
-                    :tone="$card['tone']"
-                    :badge="null"
-                />
-            @endforeach
-        </section>
-
-        {{-- Progres Materi Belajar AI --}}
+        {{-- Progres Materi Belajar --}}
         <section class="mt-6 rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl" aria-labelledby="progres-materi">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -235,7 +219,7 @@
                         <i data-lucide="book-open" class="size-4 text-brand-300"></i>
                         {{ __('Progres Materi Belajar') }}
                     </h2>
-                    <p class="mt-1 text-xs text-muted">{{ __('Materi yang kamu buka, selesaikan, dan simpan dari halaman Materi Belajar AI.') }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Materi yang kamu buka, selesaikan, dan simpan dari halaman Materi Belajar.') }}</p>
                 </div>
                 <a href="{{ route('materials.index') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink">
                     {{ __('Buka Materi Belajar') }}

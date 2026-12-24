@@ -21,9 +21,9 @@
     </div>
 
     <section class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="{{ __('Statistik utama') }}">
-        <x-app.stat-card label="{{ __('Total Pengguna') }}" :value="number_format($stats['users'], 0, ',', '.')" unit="akun" icon="users" tone="brand" badge="{{ __('Database') }}" :hint="$newThisWeek.' pengguna baru 7 hari terakhir'" hint-icon="user-plus" />
+        <x-app.stat-card label="{{ __('Total Pengguna') }}" :value="number_format($stats['users'], 0, ',', '.')" unit="akun" icon="users" tone="brand" badge="{{ __('Database') }}" :hint="$newThisWeek.' pengguna baru 7 hari terakhir · '.$stats['admins'].' admin'" hint-icon="user-plus" />
         <x-app.stat-card label="{{ __('Pengguna Aktif') }}" :value="number_format($stats['activeUsers'], 0, ',', '.')" unit="akun" icon="user-check" tone="emerald" badge="{{ __('Aktif') }}" :hint="$activeToday.' akun login hari ini'" hint-icon="log-in" />
-        <x-app.stat-card label="{{ __('Materi Pembelajaran') }}" :value="number_format($stats['materials'], 0, ',', '.')" unit="materi" icon="book-open" tone="sky" badge="{{ __('Konten') }}" :hint="$publishedMaterials.' materi berstatus terbit'" hint-icon="circle-check" />
+        <x-app.stat-card label="{{ __('Materi Belajar') }}" :value="number_format($stats['materials'], 0, ',', '.')" unit="materi" icon="book-open" tone="sky" badge="{{ __('Konten') }}" :hint="$publishedMaterials.' terbit · '.$draftMaterials.' draf'" hint-icon="circle-check" />
         <x-app.stat-card label="{{ __('Total Latihan Soal') }}" :value="number_format($stats['questions'], 0, ',', '.')" unit="soal" icon="list-checks" tone="amber" badge="{{ __('Bank soal') }}" :hint="$stats['quizzes'].' set kuis tersedia'" hint-icon="layers" />
         <x-app.stat-card label="{{ __('Aktivitas Keamanan') }}" :value="number_format($stats['failedToday'], 0, ',', '.')" unit="gagal" icon="shield-alert" tone="rose" badge="{{ __('24 jam') }}" :hint="$stats['suspiciousIps'].' IP perlu dipantau'" hint-icon="radar" />
     </section>
@@ -58,7 +58,7 @@
                     <p class="mt-1 text-xs text-muted">{{ __('Kuis selesai dan sesi belajar, 7 hari terakhir.') }}</p>
                 </div>
                 <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
-                    {{ __('Real-time') }}
+                    {{ __('Waktu Nyata') }}
                 </span>
             </div>
 

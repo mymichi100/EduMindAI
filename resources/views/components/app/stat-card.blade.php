@@ -1,4 +1,4 @@
-@props(['label', 'value', 'icon', 'unit' => null, 'hint' => null, 'tone' => 'brand', 'badge' => 'Placeholder', 'hintIcon' => 'trending-up'])
+@props(['label', 'value', 'icon', 'unit' => null, 'hint' => null, 'tone' => 'brand', 'badge' => null, 'hintIcon' => 'trending-up'])
 
 @php
     $tones = [

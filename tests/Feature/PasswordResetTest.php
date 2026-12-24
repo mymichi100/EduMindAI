@@ -18,7 +18,7 @@ class PasswordResetTest extends TestCase
     {
         $this->get('/forgot-password')
             ->assertOk()
-            ->assertSee('Forgot Password?');
+            ->assertSee('Lupa Password?');
     }
 
     public function test_reset_link_can_be_requested(): void

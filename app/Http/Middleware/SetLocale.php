@@ -9,29 +9,41 @@ use Symfony\Component\HttpFoundation\Response;
 class SetLocale
 {
     /**
-     * Bahasa antarmuka yang didukung aplikasi.
+     * Bahasa antarmuka yang didukung aplikasi. EduMindAI hanya memakai
+     * Bahasa Indonesia; opsi English sudah dihapus.
      *
      * @var list<string>
      */
-    public const SUPPORTED = ['id', 'en'];
+    public const SUPPORTED = ['id'];
+
+    public const DEFAULT_LOCALE = 'id';
 
     /**
-     * Terapkan bahasa pilihan pengguna sebelum request diproses.
+     * Terapkan Bahasa Indonesia sebelum request diproses. Preferensi lama
+     * (misalnya "en") di sesi atau cookie diarahkan aman ke "id".
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->cookie('edumind_locale');
+        $stored = $request->cookie('edumind_locale');
 
-        if (! is_string($locale) || ! in_array($locale, self::SUPPORTED, true)) {
-            $locale = $request->session()->get('locale', 'id');
+        if (! is_string($stored) || $stored === '') {
+            $stored = $request->session()->get('locale');
         }
 
-        if (! in_array($locale, self::SUPPORTED, true)) {
-            $locale = 'id';
+        $needsMigration = is_string($stored) && $stored !== '' && ! in_array($stored, self::SUPPORTED, true);
+
+        if ($needsMigration) {
+            $request->session()->put('locale', self::DEFAULT_LOCALE);
         }
 
-        app()->setLocale($locale);
+        app()->setLocale(self::DEFAULT_LOCALE);
 
-        return $next($request);
+        $response = $next($request);
+
+        if ($needsMigration) {
+            $response->headers->setCookie(cookie()->forever('edumind_locale', self::DEFAULT_LOCALE));
+        }
+
+        return $response;
     }
 }

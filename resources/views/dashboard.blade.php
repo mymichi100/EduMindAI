@@ -29,15 +29,14 @@
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3 pt-1">
-                    <button
-                        type="button"
-                        x-on:click="$dispatch('toast', { message: __t('Fitur sedang dalam pengembangan') })"
+                    <a
+                        href="{{ route('library.index') }}"
                         class="group inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900"
                     >
                         <i data-lucide="graduation-cap" class="size-4"></i>
                         {{ __('Mulai Belajar') }}
                         <i data-lucide="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5"></i>
-                    </button>
+                    </a>
 
                     <span class="text-xs text-muted/70">{{ __('Belajar sesuai ritmemu, kapan saja.') }}</span>
                 </div>
@@ -254,44 +253,40 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h2 id="materi-terbaru" class="text-lg font-semibold tracking-tight text-ink">{{ __('Materi Terbaru') }}</h2>
-                <p class="mt-1 text-sm text-muted">{{ __('Contoh tampilan materi — belum diambil dari database.') }}</p>
+                <p class="mt-1 text-sm text-muted">{{ __('Materi yang sudah dipublikasikan. Lanjutkan belajar atau mulai materi baru.') }}</p>
             </div>
 
-            <button
-                type="button"
-                x-on:click="$dispatch('toast', { message: __t('Fitur sedang dalam pengembangan') })"
+            <a
+                href="{{ route('library.index') }}"
                 class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-brand-300 transition hover:text-brand-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
             >
                 {{ __('Lihat semua') }}
                 <i data-lucide="arrow-right" class="size-4"></i>
-            </button>
+            </a>
         </div>
 
-        <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <x-app.material-card
-                title="{{ __('Persamaan Kuadrat') }}"
-                category="Matematika"
-                description="{{ __('Pelajari bentuk umum, akar-akar persamaan, dan cara menyelesaikan soal dengan rumus kuadrat.') }}"
-                :progress="75"
-                icon="calculator"
-            />
-
-            <x-app.material-card
-                title="{{ __('Hukum Newton') }}"
-                category="Fisika"
-                description="{{ __('Pahami tiga hukum gerak Newton beserta contoh penerapannya dalam kehidupan sehari-hari.') }}"
-                :progress="40"
-                icon="flask-conical"
-            />
-
-            <x-app.material-card
-                title="{{ __('Narrative Text') }}"
-                category="Bahasa Inggris"
-                description="{{ __('Kenali struktur narrative text dan latihan menulis cerita pendek dengan tenses yang tepat.') }}"
-                :progress="20"
-                icon="languages"
-            />
-        </div>
+        @if ($latestMaterials->isEmpty())
+            <div class="mt-4">
+                <x-app.empty-state icon="book-open" title="{{ __('Belum ada materi tersedia') }}" description="{{ __('Materi yang dipublikasikan akan muncul di sini.') }}" />
+            </div>
+        @else
+            <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                @foreach ($latestMaterials as $item)
+                    @php
+                        $material = $item['material'];
+                        $subject = $material->chapter?->subject;
+                    @endphp
+                    <x-app.material-card
+                        :title="$material->title"
+                        :category="$subject?->name ?? __('Materi Belajar')"
+                        :description="$material->description ?: $material->introduction()"
+                        :progress="$item['progress']"
+                        :icon="$subject?->icon ?: 'book-open'"
+                        :href="route('library.material', $material)"
+                    />
+                @endforeach
+            </div>
+        @endif
     </section>
 
 @endsection

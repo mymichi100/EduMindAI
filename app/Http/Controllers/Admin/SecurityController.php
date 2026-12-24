@@ -62,7 +62,7 @@ class SecurityController extends Controller
             'recentFailures' => LoginAttempt::where('successful', false)->latest('created_at')->limit(8)->get(),
             'adminLogins' => LoginAttempt::with('user')
                 ->where('successful', true)
-                ->whereHas('user', fn ($query) => $query->where('role', User::ROLE_ADMIN))
+                ->whereHas('user', fn ($query) => $query->whereIn('role', User::ADMIN_ROLES))
                 ->latest('created_at')
                 ->limit(8)
                 ->get(),

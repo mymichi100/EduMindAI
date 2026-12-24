@@ -18,9 +18,9 @@
     $appVersion = \App\Support\AppVersion::label();
 
     $themes = [
-        ['value' => 'dark', 'label' => 'Dark Mode', 'icon' => 'moon', 'description' => 'Nuansa gelap yang nyaman untuk belajar di malam hari.'],
-        ['value' => 'light', 'label' => 'Light Mode', 'icon' => 'sun', 'description' => 'Tampilan terang untuk ruangan dengan cahaya yang cukup.'],
-        ['value' => 'system', 'label' => 'System Default', 'icon' => 'monitor', 'description' => 'Mengikuti tema terang atau gelap dari perangkatmu.'],
+        ['value' => 'dark', 'label' => 'Mode Gelap', 'icon' => 'moon', 'description' => 'Nuansa gelap yang nyaman untuk belajar di malam hari.'],
+        ['value' => 'light', 'label' => 'Mode Terang', 'icon' => 'sun', 'description' => 'Tampilan terang untuk ruangan dengan cahaya yang cukup.'],
+        ['value' => 'system', 'label' => 'Ikuti Sistem', 'icon' => 'monitor', 'description' => 'Mengikuti tema terang atau gelap dari perangkatmu.'],
     ];
 
     $levels = [
@@ -406,52 +406,27 @@
                             <p class="mt-0.5 text-xs text-muted">{{ __('Preferensi bahasa antarmuka.') }}</p>
                         </div>
                     </div>
-                    <span class="{{ $badge }}">ID / EN</span>
+                    <span class="{{ $badge }}">Indonesia</span>
                 </div>
 
-                <form method="POST" action="{{ route('settings.language') }}" class="mt-4">
-                    @csrf
-                    <fieldset>
-                        <legend class="sr-only">{{ __('Pilih bahasa antarmuka') }}</legend>
-                        <div class="space-y-2.5">
-                            <label class="relative block cursor-pointer">
-                                <input type="radio" name="locale" value="id" class="peer sr-only" @checked(app()->getLocale() === 'id') x-on:change="$el.form.requestSubmit()">
-                                <span class="pointer-events-none absolute right-3 top-1/2 grid size-4.5 -translate-y-1/2 place-items-center rounded-full bg-brand-500 text-slate-50 opacity-0 transition peer-checked:opacity-100">
-                                    <i data-lucide="check" class="size-2.5"></i>
-                                </span>
-                                <span class="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 pr-10 transition peer-checked:border-brand-400/60 peer-checked:bg-brand-500/10 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/60 hover:border-white/20">
-                                    <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-[0.65rem] font-semibold text-brand-200">ID</span>
-                                    <span class="min-w-0">
-                                        <span class="block text-sm font-medium text-ink">{{ __('Bahasa Indonesia') }}</span>
-                                        <span class="mt-0.5 block text-[0.68rem] text-muted">{{ app()->getLocale() === 'id' ? __('Aktif saat ini') : __('Klik untuk beralih ke bahasa ini.') }}</span>
-                                    </span>
-                                </span>
-                            </label>
-
-                            <label class="relative block cursor-pointer">
-                                <input type="radio" name="locale" value="en" class="peer sr-only" @checked(app()->getLocale() === 'en') x-on:change="$el.form.requestSubmit()">
-                                <span class="pointer-events-none absolute right-3 top-1/2 grid size-4.5 -translate-y-1/2 place-items-center rounded-full bg-brand-500 text-slate-50 opacity-0 transition peer-checked:opacity-100">
-                                    <i data-lucide="check" class="size-2.5"></i>
-                                </span>
-                                <span class="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 pr-10 transition peer-checked:border-brand-400/60 peer-checked:bg-brand-500/10 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/60 hover:border-white/20">
-                                    <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-[0.65rem] font-semibold text-brand-200">EN</span>
-                                    <span class="min-w-0">
-                                        <span class="block text-sm font-medium text-ink">English</span>
-                                        <span class="mt-0.5 block text-[0.68rem] text-muted">{{ app()->getLocale() === 'en' ? __('Aktif saat ini') : __('Klik untuk beralih ke bahasa ini.') }}</span>
-                                    </span>
-                                </span>
-                            </label>
+                <div class="mt-4" role="status">
+                    <div class="relative">
+                        <span class="pointer-events-none absolute right-3 top-1/2 grid size-4.5 -translate-y-1/2 place-items-center rounded-full bg-brand-500 text-slate-50">
+                            <i data-lucide="check" class="size-2.5"></i>
+                        </span>
+                        <div class="flex items-center gap-2.5 rounded-xl border border-brand-400/60 bg-brand-500/10 p-3.5 pr-10">
+                            <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-[0.65rem] font-semibold text-brand-200">ID</span>
+                            <span class="min-w-0">
+                                <span class="block text-sm font-medium text-ink">{{ __('Bahasa Indonesia') }}</span>
+                                <span class="mt-0.5 block text-[0.68rem] text-muted">{{ __('Aktif saat ini') }}</span>
+                            </span>
                         </div>
-                    </fieldset>
-
-                    <noscript>
-                        <button type="submit" class="{{ $secondary }} mt-3 w-full">{{ __('Terapkan') }}</button>
-                    </noscript>
-                </form>
+                    </div>
+                </div>
 
                 <p class="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted">
                     <i data-lucide="info" class="mt-0.5 size-3.5 shrink-0 text-brand-300"></i>
-                    {{ __('Perubahan bahasa langsung diterapkan ke seluruh antarmuka dan disimpan di perangkat ini.') }}
+                    {{ __('Seluruh antarmuka EduMindAI menggunakan Bahasa Indonesia.') }}
                 </p>
             </section>
 
@@ -473,7 +448,7 @@
                     </span>
                     <div class="min-w-0">
                         <p class="text-base font-semibold tracking-tight text-ink">{{ config('app.name') }}</p>
-                        <p class="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-muted">{{ __('AI-Powered Learning Platform') }}</p>
+                        <p class="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-muted">{{ __('Platform Belajar Berbasis AI') }}</p>
                     </div>
                 </div>
 

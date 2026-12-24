@@ -74,7 +74,7 @@ class GoogleAuthTest extends TestCase
             'email' => 'Raka@Example.com',
         ]);
 
-        $response = $this->get('/auth/google/callback');
+        $response = $this->get('/auth/google/callback?code=abc&state=valid');
 
         $response->assertRedirect('/dashboard');
         $response->assertSessionHas('status');
@@ -106,7 +106,7 @@ class GoogleAuthTest extends TestCase
             'email' => 'raka@example.com',
         ]);
 
-        $this->get('/auth/google/callback')->assertRedirect('/dashboard');
+        $this->get('/auth/google/callback?code=abc&state=valid')->assertRedirect('/dashboard');
 
         $user->refresh();
 
@@ -150,7 +150,7 @@ class GoogleAuthTest extends TestCase
             'email' => 'raka@example.com',
         ]);
 
-        $this->get('/auth/google/callback')->assertRedirect('/login');
+        $this->get('/auth/google/callback?code=abc&state=valid')->assertRedirect('/login');
 
         $this->assertGuest();
         $this->assertNull($user->fresh()->google_id);
@@ -164,7 +164,7 @@ class GoogleAuthTest extends TestCase
             'email_verified' => false,
         ]);
 
-        $this->get('/auth/google/callback')->assertRedirect('/login');
+        $this->get('/auth/google/callback?code=abc&state=valid')->assertRedirect('/login');
 
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'raka@example.com']);
@@ -172,15 +172,146 @@ class GoogleAuthTest extends TestCase
 
     public function test_cancelled_google_authentication_returns_to_login(): void
     {
-        Socialite::shouldReceive('driver->user')
-            ->once()
-            ->andThrow(new InvalidStateException('access_denied'));
+        $this->get('/auth/google/callback?error=access_denied')
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
 
+        $this->assertStringContainsString('dibatalkan', session('errors')->first('email'));
+        $this->assertGuest();
+    }
+
+    public function test_google_error_callback_is_rejected_with_clear_message(): void
+    {
+        $this->get('/auth/google/callback?error=server_error')
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->assertStringContainsString('menolak', session('errors')->first('email'));
+        $this->assertGuest();
+    }
+
+    public function test_callback_without_code_or_state_is_rejected(): void
+    {
         $this->get('/auth/google/callback')
             ->assertRedirect('/login')
             ->assertSessionHasErrors('email');
 
+        $this->assertStringContainsString('tidak lengkap', session('errors')->first('email'));
         $this->assertGuest();
+    }
+
+    public function test_invalid_oauth_state_is_rejected(): void
+    {
+        Socialite::shouldReceive('driver->user')
+            ->once()
+            ->andThrow(new InvalidStateException('invalid state'));
+
+        $this->get('/auth/google/callback?code=abc&state=salah')
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->assertStringContainsString('kedaluwarsa', session('errors')->first('email'));
+        $this->assertGuest();
+    }
+
+    public function test_failed_google_callback_returns_to_login_without_crashing(): void
+    {
+        Socialite::shouldReceive('driver->user')
+            ->once()
+            ->andThrow(new \RuntimeException('token exchange failed'));
+
+        $this->get('/auth/google/callback?code=abc&state=valid')
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->assertStringContainsString('gagal', session('errors')->first('email'));
+        $this->assertGuest();
+    }
+
+    public function test_callback_explains_when_google_is_not_configured(): void
+    {
+        config([
+            'services.google.client_id' => null,
+            'services.google.client_secret' => null,
+        ]);
+
+        $this->get('/auth/google/callback?code=abc&state=valid')
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->assertStringContainsString('belum dikonfigurasi', session('errors')->first('email'));
+        $this->assertGuest();
+    }
+
+    public function test_google_redirect_url_uses_configured_callback_and_state(): void
+    {
+        config([
+            'services.google.client_id' => 'test-client-id',
+            'services.google.client_secret' => 'test-client-secret',
+            'services.google.redirect' => 'https://edumindai.test/auth/google/callback',
+        ]);
+
+        $response = $this->get('/auth/google');
+
+        $location = $response->headers->get('Location');
+
+        $this->assertStringContainsString('https://accounts.google.com/', $location);
+        $this->assertStringContainsString('client_id=test-client-id', $location);
+        $this->assertStringContainsString('redirect_uri='.urlencode('https://edumindai.test/auth/google/callback'), $location);
+        parse_str((string) parse_url((string) $location, PHP_URL_QUERY), $query);
+
+        $this->assertNotEmpty($query['state'] ?? null);
+        $this->assertSame('test-client-id', $query['client_id'] ?? null);
+        $this->assertSame('https://edumindai.test/auth/google/callback', $query['redirect_uri'] ?? null);
+        $this->assertStringContainsString('email', (string) ($query['scope'] ?? ''));
+    }
+
+    public function test_existing_google_user_logging_in_again_does_not_create_duplicate(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'raka@example.com',
+            'google_id' => 'google-123',
+            'role' => User::ROLE_SUPER_ADMIN,
+        ]);
+
+        $this->fakeGoogleUser([
+            'id' => 'google-123',
+            'email' => 'Raka@Example.com',
+            'name' => 'Raka Baru',
+        ]);
+
+        $this->get('/auth/google/callback?code=abc&state=valid')->assertRedirect('/dashboard');
+
+        $this->assertSame(1, User::where('email', 'raka@example.com')->count());
+        $this->assertSame(User::ROLE_SUPER_ADMIN, $user->refresh()->role);
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_google_login_adds_google_id_to_password_account_and_keeps_password_login(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'raka@example.com',
+            'password' => 'Password123!',
+            'role' => User::ROLE_USER,
+            'status' => User::STATUS_ACTIVE,
+        ]);
+
+        $this->assertNull($user->google_id);
+
+        $this->fakeGoogleUser(['id' => 'google-999', 'email' => 'raka@example.com']);
+
+        $this->get('/auth/google/callback?code=abc&state=valid')->assertRedirect('/dashboard');
+
+        $this->assertSame('google-999', $user->refresh()->google_id);
+
+        $this->post('/logout');
+
+        $this->post('/login', [
+            'email' => 'raka@example.com',
+            'password' => 'Password123!',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_google_users_are_never_granted_admin_role_automatically(): void
@@ -190,7 +321,7 @@ class GoogleAuthTest extends TestCase
             'email' => 'admin-baru@example.com',
         ]);
 
-        $this->get('/auth/google/callback')->assertRedirect('/dashboard');
+        $this->get('/auth/google/callback?code=abc&state=valid')->assertRedirect('/dashboard');
 
         $this->assertSame(User::ROLE_USER, User::where('email', 'admin-baru@example.com')->firstOrFail()->role);
     }
