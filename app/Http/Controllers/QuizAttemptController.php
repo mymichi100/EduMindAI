@@ -40,10 +40,18 @@ class QuizAttemptController extends Controller
     {
         $this->ensureOwner($request, $attempt);
 
+        $wasCompleted = $attempt->isCompleted();
+
+        if (! $wasCompleted) {
+            $attempt = $grader->expireIfNeeded($attempt);
+        }
+
         if ($attempt->isCompleted()) {
             return redirect()
                 ->route('quiz.attempt.result', $attempt)
-                ->with('status', 'Latihan ini sudah dikumpulkan sebelumnya.');
+                ->with('status', $wasCompleted
+                    ? 'Latihan ini sudah dikumpulkan sebelumnya.'
+                    : 'Waktu pengerjaan sudah habis. Latihan dikumpulkan otomatis.');
         }
 
         $grader->grade(

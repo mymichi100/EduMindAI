@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController as AdminAccountController;
+use App\Http\Controllers\Admin\AiAssistantSettingsController as AdminAiAssistantSettingsController;
+use App\Http\Controllers\Admin\AiConversationController as AdminAiConversationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\KnowledgeBaseController as AdminKnowledgeBaseController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
 use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Admin\QuizController as AdminQuizController;
@@ -51,13 +54,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store']);
+    Route::post('/register', [RegisteredUserController::class, 'store'])
+        ->middleware('throttle:6,1');
 
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
     Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('password.email');
 
     Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
     Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.store');
@@ -96,7 +102,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::prefix('materi-belajar')->name('materials.')->group(function () {
         Route::get('/', [MaterialController::class, 'index'])->name('index');
         Route::get('/buat', [MaterialController::class, 'create'])->name('create');
-        Route::post('/buat', [MaterialController::class, 'store'])->name('store');
+        Route::post('/buat', [MaterialController::class, 'store'])
+            ->middleware('throttle:ai-generate')
+            ->name('store');
 
         Route::get('/{type}/{material}', [MaterialController::class, 'show'])
             ->whereIn('type', ['materi', 'ai'])
@@ -110,12 +118,15 @@ Route::middleware(['auth', 'active'])->group(function () {
             ->name('progress');
         Route::post('/{type}/{material}/ringkasan', [MaterialActionController::class, 'summarize'])
             ->whereIn('type', ['materi', 'ai'])
+            ->middleware('throttle:ai-generate')
             ->name('summary');
         Route::post('/{type}/{material}/tanya', [MaterialActionController::class, 'ask'])
             ->whereIn('type', ['materi', 'ai'])
+            ->middleware('throttle:ai-assist')
             ->name('ask');
         Route::post('/{type}/{material}/kuis', [MaterialActionController::class, 'quiz'])
             ->whereIn('type', ['materi', 'ai'])
+            ->middleware('throttle:ai-generate')
             ->name('quiz');
         Route::post('/{type}/{material}/planner', [MaterialActionController::class, 'addToPlanner'])
             ->whereIn('type', ['materi', 'ai'])
@@ -133,6 +144,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/messages', [AiAssistantController::class, 'send'])
             ->middleware('throttle:20,1')
             ->name('messages.send');
+        Route::post('/messages/stream', [AiAssistantController::class, 'streamSend'])
+            ->middleware('throttle:20,1')
+            ->name('messages.stream');
     });
 
     Route::get('/study-analytics', [StudyAnalyticsController::class, 'index'])->name('study-analytics');
@@ -140,7 +154,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Rangkuman AI — hanya rangkuman milik pengguna yang sedang login.
     Route::prefix('rangkuman')->name('summaries.')->group(function () {
         Route::get('/', [AiSummaryController::class, 'index'])->name('index');
-        Route::post('/', [AiSummaryController::class, 'store'])->name('store');
+        Route::post('/', [AiSummaryController::class, 'store'])
+            ->middleware('throttle:ai-generate')
+            ->name('store');
         Route::get('/{summary}', [AiSummaryController::class, 'show'])->name('show');
         Route::delete('/{summary}', [AiSummaryController::class, 'destroy'])->name('destroy');
         Route::get('/{summary}/unduh', [AiSummaryController::class, 'download'])->name('download');
@@ -211,6 +227,22 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
         Route::get('/inbox', [AdminWhatsAppController::class, 'inbox'])->name('inbox');
         Route::get('/inbox/{conversation}', [AdminWhatsAppController::class, 'conversation'])->name('conversation');
         Route::get('/pengaturan', [AdminWhatsAppController::class, 'settings'])->name('settings');
+    });
+
+    // AI Assistant — Knowledge Base, pengaturan, dan riwayat percakapan.
+    Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
+        Route::get('/pengetahuan', [AdminKnowledgeBaseController::class, 'index'])->name('knowledge.index');
+        Route::get('/pengetahuan/create', [AdminKnowledgeBaseController::class, 'create'])->name('knowledge.create');
+        Route::post('/pengetahuan', [AdminKnowledgeBaseController::class, 'store'])->name('knowledge.store');
+        Route::get('/pengetahuan/{entry}/edit', [AdminKnowledgeBaseController::class, 'edit'])->name('knowledge.edit');
+        Route::put('/pengetahuan/{entry}', [AdminKnowledgeBaseController::class, 'update'])->name('knowledge.update');
+        Route::delete('/pengetahuan/{entry}', [AdminKnowledgeBaseController::class, 'destroy'])->name('knowledge.destroy');
+
+        Route::get('/pengaturan', [AdminAiAssistantSettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('/pengaturan', [AdminAiAssistantSettingsController::class, 'update'])->name('settings.update');
+
+        Route::get('/percakapan', [AdminAiConversationController::class, 'index'])->name('conversations.index');
+        Route::get('/percakapan/{conversation}', [AdminAiConversationController::class, 'show'])->name('conversations.show');
     });
 
     Route::get('/akun', [AdminAccountController::class, 'edit'])->name('account.edit');

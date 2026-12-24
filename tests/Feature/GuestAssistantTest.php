@@ -130,6 +130,18 @@ class GuestAssistantTest extends TestCase
             ->assertJsonMissingPath('reply');
     }
 
+    public function test_an_answer_with_only_internal_markers_is_reported_as_unavailable(): void
+    {
+        $this->fakeGemini('[[keyakinan:95]]');
+
+        $this->postJson('/guest-assistant/messages', [
+            'message' => 'Apa itu EduMindAI?',
+        ])
+            ->assertStatus(503)
+            ->assertJsonPath('retryable', true)
+            ->assertJsonMissingPath('reply');
+    }
+
     public function test_an_unconfigured_assistant_returns_a_friendly_error_without_calling_gemini(): void
     {
         config(['services.gemini.key' => null]);

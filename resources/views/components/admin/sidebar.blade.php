@@ -11,6 +11,14 @@
             ],
         ],
         [
+            'label' => 'AI Assistant',
+            'items' => [
+                ['label' => 'Knowledge Base', 'icon' => 'database', 'href' => route('admin.ai-assistant.knowledge.index'), 'active' => request()->routeIs('admin.ai-assistant.knowledge.*'), 'title' => 'Sumber pengetahuan AI'],
+                ['label' => 'Pengaturan AI', 'icon' => 'bot', 'href' => route('admin.ai-assistant.settings.edit'), 'active' => request()->routeIs('admin.ai-assistant.settings.*'), 'title' => 'Status AI, admin, dan eskalasi'],
+                ['label' => 'Riwayat AI', 'icon' => 'messages-square', 'href' => route('admin.ai-assistant.conversations.index'), 'active' => request()->routeIs('admin.ai-assistant.conversations.*'), 'title' => 'Riwayat percakapan AI Assistant'],
+            ],
+        ],
+        [
             'label' => 'WhatsApp CS',
             'items' => [
                 ['label' => 'Dashboard CS', 'icon' => 'headset', 'href' => route('admin.whatsapp.dashboard'), 'active' => request()->routeIs('admin.whatsapp.dashboard'), 'title' => 'Ringkasan layanan pelanggan WhatsApp'],

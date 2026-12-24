@@ -52,12 +52,13 @@ class AppVersion
      */
     private static function detect(): array
     {
-        $fromEnv = env('APP_VERSION');
+        // Baca lewat config (bukan env langsung) agar tetap benar saat config di-cache.
+        $fromEnv = config('app.version');
 
         if (is_string($fromEnv) && trim($fromEnv) !== '') {
             return [
                 'version' => trim($fromEnv),
-                'build' => (int) env('APP_BUILD', 0),
+                'build' => (int) config('app.build', 0),
                 'commit' => null,
                 'released_at' => null,
             ];

@@ -32,7 +32,9 @@ class WhatsAppInboxApiController extends Controller
             ->orderByDesc('last_message_at')
             ->orderByDesc('id');
 
-        if (array_key_exists($status, WhatsappConversation::STATUSES)) {
+        // Filter menerima status lama (mis. "bot") agar riwayat tetap bisa
+        // disaring, sedangkan perubahan status tetap dibatasi ke STATUSES.
+        if (array_key_exists($status, WhatsappConversation::STATUS_LABELS)) {
             $query->where('status', $status);
         }
 

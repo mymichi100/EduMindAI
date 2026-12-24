@@ -65,6 +65,12 @@ class QuestionController extends Controller
     {
         abort_unless($question->quiz_id === $quiz->id, 404);
 
+        if (QuizAnswer::where('question_id', $question->id)->exists()) {
+            return back()->withErrors([
+                'question' => 'Soal ini sudah dijawab pengguna dan tidak dapat diubah agar riwayat latihan tetap utuh.',
+            ]);
+        }
+
         $data = $request->validated();
 
         DB::transaction(function () use ($question, $data): void {

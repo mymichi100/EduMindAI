@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Question;
 use App\Models\Quiz;
+use App\Models\QuizAnswer;
 use App\Models\QuizAttempt;
 use App\Models\QuizSubject;
 use App\Models\QuizTopic;
@@ -54,15 +55,35 @@ class MaterialQuizService
                 ],
             );
 
-            if ($quiz->questions()->count() < min(5, $count)) {
-                $quiz->questions()->delete();
+            $needed = min(5, $count);
+            $existingQuestions = $quiz->questions()->get(['id', 'position']);
 
-                foreach (array_values($questions) as $position => $item) {
+            if ($existingQuestions->count() < $needed) {
+                $answeredQuestionIds = $existingQuestions->isEmpty()
+                    ? collect()
+                    : QuizAnswer::query()
+                        ->whereIn('question_id', $existingQuestions->pluck('id'))
+                        ->distinct()
+                        ->pluck('question_id');
+
+                $deletableIds = $existingQuestions->pluck('id')->diff($answeredQuestionIds);
+
+                // Riwayat jawaban pengguna mengikat soal lewat foreign key cascade,
+                // jadi soal yang sudah pernah dijawab tidak boleh dihapus.
+                if ($deletableIds->isNotEmpty()) {
+                    $quiz->questions()->whereIn('id', $deletableIds)->delete();
+                }
+
+                $remaining = $existingQuestions->count() - $deletableIds->count();
+                $toCreate = max(0, $needed - $remaining);
+                $nextPosition = $remaining > 0 ? ((int) $quiz->questions()->max('position') + 1) : 0;
+
+                foreach (array_slice(array_values($questions), 0, $toCreate) as $offset => $item) {
                     $question = $quiz->questions()->create([
                         'type' => Question::TYPE_MULTIPLE_CHOICE,
                         'body' => $item['question'],
                         'explanation' => $item['explanation'] ?: null,
-                        'position' => $position,
+                        'position' => $nextPosition + $offset,
                     ]);
 
                     foreach ($item['options'] as $index => $option) {
@@ -76,7 +97,9 @@ class MaterialQuizService
                 }
             }
 
-            return $this->grader->start($user, $quiz, min($count, $quiz->questions()->count()), false);
+            $available = $quiz->questions()->where('type', Question::TYPE_MULTIPLE_CHOICE)->count();
+
+            return $this->grader->start($user, $quiz, min($count, $available), false);
         });
     }
 }

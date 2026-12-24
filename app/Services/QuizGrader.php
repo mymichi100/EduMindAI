@@ -7,6 +7,7 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Membuat latihan, menilai jawaban, dan menangani batas waktu — semuanya di backend.
@@ -16,12 +17,6 @@ class QuizGrader
     public function start(User $user, Quiz $quiz, int $questionCount, bool $timed): QuizAttempt
     {
         return DB::transaction(function () use ($user, $quiz, $questionCount, $timed): QuizAttempt {
-            // Latihan yang belum selesai dihapus agar tidak menumpuk dan tidak bisa
-            // diselesaikan dua kali.
-            $user->quizAttempts()
-                ->where('status', QuizAttempt::STATUS_IN_PROGRESS)
-                ->delete();
-
             // Soal esai disimpan di bank soal admin tanpa kunci pilihan ganda,
             // sehingga latihan otomatis hanya memakai soal pilihan ganda.
             $questionIds = $quiz->questions()
@@ -29,6 +24,18 @@ class QuizGrader
                 ->inRandomOrder()
                 ->limit($questionCount)
                 ->pluck('id');
+
+            if ($questionIds->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'quiz_id' => 'Latihan ini belum memiliki soal pilihan ganda yang bisa dikerjakan.',
+                ]);
+            }
+
+            // Latihan yang belum selesai dihapus agar tidak menumpuk dan tidak bisa
+            // diselesaikan dua kali.
+            $user->quizAttempts()
+                ->where('status', QuizAttempt::STATUS_IN_PROGRESS)
+                ->delete();
 
             $attempt = $user->quizAttempts()->create([
                 'quiz_id' => $quiz->id,

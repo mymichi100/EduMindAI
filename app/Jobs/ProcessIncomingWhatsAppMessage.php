@@ -2,11 +2,16 @@
 
 namespace App\Jobs;
 
+use App\Exceptions\AiServiceException;
 use App\Models\WhatsappContact;
 use App\Models\WhatsappConversation;
 use App\Models\WhatsappMessage;
 use App\Models\WhatsappWebhookEvent;
+use App\Services\WhatsApp\CustomerServiceResponder;
 use App\Services\WhatsApp\WhatsAppAutoReply;
+use App\Services\WhatsApp\WhatsAppFormatter;
+use App\Services\WhatsApp\WhatsAppMessenger;
+use App\Support\AiAssistantSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -20,10 +25,9 @@ use Throwable;
 
 /**
  * Pipeline pesan masuk: simpan kontak/percakapan/pesan secara idempoten,
- * perbarui jendela 24 jam, lalu kirim auto-reply sederhana satu kali.
- *
- * Gemini tidak dipanggil dari jalur WhatsApp ini. Semua pesan pelanggan
- * diteruskan ke antrean admin di dashboard CS.
+ * perbarui jendela 24 jam, lalu jawab dengan Gemini berdasarkan Knowledge Base
+ * EduMindAI. Bila AI tidak yakin atau pelanggan meminta manusia, percakapan
+ * dialihkan ke admin (status menunggu_admin) dan ditandai untuk inbox CS.
  */
 class ProcessIncomingWhatsAppMessage implements ShouldBeUnique, ShouldQueue
 {
@@ -47,8 +51,14 @@ class ProcessIncomingWhatsAppMessage implements ShouldBeUnique, ShouldQueue
         return 'whatsapp-in-'.$this->message['wamid'];
     }
 
-    public function handle(WhatsAppAutoReply $autoReply): void
-    {
+    public function handle(
+        WhatsAppFormatter $formatter,
+        WhatsAppMessenger $messenger,
+        CustomerServiceResponder $responder,
+        ?WhatsAppAutoReply $autoReply = null,
+    ): void {
+        $autoReply ??= app(WhatsAppAutoReply::class);
+
         $event = WhatsappWebhookEvent::query()->find($this->eventId);
 
         if ($event === null) {
@@ -122,11 +132,136 @@ class ProcessIncomingWhatsAppMessage implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        // Auto-reply sederhana (tanpa Gemini). Service memakai penanda
-        // auto_replied_at agar hanya terkirim sekali per sesi percakapan.
-        $autoReply->sendOnce($conversation);
+        $this->reply($conversation, $contact, $messenger, $responder, $autoReply);
 
         $event->forceFill(['processed_at' => now(), 'error' => null])->save();
+    }
+
+    private function reply(
+        WhatsappConversation $conversation,
+        WhatsappContact $contact,
+        WhatsAppMessenger $messenger,
+        CustomerServiceResponder $responder,
+        WhatsAppAutoReply $autoReply,
+    ): void {
+        $conversation->refresh();
+
+        // Admin sudah mengambil alih atau percakapan sudah selesai: AI diam.
+        if (in_array($conversation->status, [
+            WhatsappConversation::STATUS_HANDLED,
+            WhatsappConversation::STATUS_CLOSED,
+        ], true)) {
+            Log::info('WhatsApp AI dilewati: percakapan ditangani admin atau selesai.', [
+                'conversation_id' => $conversation->id,
+                'status' => $conversation->status,
+            ]);
+
+            return;
+        }
+
+        // AI nonaktif: pakai auto-reply sederhana yang sudah ada.
+        if (! $responder->aiEnabled()) {
+            $autoReply->sendOnce($conversation);
+
+            return;
+        }
+
+        // Sudah menunggu admin (mis. eskalasi sebelumnya): jangan memaksa AI
+        // menjawab lagi sampai admin mengaktifkan AI kembali.
+        if ($conversation->status === WhatsappConversation::STATUS_WAITING) {
+            Log::info('WhatsApp AI dilewati: percakapan menunggu admin.', [
+                'conversation_id' => $conversation->id,
+            ]);
+
+            return;
+        }
+
+        $type = (string) ($this->message['type'] ?? 'text');
+        $body = trim((string) ($this->message['body'] ?? ''));
+
+        if ($type !== 'text' || $body === '') {
+            $messenger->queue($conversation, CustomerServiceResponder::MEDIA_MESSAGE, WhatsappMessage::SENDER_BOT);
+            $this->escalate($conversation, $messenger, 'Pesan non-teks memerlukan pemeriksaan admin.');
+
+            return;
+        }
+
+        if ($responder->shouldHandoff($body)) {
+            $messenger->queue($conversation, CustomerServiceResponder::HANDOFF_MESSAGE, WhatsappMessage::SENDER_BOT);
+
+            if ($card = $responder->contactCard()) {
+                $messenger->queue($conversation, $card, WhatsappMessage::SENDER_BOT);
+            }
+
+            $this->escalate($conversation, $messenger, 'Pelanggan meminta bantuan admin.');
+
+            return;
+        }
+
+        if ($responder->quotaExceeded($contact)) {
+            $messenger->queue($conversation, CustomerServiceResponder::FALLBACK_MESSAGE, WhatsappMessage::SENDER_BOT);
+            $this->escalate($conversation, $messenger, 'Kuota AI harian/per jam tercapai.');
+
+            return;
+        }
+
+        try {
+            $result = $responder->respond($conversation);
+        } catch (AiServiceException $exception) {
+            Log::warning('WhatsApp AI gagal menjawab, dialihkan ke admin.', [
+                'conversation_id' => $conversation->id,
+                'error' => $exception->getMessage(),
+            ]);
+
+            $messenger->queue($conversation, CustomerServiceResponder::FALLBACK_MESSAGE, WhatsappMessage::SENDER_BOT);
+            $this->escalate($conversation, $messenger, 'Layanan AI gagal merespons.');
+
+            return;
+        }
+
+        if ($result['escalated']) {
+            $messenger->queue($conversation, $result['content'], WhatsappMessage::SENDER_BOT);
+            $this->escalate($conversation, $messenger, (string) ($result['reason'] ?? 'AI mengalihkan ke admin.'));
+
+            return;
+        }
+
+        $messenger->queue($conversation, $result['content'], WhatsappMessage::SENDER_BOT);
+
+        $conversation->forceFill([
+            'status' => WhatsappConversation::STATUS_BOT,
+            'handoff_at' => null,
+            'handoff_reason' => null,
+        ])->save();
+
+        $responder->recordReply($contact);
+
+        Log::info('WhatsApp AI menjawab berdasarkan Knowledge Base.', [
+            'conversation_id' => $conversation->id,
+            'confidence' => $result['confidence'],
+        ]);
+    }
+
+    /**
+     * Tandai percakapan menunggu admin dan simpan alasan pengalihan agar
+     * terlihat di inbox CS.
+     */
+    private function escalate(
+        WhatsappConversation $conversation,
+        WhatsAppMessenger $messenger,
+        string $reason,
+    ): void {
+        $conversation->forceFill([
+            'status' => WhatsappConversation::STATUS_WAITING,
+            'handoff_at' => now(),
+            'handoff_reason' => mb_substr($reason, 0, 255),
+            'assigned_admin_id' => null,
+        ])->save();
+
+        $messenger->recordSystemNote(
+            $conversation,
+            'Percakapan dialihkan ke admin: '.$reason,
+        );
     }
 
     /**
@@ -157,26 +292,29 @@ class ProcessIncomingWhatsAppMessage implements ShouldBeUnique, ShouldQueue
                 'opted_in_at' => $contact->opted_in_at ?? $now,
             ])->save();
 
+            $aiActive = AiAssistantSettings::enabled();
+
             $conversation = WhatsappConversation::query()->firstOrCreate(
                 ['contact_id' => $contact->id],
                 [
-                    'status' => WhatsappConversation::STATUS_WAITING,
+                    'status' => $aiActive
+                        ? WhatsappConversation::STATUS_BOT
+                        : WhatsappConversation::STATUS_WAITING,
                     'last_message_at' => $now,
                 ],
             );
 
             // Pesan baru dari pelanggan membuka kembali percakapan yang sudah
-            // ditutup sebagai sesi baru, sehingga auto-reply boleh dikirim lagi.
+            // ditutup sebagai sesi baru.
             if ($conversation->status === WhatsappConversation::STATUS_CLOSED) {
-                $conversation->status = WhatsappConversation::STATUS_WAITING;
+                $conversation->status = $aiActive
+                    ? WhatsappConversation::STATUS_BOT
+                    : WhatsappConversation::STATUS_WAITING;
                 $conversation->assigned_admin_id = null;
                 $conversation->unread_for_admin = 0;
                 $conversation->auto_replied_at = null;
-            }
-
-            // Status lama dari masa AI Gemini dipetakan ke antrean admin.
-            if ($conversation->status === WhatsappConversation::STATUS_BOT) {
-                $conversation->status = WhatsappConversation::STATUS_WAITING;
+                $conversation->handoff_at = null;
+                $conversation->handoff_reason = null;
             }
 
             $body = trim((string) $payload['body']);

@@ -222,7 +222,9 @@ class StudyPlannerController extends Controller
      */
     private function resolveSelectedDate(mixed $value, Carbon $monthStart, Collection $schedulesByDate): Carbon
     {
-        if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+        if (is_string($value)
+            && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $matches)
+            && checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])) {
             return Carbon::createFromFormat('Y-m-d', $value)->startOfDay();
         }
 

@@ -35,6 +35,17 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+    public function test_unknown_email_gets_the_same_neutral_response_without_sending_mail(): void
+    {
+        Notification::fake();
+
+        $response = $this->post('/forgot-password', ['email' => 'tidak-terdaftar@example.com']);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertSessionHas('status');
+        Notification::assertNothingSent();
+    }
+
     public function test_password_can_be_reset_with_a_valid_token(): void
     {
         $user = User::factory()->create(['password' => 'OldPassword123']);

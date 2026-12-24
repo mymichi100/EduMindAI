@@ -35,6 +35,10 @@
         <div class="{{ $card }} space-y-4 lg:col-span-2">
             <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Pertanyaan') }}</h3>
 
+            @error('question')
+                <p class="rounded-xl border border-rose-400/25 bg-rose-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-rose-200">{{ $message }}</p>
+            @enderror
+
             <div>
                 <label for="type" class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
                     {{ __('Jenis soal') }} <span class="text-rose-300" aria-hidden="true">*</span>

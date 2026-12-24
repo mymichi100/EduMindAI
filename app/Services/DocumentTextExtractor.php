@@ -10,6 +10,12 @@ use Throwable;
 class DocumentTextExtractor
 {
     /**
+     * Batas teks yang diekstrak agar file besar tidak memicu prompt raksasa.
+     * Sama dengan batas input materi teks di StoreAiSummaryRequest.
+     */
+    private const MAX_CHARACTERS = 50000;
+
+    /**
      * Ambil teks dari file PDF atau TXT yang diunggah.
      *
      * @throws AiServiceException bila isi dokumen tidak bisa dibaca.
@@ -33,7 +39,7 @@ class DocumentTextExtractor
             );
         }
 
-        return $text;
+        return mb_substr($text, 0, self::MAX_CHARACTERS);
     }
 
     private function fromPdf(UploadedFile $file): string

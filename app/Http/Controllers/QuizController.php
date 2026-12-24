@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StartQuizRequest;
+use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\QuizSubject;
@@ -113,9 +114,9 @@ class QuizController extends Controller
     {
         $quizzes = Quiz::query()
             ->where('is_active', true)
-            ->whereHas('questions')
+            ->whereHas('questions', fn ($query) => $query->where('type', Question::TYPE_MULTIPLE_CHOICE))
             ->with('topic')
-            ->withCount('questions')
+            ->withCount(['questions as questions_count' => fn ($query) => $query->where('type', Question::TYPE_MULTIPLE_CHOICE)])
             ->get();
 
         return QuizSubject::query()

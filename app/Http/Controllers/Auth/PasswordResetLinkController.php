@@ -34,15 +34,13 @@ class PasswordResetLinkController extends Controller
                 ->withErrors(['email' => 'Tautan reset password gagal dikirim. Coba lagi beberapa saat lagi.']);
         }
 
-        if ($status === Password::RESET_LINK_SENT) {
-            return back()->with(
-                'status',
-                'Tautan reset password telah dikirim ke emailmu. Silakan periksa kotak masuk.'
-            );
-        }
-
+        // Pesan yang sama untuk email terdaftar maupun tidak, agar halaman ini
+        // tidak dapat dipakai untuk menebak email yang terdaftar.
         return back()
             ->withInput($request->only('email'))
-            ->withErrors(['email' => 'Email tersebut tidak terdaftar dalam sistem kami.']);
+            ->with(
+                'status',
+                'Jika email tersebut terdaftar, tautan reset password telah dikirim. Silakan periksa kotak masuk dan folder spam.'
+            );
     }
 }

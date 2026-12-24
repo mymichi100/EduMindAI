@@ -93,16 +93,18 @@
                     {{ __('Lihat Pembahasan') }}
                 </a>
 
-                <form method="POST" action="{{ route('quiz.store') }}">
-                    @csrf
-                    <input type="hidden" name="quiz_id" value="{{ $attempt->quiz_id }}">
-                    <input type="hidden" name="question_count" value="{{ $attempt->question_count }}">
-                    <input type="hidden" name="mode" value="{{ $attempt->isTimed() ? 'timed' : 'untimed' }}">
-                    <button type="submit" class="{{ $secondary }} w-full">
-                        <i data-lucide="rotate-ccw" class="size-4"></i>
-                        {{ __('Ulangi Latihan') }}
-                    </button>
-                </form>
+                @if (in_array($attempt->question_count, \App\Models\QuizAttempt::QUESTION_COUNTS, true))
+                    <form method="POST" action="{{ route('quiz.store') }}">
+                        @csrf
+                        <input type="hidden" name="quiz_id" value="{{ $attempt->quiz_id }}">
+                        <input type="hidden" name="question_count" value="{{ $attempt->question_count }}">
+                        <input type="hidden" name="mode" value="{{ $attempt->isTimed() ? 'timed' : 'untimed' }}">
+                        <button type="submit" class="{{ $secondary }} w-full">
+                            <i data-lucide="rotate-ccw" class="size-4"></i>
+                            {{ __('Ulangi Latihan') }}
+                        </button>
+                    </form>
+                @endif
 
                 <a href="{{ route('quiz.history') }}" class="{{ $secondary }}">
                     <i data-lucide="history" class="size-4"></i>

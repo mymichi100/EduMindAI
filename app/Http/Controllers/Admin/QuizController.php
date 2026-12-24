@@ -24,6 +24,9 @@ class QuizController extends Controller
             'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
         ]);
 
+        $search = (string) ($validated['search'] ?? '');
+        $term = '%'.addcslashes($search, '%_\\').'%';
+
         $quizzes = Quiz::query()
             ->with(['subject', 'topic'])
             ->withCount([
@@ -31,10 +34,10 @@ class QuizController extends Controller
                 'questions as essay_questions_count' => fn ($query) => $query->where('type', Question::TYPE_ESSAY),
                 'questions as multiple_choice_questions_count' => fn ($query) => $query->where('type', Question::TYPE_MULTIPLE_CHOICE),
             ])
-            ->when($validated['search'] ?? null, fn ($query, $search) => $query
+            ->when($search !== '', fn ($query) => $query
                 ->where(fn ($inner) => $inner
-                    ->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")))
+                    ->where('title', 'like', $term)
+                    ->orWhere('description', 'like', $term)))
             ->when($validated['subject'] ?? null, fn ($query, $subject) => $query->where('quiz_subject_id', $subject))
             ->when($validated['difficulty'] ?? null, fn ($query, $difficulty) => $query->where('difficulty', $difficulty))
             ->when($validated['status'] ?? null, fn ($query, $status) => $query->where('is_active', $status === 'aktif'))

@@ -39,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('whatsapp-admin', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('whatsapp-reply', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
 
+        // Fitur AI yang memanggil Gemini: batasi per pengguna agar kuota aman.
+        RateLimiter::for('ai-generate', fn (Request $request) => Limit::perMinute(6)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('ai-assist', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
+
         ResetPassword::toMailUsing(
             fn ($notifiable, string $token): MailMessage => (new ResetPasswordNotification($token))->toMail($notifiable)
         );

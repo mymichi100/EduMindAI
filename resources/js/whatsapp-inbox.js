@@ -162,13 +162,11 @@ export function whatsappInbox(config = {}) {
             const body = this.draft.trim();
 
             if (body === '' || this.sending || !this.routes.reply) {
-                console.error('whatsappInbox.send: body empty, sending, or no reply route');
                 return;
             }
 
             this.sending = true;
             this.error = '';
-            console.log('whatsappInbox.send: started', { body, route: this.routes.reply });
 
             try {
                 const response = await this.request(this.routes.reply, 'POST', { body });
@@ -209,7 +207,6 @@ export function whatsappInbox(config = {}) {
                 }
             } finally {
                 this.sending = false;
-                console.log('whatsappInbox.send: finished');
             }
         },
 

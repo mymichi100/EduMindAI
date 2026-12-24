@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use Illuminate\Foundation\Http\FormRequest;
@@ -38,15 +39,18 @@ class StartQuizRequest extends FormRequest
                     return;
                 }
 
-                $quiz = Quiz::query()->whereKey($this->integer('quiz_id'))->where('is_active', true)->first();
+                $quiz = Quiz::query()->find($this->integer('quiz_id'));
+                $canRepeat = $quiz !== null
+                    && $this->user() !== null
+                    && $quiz->attempts()->where('user_id', $this->user()->id)->exists();
 
-                if ($quiz === null) {
+                if ($quiz === null || (! $quiz->is_active && ! $canRepeat)) {
                     $validator->errors()->add('quiz_id', 'Latihan yang dipilih tidak tersedia.');
 
                     return;
                 }
 
-                $available = $quiz->questions()->count();
+                $available = $quiz->questions()->where('type', Question::TYPE_MULTIPLE_CHOICE)->count();
 
                 if ($available < $this->integer('question_count')) {
                     $validator->errors()->add(

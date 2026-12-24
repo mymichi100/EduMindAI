@@ -33,12 +33,19 @@ return [
     */
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash'),
+        // Model utama Mindy. Default flash-lite: terukur lebih cepat dan lebih
+        // tersedia untuk tanya-jawab belajar; model lebih besar bisa dipilih
+        // lewat GEMINI_MODEL bila kualitas lebih diprioritaskan.
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+        // Model cadangan saat model utama sibuk (429/5xx/timeout).
+        'fallback_model' => env('GEMINI_FALLBACK_MODEL', 'gemini-3.1-flash-lite'),
         // Model ringan untuk chatbot publik di halaman Login/Register: lebih cepat
         // dan tetap memakai kunci serta base URL yang sama.
         'guest_model' => env('GEMINI_GUEST_MODEL', 'gemini-3.5-flash-lite'),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com'),
         'timeout' => (int) env('GEMINI_TIMEOUT', 45),
+        // Lama model sibuk dilewati sebelum dicoba lagi (detik).
+        'cooldown' => (int) env('GEMINI_MODEL_COOLDOWN', 120),
     ],
 
     /*

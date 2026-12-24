@@ -36,6 +36,10 @@ class ActivityLog extends Model
         'whatsapp.takeover' => 'Mengambil alih percakapan WhatsApp',
         'whatsapp.mode' => 'Mengubah mode percakapan WhatsApp',
         'whatsapp.status' => 'Mengubah status percakapan WhatsApp',
+        'ai.settings.updated' => 'Memperbarui pengaturan AI Assistant',
+        'ai.knowledge.created' => 'Menambah pengetahuan AI',
+        'ai.knowledge.updated' => 'Memperbarui pengetahuan AI',
+        'ai.knowledge.deleted' => 'Menghapus pengetahuan AI',
     ];
 
     /**

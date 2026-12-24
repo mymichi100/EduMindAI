@@ -43,14 +43,16 @@ class MaterialController extends Controller
         $progress = $user->materialProgress()->get()->keyBy(fn (MaterialProgress $item): string => $item->material_type.':'.$item->material_id);
         $favorites = $user->materialFavorites()->get()->keyBy(fn (MaterialFavorite $item): string => $item->material_type.':'.$item->material_id);
 
+        $term = '%'.addcslashes($search, '%_\\').'%';
+
         $officialQuery = LearningMaterial::query()
             ->with('subject')
             ->where('status', LearningMaterial::STATUS_PUBLISHED)
             ->when($search !== '', fn (Builder $query) => $query->where(
                 fn (Builder $inner) => $inner
-                    ->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhere('category', 'like', "%{$search}%"),
+                    ->where('title', 'like', $term)
+                    ->orWhere('description', 'like', $term)
+                    ->orWhere('category', 'like', $term),
             ))
             ->when($category, fn (Builder $query) => $query->where('category', $category->name))
             ->when($filters['jenjang'] ?? null, fn (Builder $query, string $level) => $query->where('grade_level', $level));
@@ -59,9 +61,9 @@ class MaterialController extends Controller
             ->with('category')
             ->when($search !== '', fn (Builder $query) => $query->where(
                 fn (Builder $inner) => $inner
-                    ->where('title', 'like', "%{$search}%")
-                    ->orWhere('topic', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%"),
+                    ->where('title', 'like', $term)
+                    ->orWhere('topic', 'like', $term)
+                    ->orWhere('description', 'like', $term),
             ))
             ->when($category, fn (Builder $query) => $query->where('material_category_id', $category->id))
             ->when($filters['jenjang'] ?? null, fn (Builder $query, string $level) => $query->where('grade_level', $level))

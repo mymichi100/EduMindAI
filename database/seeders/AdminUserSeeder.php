@@ -31,15 +31,22 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
+        $initialPassword = (string) env('ADMIN_INITIAL_PASSWORD', '');
+        $usingDefault = trim($initialPassword) === '';
+
         User::create([
             'name' => self::ADMIN_NAME,
             'email' => self::ADMIN_EMAIL,
-            'password' => Hash::make(env('ADMIN_INITIAL_PASSWORD', self::DEFAULT_PASSWORD)),
+            'password' => Hash::make($usingDefault ? self::DEFAULT_PASSWORD : $initialPassword),
             'role' => User::ROLE_ADMIN,
             'status' => User::STATUS_ACTIVE,
             'email_verified_at' => now(),
         ]);
 
         $this->command?->info('Akun admin dibuat: '.self::ADMIN_EMAIL);
+
+        if ($usingDefault) {
+            $this->command?->warn('Password admin awal masih default. Segera ganti password setelah login pertama.');
+        }
     }
 }

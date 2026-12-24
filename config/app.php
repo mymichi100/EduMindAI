@@ -23,6 +23,12 @@ return [
     'version' => env('APP_VERSION'),
 
     /*
+    | Nilai build manual (versionCode Android) bila APP_VERSION diisi manual.
+    */
+
+    'build' => (int) env('APP_BUILD', 0),
+
+    /*
     | URL unduhan APK terbaru, dipakai endpoint /app/version untuk memberi tahu
     | perangkat Android tempat mengambil pembaruan.
     */

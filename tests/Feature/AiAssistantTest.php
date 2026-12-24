@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
+use App\Support\AiAssistantSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -166,6 +167,40 @@ class AiAssistantTest extends TestCase
 
         // Konteks yang dikirim tidak berisi jawaban lama.
         Http::assertSent(fn (Request $request): bool => collect($request['contents'])->pluck('role')->all() === ['user']);
+    }
+
+    public function test_regenerate_is_rejected_when_the_admin_disabled_the_ai(): void
+    {
+        $this->fakeGemini();
+        AiAssistantSettings::update([AiAssistantSettings::AI_ENABLED => false]);
+
+        $user = User::factory()->create();
+        $conversation = $user->conversations()->create(['title' => 'Latihan']);
+        $conversation->messages()->create(['role' => Message::ROLE_USER, 'content' => 'Jelaskan gaya gesek.']);
+        $conversation->messages()->create(['role' => Message::ROLE_ASSISTANT, 'content' => 'Jawaban lama.']);
+
+        $this->actingAs($user)
+            ->postJson('/ai-assistant/conversations/'.$conversation->id.'/regenerate')
+            ->assertStatus(503)
+            ->assertJsonPath('retryable', false);
+
+        Http::assertNothingSent();
+        $this->assertSame('Jawaban lama.', $conversation->messages()->latest('id')->value('content'));
+    }
+
+    public function test_an_answer_with_only_internal_markers_is_reported_as_a_failure(): void
+    {
+        $this->fakeGemini('[[keyakinan:90]]');
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson('/ai-assistant/messages', [
+            'message' => 'Apa itu gaya gesek?',
+        ])
+            ->assertStatus(503)
+            ->assertJsonMissingPath('assistant_message');
+
+        $this->assertDatabaseCount('messages', 1);
+        $this->assertDatabaseHas('messages', ['role' => Message::ROLE_USER]);
     }
 
     public function test_deleting_a_conversation_removes_its_messages(): void

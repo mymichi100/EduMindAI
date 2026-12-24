@@ -23,11 +23,14 @@ class UserController extends Controller
             'status' => ['nullable', Rule::in(array_keys(User::STATUSES))],
         ]);
 
+        $search = (string) ($validated['search'] ?? '');
+        $term = '%'.addcslashes($search, '%_\\').'%';
+
         $users = User::query()
-            ->when($validated['search'] ?? null, fn ($query, $search) => $query
+            ->when($search !== '', fn ($query) => $query
                 ->where(fn ($inner) => $inner
-                    ->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")))
+                    ->where('name', 'like', $term)
+                    ->orWhere('email', 'like', $term)))
             ->when($validated['role'] ?? null, fn ($query, $role) => $query->where('role', $role))
             ->when($validated['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->latest()

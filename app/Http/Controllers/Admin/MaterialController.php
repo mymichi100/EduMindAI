@@ -24,13 +24,16 @@ class MaterialController extends Controller
             'status' => ['nullable', Rule::in(array_keys(LearningMaterial::STATUSES))],
         ]);
 
+        $search = (string) ($validated['search'] ?? '');
+        $term = '%'.addcslashes($search, '%_\\').'%';
+
         $materials = LearningMaterial::query()
             ->with(['subject', 'author'])
-            ->when($validated['search'] ?? null, fn ($query, $search) => $query
+            ->when($search !== '', fn ($query) => $query
                 ->where(fn ($inner) => $inner
-                    ->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhere('category', 'like', "%{$search}%")))
+                    ->where('title', 'like', $term)
+                    ->orWhere('description', 'like', $term)
+                    ->orWhere('category', 'like', $term)))
             ->when($validated['subject'] ?? null, fn ($query, $subject) => $query->where('quiz_subject_id', $subject))
             ->when($validated['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->latest()

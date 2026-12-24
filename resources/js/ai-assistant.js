@@ -14,6 +14,10 @@ export function aiAssistant(config = {}) {
         loadingConversation: false,
         error: '',
         retryable: false,
+        streamingId: null,
+        streamStarted: false,
+        streamTimer: null,
+        controller: null,
         atBottom: true,
         copiedId: null,
         historyOpen: false,
@@ -152,7 +156,7 @@ export function aiAssistant(config = {}) {
         async openConversation(id) {
             this.historyOpen = false;
 
-            if (this.sending || this.loadingConversation || this.activeId === id) {
+            if (this.sending || this.regenerating || this.loadingConversation || this.activeId === id) {
                 return;
             }
 
@@ -186,7 +190,7 @@ export function aiAssistant(config = {}) {
         },
 
         newChat() {
-            if (this.sending) {
+            if (this.sending || this.regenerating) {
                 return;
             }
 
@@ -238,6 +242,9 @@ export function aiAssistant(config = {}) {
             this.error = '';
             this.retryable = false;
             this.sending = true;
+            this.streamStarted = false;
+            this.streamingId = null;
+            this.controller = new AbortController();
             this.$nextTick(() => {
                 this.resetInputHeight();
                 if (stickToBottom) {
@@ -247,34 +254,305 @@ export function aiAssistant(config = {}) {
             });
 
             try {
-                const response = await fetch(this.routes.send, {
-                    method: 'POST',
-                    headers: this.headers(true),
-                    body: JSON.stringify({ conversation_id: this.activeId, message: text }),
-                });
-                const data = await response.json().catch(() => ({}));
-
-                if (!response.ok) {
-                    this.handleSendFailure(response.status, data, outgoing, text);
-                    return;
-                }
-
-                this.activeId = data.conversation.id;
-                this.activeTitle = data.conversation.title;
-                this.mergeConversation(data.conversation);
-                this.replaceMessage(outgoing.id, data.user_message);
-                this.messages.push(this.decorate({ ...data.assistant_message, html: '' }));
-                this.updateUrl();
-
-                if (stickToBottom || this.atBottom) {
-                    this.$nextTick(() => this.scrollToBottom(true));
+                if (this.routes.stream && typeof ReadableStream !== 'undefined') {
+                    await this.sendStream(outgoing, text, stickToBottom);
+                } else {
+                    await this.sendJson(outgoing, text, stickToBottom);
                 }
             } catch (error) {
-                this.error = 'Koneksi ke server terputus. Muat ulang halaman untuk memeriksa apakah pesanmu sudah tersimpan.';
+                this.cleanupStreamPlaceholder();
+
+                if (error?.name === 'AbortError') {
+                    this.error = 'Jawaban dihentikan. Tekan Coba lagi untuk meminta jawaban baru.';
+                    this.retryable = Boolean(this.activeId);
+                } else {
+                    this.error = 'Koneksi ke server terputus. Muat ulang halaman untuk memeriksa apakah pesanmu sudah tersimpan.';
+                }
             } finally {
+                this.clearStreamTimer();
                 this.sending = false;
+                this.streamStarted = false;
+                this.streamingId = null;
+                this.controller = null;
                 this.$nextTick(() => this.refreshIcons());
             }
+        },
+
+        async sendJson(outgoing, text, stickToBottom) {
+            const response = await fetch(this.routes.send, {
+                method: 'POST',
+                headers: this.headers(true),
+                body: JSON.stringify({ conversation_id: this.activeId, message: text }),
+                signal: this.controller?.signal,
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                this.handleSendFailure(response.status, data, outgoing, text);
+                return;
+            }
+
+            this.activeId = data.conversation.id;
+            this.activeTitle = data.conversation.title;
+            this.mergeConversation(data.conversation);
+            this.replaceMessage(outgoing.id, data.user_message);
+            this.messages.push(this.decorate({ ...data.assistant_message, html: '' }));
+            this.updateUrl();
+
+            if (stickToBottom || this.atBottom) {
+                this.$nextTick(() => this.scrollToBottom(true));
+            }
+        },
+
+        async sendStream(outgoing, text, stickToBottom) {
+            const response = await fetch(this.routes.stream, {
+                method: 'POST',
+                headers: { ...this.headers(true), Accept: 'application/json, text/event-stream' },
+                body: JSON.stringify({ conversation_id: this.activeId, message: text }),
+                signal: this.controller?.signal,
+            });
+
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+                this.handleSendFailure(response.status, data, outgoing, text);
+                return;
+            }
+
+            if (!response.body) {
+                throw new Error('stream-unavailable');
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+            let finished = false;
+            let failed = null;
+
+            while (!finished && !failed) {
+                const { value, done } = await reader.read();
+
+                if (done) {
+                    break;
+                }
+
+                buffer += decoder.decode(value, { stream: true });
+
+                let match;
+
+                while ((match = buffer.match(/\r?\n\r?\n/))) {
+                    const frame = buffer.slice(0, match.index);
+                    buffer = buffer.slice(match.index + match[0].length);
+                    const event = this.parseSseFrame(frame);
+
+                    if (!event) {
+                        continue;
+                    }
+
+                    const payload = event.data ?? {};
+
+                    if (event.name === 'meta') {
+                        this.handleStreamMeta(payload, outgoing);
+                    } else if (event.name === 'delta') {
+                        this.handleStreamDelta(payload.text ?? '');
+                    } else if (event.name === 'done') {
+                        this.handleStreamDone(payload, stickToBottom);
+                        finished = true;
+                        break;
+                    } else if (event.name === 'error') {
+                        failed = payload;
+                        break;
+                    }
+                }
+            }
+
+            if (failed) {
+                this.cleanupStreamPlaceholder();
+                this.activeId = failed.conversation?.id ?? this.activeId;
+                this.activeTitle = failed.conversation?.title ?? this.activeTitle;
+                this.mergeConversation(failed.conversation);
+                this.replaceMessage(outgoing.id, failed.user_message ?? outgoing);
+                this.error = failed.message || 'Layanan AI sedang bermasalah. Coba lagi beberapa saat lagi.';
+                this.retryable = Boolean(failed.retryable);
+                this.updateUrl();
+                return;
+            }
+
+            if (!finished) {
+                this.cleanupStreamPlaceholder();
+                this.error = 'Koneksi ke Mindy terputus sebelum jawaban selesai. Tekan Coba lagi untuk meminta jawaban baru.';
+                this.retryable = Boolean(this.activeId);
+                return;
+            }
+
+            reader.cancel().catch(() => {});
+        },
+
+        parseSseFrame(frame) {
+            if (!frame || !frame.trim()) {
+                return null;
+            }
+
+            let name = 'message';
+            const dataLines = [];
+
+            for (const line of frame.split(/\r?\n/)) {
+                if (line.startsWith('event:')) {
+                    name = line.slice(6).trim();
+                } else if (line.startsWith('data:')) {
+                    dataLines.push(line.slice(5).trim());
+                }
+            }
+
+            try {
+                return { name, data: JSON.parse(dataLines.join('\n') || '{}') };
+            } catch (error) {
+                return null;
+            }
+        },
+
+        handleStreamMeta(payload, outgoing) {
+            if (payload.conversation) {
+                this.activeId = payload.conversation.id;
+                this.activeTitle = payload.conversation.title;
+                this.mergeConversation(payload.conversation);
+                this.updateUrl();
+            }
+
+            if (payload.user_message) {
+                this.replaceMessage(outgoing.id, payload.user_message);
+            }
+        },
+
+        handleStreamDelta(chunk) {
+            if (!chunk) {
+                return;
+            }
+
+            this.ensureStreamPlaceholder();
+            const message = this.messages.find((item) => item.id === this.streamingId);
+
+            if (!message) {
+                return;
+            }
+
+            message.content += chunk;
+            this.streamStarted = true;
+            this.scheduleStreamRender();
+        },
+
+        handleStreamDone(payload, stickToBottom) {
+            this.clearStreamTimer();
+
+            if (this.streamingId !== null) {
+                const message = this.messages.find((item) => item.id === this.streamingId);
+
+                if (message) {
+                    message.html = this.renderMarkdown(message.content);
+                }
+            }
+
+            if (payload.conversation) {
+                this.activeId = payload.conversation.id;
+                this.activeTitle = payload.conversation.title;
+                this.mergeConversation(payload.conversation);
+                this.updateUrl();
+            }
+
+            if (payload.assistant_message) {
+                const finalMessage = this.decorate({ ...payload.assistant_message, html: '' });
+                const index = this.messages.findIndex((item) => item.id === this.streamingId);
+
+                if (index >= 0) {
+                    this.messages.splice(index, 1, finalMessage);
+                } else {
+                    this.messages.push(finalMessage);
+                }
+            }
+
+            this.streamingId = null;
+
+            if (stickToBottom || this.atBottom) {
+                this.$nextTick(() => this.scrollToBottom(true));
+            }
+        },
+
+        ensureStreamPlaceholder() {
+            if (this.streamingId !== null) {
+                return;
+            }
+
+            const placeholder = {
+                id: `stream-${Date.now()}`,
+                role: 'assistant',
+                content: '',
+                time: this.clock(),
+                html: '',
+            };
+
+            this.streamingId = placeholder.id;
+            this.messages.push(placeholder);
+
+            this.$nextTick(() => {
+                if (this.atBottom) {
+                    this.scrollToBottom(false);
+                }
+                this.refreshIcons();
+            });
+        },
+
+        scheduleStreamRender() {
+            if (this.streamTimer) {
+                return;
+            }
+
+            this.streamTimer = window.setTimeout(() => {
+                this.streamTimer = null;
+                this.renderStreamMessage();
+            }, 60);
+        },
+
+        renderStreamMessage() {
+            if (this.streamingId === null) {
+                return;
+            }
+
+            const message = this.messages.find((item) => item.id === this.streamingId);
+
+            if (!message) {
+                return;
+            }
+
+            message.html = this.renderMarkdown(message.content);
+
+            if (this.atBottom) {
+                this.scrollToBottom(false);
+            }
+        },
+
+        clearStreamTimer() {
+            if (this.streamTimer) {
+                window.clearTimeout(this.streamTimer);
+                this.streamTimer = null;
+            }
+        },
+
+        cleanupStreamPlaceholder() {
+            this.clearStreamTimer();
+
+            if (this.streamingId !== null) {
+                this.messages = this.messages.filter((item) => item.id !== this.streamingId);
+                this.streamingId = null;
+            }
+
+            this.streamStarted = false;
+        },
+
+        cancel() {
+            if (!this.sending && !this.regenerating) {
+                return;
+            }
+
+            this.controller?.abort();
         },
 
         handleSendFailure(status, data, outgoing, text) {
@@ -327,12 +605,14 @@ export function aiAssistant(config = {}) {
             this.error = '';
             this.retryable = false;
             this.regenerating = true;
+            this.controller = new AbortController();
             this.$nextTick(() => this.scrollToBottom(true));
 
             try {
                 const response = await fetch(this.routes.regenerate.replace('__ID__', this.activeId), {
                     method: 'POST',
                     headers: this.headers(true),
+                    signal: this.controller.signal,
                 });
                 const data = await response.json().catch(() => ({}));
 
@@ -355,9 +635,15 @@ export function aiAssistant(config = {}) {
                     this.$nextTick(() => this.scrollToBottom(true));
                 }
             } catch (error) {
-                this.error = 'Koneksi ke server terputus. Coba lagi beberapa saat lagi.';
+                if (error?.name === 'AbortError') {
+                    this.error = 'Pembuatan ulang jawaban dihentikan. Tekan Coba lagi untuk meminta jawaban baru.';
+                    this.retryable = Boolean(this.activeId);
+                } else {
+                    this.error = 'Koneksi ke server terputus. Coba lagi beberapa saat lagi.';
+                }
             } finally {
                 this.regenerating = false;
+                this.controller = null;
                 this.$nextTick(() => this.refreshIcons());
             }
         },

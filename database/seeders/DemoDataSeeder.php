@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\StudyGoal;
-use App\Models\StudyProgress;
-use App\Models\StudySchedule;
 use App\Models\StudySession;
 use App\Models\StudyTask;
 use App\Models\User;

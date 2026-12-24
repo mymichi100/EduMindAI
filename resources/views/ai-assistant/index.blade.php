@@ -14,6 +14,7 @@
         'routes' => [
             'page' => route('ai-assistant.index'),
             'send' => route('ai-assistant.messages.send'),
+            'stream' => route('ai-assistant.messages.stream'),
             'show' => route('ai-assistant.conversations.show', ['conversation' => '__ID__']),
             'destroy' => route('ai-assistant.conversations.destroy', ['conversation' => '__ID__']),
             'regenerate' => route('ai-assistant.conversations.regenerate', ['conversation' => '__ID__']),
@@ -325,8 +326,8 @@
                             </div>
                         </template>
 
-                        {{-- Indikator AI mengetik --}}
-                        <div x-show="sending || regenerating" x-cloak class="flex items-start gap-2.5 sm:gap-3">
+                        {{-- Indikator AI mengetik (hilang begitu token pertama tampil) --}}
+                        <div x-show="(sending && !streamStarted) || regenerating" x-cloak class="flex items-start gap-2.5 sm:gap-3">
                             <div class="{{ $aiAvatar }} mt-0.5 size-8">
                                 <i data-lucide="sparkles" class="size-4"></i>
                             </div>
@@ -387,6 +388,18 @@
                                 placeholder="Tanya apa saja tentang pelajaranmu..."
                                 class="max-h-44 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 text-sm leading-relaxed text-ink outline-none placeholder:text-muted/50"
                             ></textarea>
+
+                            <button
+                                type="button"
+                                x-show="sending || regenerating"
+                                x-cloak
+                                x-on:click="cancel()"
+                                aria-label="Hentikan jawaban"
+                                title="Hentikan jawaban"
+                                class="grid size-10 shrink-0 place-items-center rounded-xl border border-rose-400/30 bg-rose-500/10 text-rose-200 transition hover:bg-rose-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                            >
+                                <i data-lucide="square" class="size-3.5"></i>
+                            </button>
 
                             <button
                                 type="submit"

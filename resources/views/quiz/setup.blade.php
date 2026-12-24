@@ -86,7 +86,7 @@
                             <select
                                 id="quiz-subject"
                                 x-model.number="subjectId"
-                                x-on:change="pickSubject($event.target.valueAsNumber)"
+                                x-on:change="pickSubject(Number($event.target.value))"
                                 class="{{ $input }}"
                             >
                                 <option value="" disabled>{{ __('Pilih mata pelajaran') }}</option>
@@ -101,7 +101,7 @@
                             <select
                                 id="quiz-topic"
                                 x-model.number="topicId"
-                                x-on:change="pickTopic($event.target.valueAsNumber)"
+                                x-on:change="pickTopic(Number($event.target.value))"
                                 x-bind:disabled="topics.length === 0"
                                 class="{{ $input }} disabled:cursor-not-allowed disabled:opacity-60"
                             >
@@ -117,7 +117,7 @@
                             <select
                                 id="quiz-difficulty"
                                 x-model.number="quizId"
-                                x-on:change="pickQuiz($event.target.valueAsNumber)"
+                                x-on:change="pickQuiz(Number($event.target.value))"
                                 x-bind:disabled="quizzes.length === 0"
                                 class="{{ $input }} disabled:cursor-not-allowed disabled:opacity-60"
                             >

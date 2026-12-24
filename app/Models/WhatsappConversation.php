@@ -14,6 +14,8 @@ use Illuminate\Support\Carbon;
     'contact_id',
     'status',
     'assigned_admin_id',
+    'handoff_at',
+    'handoff_reason',
     'last_message_at',
     'window_expires_at',
     'last_message_preview',
@@ -149,6 +151,7 @@ class WhatsappConversation extends Model
     {
         return [
             'last_message_at' => 'datetime',
+            'handoff_at' => 'datetime',
             'window_expires_at' => 'datetime',
             'auto_replied_at' => 'datetime',
         ];
