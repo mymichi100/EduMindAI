@@ -13,20 +13,23 @@ class SuperAdminSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const INITIAL_EMAIL = 'superadmin@edumindai.test';
+
     private const INITIAL_PASSWORD = 'RahasiaAwal123!';
 
     protected function setUp(): void
     {
         parent::setUp();
 
+        config()->set('admin.initial_email', self::INITIAL_EMAIL);
         config()->set('admin.initial_password', self::INITIAL_PASSWORD);
     }
 
-    public function test_admin_seeder_creates_super_admin_with_hashed_password(): void
+    public function test_admin_seeder_creates_super_admin_from_config_with_hashed_password(): void
     {
         $this->seed(AdminSeeder::class);
 
-        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
+        $admin = User::where('email', self::INITIAL_EMAIL)->firstOrFail();
 
         $this->assertSame(User::ROLE_SUPER_ADMIN, $admin->role);
         $this->assertSame(User::STATUS_ACTIVE, $admin->status);
@@ -35,16 +38,54 @@ class SuperAdminSeederTest extends TestCase
         $this->assertTrue(Hash::check(self::INITIAL_PASSWORD, $admin->password));
     }
 
-    public function test_admin_seeder_without_env_generates_random_password_not_hardcoded_one(): void
+    public function test_admin_seeder_uses_admin_initial_email_not_a_hardcoded_email(): void
+    {
+        config()->set('admin.initial_email', 'Pemilik.Baru@Example.Test');
+
+        $this->seed(AdminSeeder::class);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'pemilik.baru@example.test',
+            'role' => User::ROLE_SUPER_ADMIN,
+        ]);
+        $this->assertDatabaseMissing('users', ['email' => 'admin@gmail.com']);
+    }
+
+    public function test_admin_seeder_with_empty_password_does_not_create_account(): void
+    {
+        config()->set('admin.initial_password', '');
+
+        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\AdminSeeder'])
+            ->expectsOutputToContain('ADMIN_INITIAL_PASSWORD')
+            ->assertSuccessful();
+
+        $this->assertDatabaseMissing('users', ['email' => self::INITIAL_EMAIL]);
+    }
+
+    public function test_admin_seeder_with_missing_password_does_not_create_account(): void
     {
         config()->set('admin.initial_password', null);
 
         $this->seed(AdminSeeder::class);
 
-        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
+        $this->assertDatabaseMissing('users', ['email' => self::INITIAL_EMAIL]);
+    }
 
-        $this->assertSame(User::ROLE_SUPER_ADMIN, $admin->role);
-        $this->assertFalse(Hash::check('admin12345#', $admin->password));
+    public function test_admin_seeder_with_empty_or_invalid_email_does_not_create_account(): void
+    {
+        config()->set('admin.initial_email', '');
+
+        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\AdminSeeder'])
+            ->expectsOutputToContain('ADMIN_INITIAL_EMAIL')
+            ->assertSuccessful();
+
+        $this->assertSame(0, User::count());
+
+        config()->set('admin.initial_email', 'bukan-email');
+
+        $this->seed(AdminSeeder::class);
+
+        $this->assertSame(0, User::count());
     }
 
     public function test_admin_seeder_rejects_short_initial_password(): void
@@ -53,14 +94,14 @@ class SuperAdminSeederTest extends TestCase
 
         $this->seed(AdminSeeder::class);
 
-        $this->assertDatabaseMissing('users', ['email' => 'admin@gmail.com']);
+        $this->assertDatabaseMissing('users', ['email' => self::INITIAL_EMAIL]);
     }
 
     public function test_admin_seeder_is_idempotent_and_does_not_overwrite_existing_password(): void
     {
         $this->seed(AdminSeeder::class);
 
-        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
+        $admin = User::where('email', self::INITIAL_EMAIL)->firstOrFail();
         $admin->forceFill(['password' => Hash::make('PasswordBaru123!')])->save();
 
         config()->set('admin.initial_password', 'PasswordLainLagi123!');
@@ -68,18 +109,37 @@ class SuperAdminSeederTest extends TestCase
         $this->seed(AdminSeeder::class);
         $this->seed(AdminSeeder::class);
 
-        $this->assertSame(1, User::where('email', 'admin@gmail.com')->count());
+        $this->assertSame(1, User::where('email', self::INITIAL_EMAIL)->count());
 
         $admin->refresh();
         $this->assertSame(User::ROLE_SUPER_ADMIN, $admin->role);
         $this->assertTrue(Hash::check('PasswordBaru123!', $admin->password));
         $this->assertFalse(Hash::check('PasswordLainLagi123!', $admin->password));
+        $this->assertFalse(Hash::check(self::INITIAL_PASSWORD, $admin->password));
+    }
+
+    public function test_admin_seeder_keeps_existing_super_admin_when_config_is_empty(): void
+    {
+        $this->seed(AdminSeeder::class);
+
+        $admin = User::where('email', self::INITIAL_EMAIL)->firstOrFail();
+        $originalPassword = $admin->password;
+
+        config()->set('admin.initial_email', '');
+        config()->set('admin.initial_password', '');
+
+        $this->seed(AdminSeeder::class);
+
+        $admin->refresh();
+        $this->assertSame(User::ROLE_SUPER_ADMIN, $admin->role);
+        $this->assertSame($originalPassword, $admin->password);
+        $this->assertTrue(Hash::check(self::INITIAL_PASSWORD, $admin->password));
     }
 
     public function test_admin_seeder_upgrades_existing_admin_but_not_regular_user(): void
     {
         $oldAdmin = User::factory()->create([
-            'email' => 'admin@gmail.com',
+            'email' => self::INITIAL_EMAIL,
             'password' => Hash::make('PasswordLama123!'),
             'role' => User::ROLE_ADMIN,
             'status' => User::STATUS_ACTIVE,
@@ -90,17 +150,19 @@ class SuperAdminSeederTest extends TestCase
         $this->assertSame(User::ROLE_SUPER_ADMIN, $oldAdmin->refresh()->role);
         $this->assertTrue(Hash::check('PasswordLama123!', $oldAdmin->password));
 
-        User::where('email', 'admin@gmail.com')->delete();
+        User::where('email', self::INITIAL_EMAIL)->delete();
 
         $regularUser = User::factory()->create([
-            'email' => 'admin@gmail.com',
+            'email' => self::INITIAL_EMAIL,
+            'password' => Hash::make('PasswordSiswa123!'),
             'role' => User::ROLE_USER,
         ]);
 
         $this->seed(AdminSeeder::class);
 
         $this->assertSame(User::ROLE_USER, $regularUser->refresh()->role);
-        $this->assertSame(1, User::where('email', 'admin@gmail.com')->count());
+        $this->assertTrue(Hash::check('PasswordSiswa123!', $regularUser->password));
+        $this->assertSame(1, User::where('email', self::INITIAL_EMAIL)->count());
     }
 
     public function test_database_seeder_can_be_run_twice_without_duplicate_admin(): void
@@ -108,9 +170,9 @@ class SuperAdminSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(1, User::where('email', 'admin@gmail.com')->count());
+        $this->assertSame(1, User::where('email', self::INITIAL_EMAIL)->count());
         $this->assertDatabaseHas('users', [
-            'email' => 'admin@gmail.com',
+            'email' => self::INITIAL_EMAIL,
             'role' => User::ROLE_SUPER_ADMIN,
         ]);
     }
@@ -120,14 +182,14 @@ class SuperAdminSeederTest extends TestCase
         $this->seed(AdminSeeder::class);
 
         $response = $this->post(route('login'), [
-            'email' => 'admin@gmail.com',
+            'email' => self::INITIAL_EMAIL,
             'password' => self::INITIAL_PASSWORD,
         ]);
 
         $response->assertRedirect('/dashboard');
         $this->assertAuthenticated();
 
-        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
+        $admin = User::where('email', self::INITIAL_EMAIL)->firstOrFail();
         $this->assertAuthenticatedAs($admin);
 
         $this->get(route('admin.dashboard'))->assertOk();

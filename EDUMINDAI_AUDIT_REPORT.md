@@ -749,3 +749,204 @@ Catatan: audit visual memakai Chrome headless yang terpasang di mesin ini melalu
 **Belum dinyatakan siap produksi operasional sampai langkah berikut selesai di server: (1) SMTP hosting diisi dan diuji kirim nyata, (2) cron `schedule:run` aktif dan terpantau, (3) uji Gemini nyata dengan API key server, serta (4) backup database sebelum `php artisan migrate --force`.**
 
 Tidak ditemukan masalah kritis pada kode Tahap 3: seluruh 348 test lulus, build aset berhasil, route/migration/scheduler terverifikasi, overflow visual yang ditemukan sudah diperbaiki, dan data lokal tetap utuh. Dengan syarat operasional di atas terpenuhi dan checklist keamanan produksi di README dijalankan, aplikasi siap dilanjutkan ke deployment.
+
+---
+
+## M. Production Readiness & Deployment Preparation (Tahap 4)
+
+Tanggal pengerjaan: 25 Desember 2026
+Lingkungan lokal: Windows, PHP 8.4.27, Composer 2.11.4, Node.js v26.15.0, npm 11.21.3, MySQL XAMPP. `.env` lokal tidak diubah. Tidak ada `migrate:fresh`, `db:wipe`, reset database, atau penghapusan akun/data yang dijalankan.
+
+### 1. Ringkasan pekerjaan
+
+Tahap 4 melakukan audit konfigurasi server, Gemini AI, email/SMTP, pengingat belajar/scheduler, keamanan, database, performa, dan kesiapan hosting. Audit menemukan dua seeder yang membuat akun dengan password publik `password`, tiga endpoint tanpa pembatasan laju khusus, dan 65 advisory keamanan pada 12 paket Composer. Semua temuan kode tersebut sudah diperbaiki. Dependency Composer diperbarui hingga `composer audit` bersih (0 advisory) dan `npm audit --omit=dev` bersih (0 kerentanan). Seluruh pengujian lulus kecuali tiga tes foto profil yang gagal karena ekstensi PHP GD tidak terpasang di komputer ini. Koneksi Gemini nyata berhasil diuji di lokal. SMTP nyata, cron server, dan hosting produksi belum diuji karena belum ada konfigurasi/server.
+
+### 2. Masalah yang ditemukan
+
+| No | Area | Temuan | Tingkat | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Seeder keamanan | `DemoDataSeeder` memakai password publik `password` dan tidak menolak lingkungan production. | Tinggi | Diperbaiki |
+| 2 | Seeder keamanan | `DatabaseSeeder` membuat akun `test@example.com` dengan password factory `password` di semua lingkungan, termasuk production. | Tinggi | Diperbaiki |
+| 3 | Rate limiting | `POST /reset-password`, `PUT /settings/password`, dan `PUT /admin/akun/password` belum memiliki throttle khusus. | Sedang | Diperbaiki |
+| 4 | Dependency | `composer audit --no-dev` melaporkan 65 advisory pada 12 paket produksi: guzzlehttp/guzzle, laravel/framework, league/commonmark, nesbot/carbon, phpseclib/phpseclib, smalot/pdfparser, symfony/error-handler, symfony/http-foundation, symfony/http-kernel, symfony/mailer, symfony/mime, symfony/routing. | Tinggi–Sedang | Diperbaiki |
+| 5 | Template produksi | `.env.production.example` belum memuat baris `ADMIN_INITIAL_EMAIL` (hanya `ADMIN_INITIAL_PASSWORD`). File `.env*` dilindungi dari penyuntingan otomatis di lingkungan ini. | Sedang | MEMERLUKAN KONFIGURASI HOSTING (tambahkan manual saat membuat `.env` server) |
+| 6 | Lingkungan lokal | Ekstensi PHP `gd` tidak terpasang; 3 tes `ProfilePhotoTest` gagal karena `FileFactory` memerlukan GD. Aplikasi punya fallback bila GD tidak ada. | Rendah | PERLU PERBAIKAN LINGKUNGAN (bukan kode; pasang/aktifkan `gd` di PHP lokal/server) |
+| 7 | SMTP | `.env` lokal memakai `MAIL_MAILER=log`; pengiriman email nyata belum pernah diuji. | Operasional | BELUM DIUJI / MEMERLUKAN KONFIGURASI HOSTING |
+| 8 | Scheduler | Command dan jadwal terdaftar di kode, tetapi cron belum dipasang di server sungguhan. | Operasional | BELUM DIUJI / MEMERLUKAN KONFIGURASI HOSTING |
+| 9 | Tampilan | Audit visual browser Tahap 4 tidak dijalankan ulang. Tidak ada perubahan view pada Tahap 4; build aset dan tes HTTP lulus. | Rendah | BELUM DIUJI (tidak ada perubahan UI) |
+
+Tidak ditemukan masalah baru pada autentikasi, otorisasi role, kepemilikan data (IDOR), XSS, SQL injection, CSRF, atau kebocoran API key pada kode yang diperiksa.
+
+### 3. Perbaikan yang dilakukan
+
+| File | Perubahan |
+| --- | --- |
+| `database/seeders/DatabaseSeeder.php` | Akun `test@example.com` hanya dibuat di luar production (`local`/`testing`), sehingga password bawaan factory tidak muncul di server produksi. |
+| `database/seeders/DemoDataSeeder.php` | Menolak berjalan di production (`RuntimeException`), menghapus konstanta password publik, membuat password acak sekali tampil hanya untuk akun demo baru, memakai `Hash::make`, dan tidak menimpa password akun demo yang sudah ada. |
+| `routes/web.php` | Menambah `throttle:6,1` pada reset password, ganti password siswa, dan ganti password admin. |
+| `tests/Feature/SeederSecurityTest.php` | Tes baru: seeder demo tidak memakai password `password`, password demo tidak ditimpa, seeder demo ditolak di production, dan `DatabaseSeeder` tidak membuat `test@example.com` di production. |
+| `composer.lock` / `vendor/` | `composer update` memperbarui Laravel 13.43 → 13.49, Guzzle 8.6 → 8.8, komponen Symfony 7.4 → 8.2, commonmark, Carbon, phpseclib, pdfparser, dan paket lain. `composer audit --no-dev` kini bersih. |
+| `README.md` | Menambah panduan deployment universal (shared hosting cPanel, VPS, cloud), tabel kebutuhan server, 16 langkah deployment, catatan hosting, serta prosedur backup/restore dan rollback. |
+| `EDUMINDAI_AUDIT_REPORT.md` | Menambahkan Bagian M ini. |
+
+Perbaikan Tahap 1–3 (AdminSeeder dengan `ADMIN_INITIAL_EMAIL`/`ADMIN_INITIAL_PASSWORD`, hash password, idempotensi, proteksi role, konfigurasi produksi, SMTP check, dan verifikasi email) diverifikasi tetap utuh dan tidak diubah perilakunya.
+
+### 4. Hasil pengujian
+
+| Pemeriksaan | Hasil | Status |
+| --- | --- | --- |
+| `php artisan test --compact` | **352 lulus, 3 gagal, 4297 assertion, 139,25 detik** | LULUS DI LOKAL untuk 352 tes; 3 gagal karena GD tidak terpasang (`ProfilePhotoTest`), bukan karena perubahan kode |
+| Tes fokus `SeederSecurityTest` | 3 lulus, 6 assertion | LULUS DI LOKAL |
+| Tes fokus seeder/password/reset | 28 lulus, 114 assertion (sebelum GD) | LULUS DI LOKAL |
+| `npm run build` | Berhasil, Vite 8.3.8, 2121 modul, 570 ms; total `public/build` 524 KB; JS utama 103,68 KB (gzip 34,25 KB), CSS 183,66 KB (gzip 25,72 KB) | LULUS DI LOKAL |
+| `php artisan route:list` | 193 route terdaftar; route sensitif memakai `auth`, `active`, `admin`/`super_admin`, `email.verified`, `throttle` | LULUS DI LOKAL |
+| `php artisan migrate:status` | 42 migrasi berstatus Ran; tidak ada migrasi pending | LULUS DI LOKAL |
+| `php artisan schedule:list` | `* * * * * php artisan study-reminders:dispatch` terdaftar tiap menit | LULUS DI LOKAL |
+| `php artisan study-reminders:dispatch` | Berjalan, 0 pengingat terkirim (tidak ada preferensi jatuh tempo di DB lokal) | LULUS DI LOKAL |
+| `composer audit --no-dev` | Sebelum: 65 advisory / 12 paket. Sesudah: **0 advisory** | LULUS DI LOKAL |
+| `npm audit --omit=dev` | 0 kerentanan | LULUS DI LOKAL |
+| Uji Gemini nyata | `healthCheck()` HTTP 200, model tersedia; `generateText('Balas hanya dengan satu kata: OK')` mengembalikan `OK` | LULUS DI LOKAL |
+| Pengiriman email nyata | `mail_configured=no` (`MAIL_MAILER=log`) | BELUM DIUJI |
+| Cron server nyata | Belum dipasang di hosting | BELUM DIUJI |
+| Audit visual browser Tahap 4 | Tidak dijalankan ulang; tidak ada perubahan view | BELUM DIUJI |
+
+Catatan: 3 tes yang gagal (`ProfilePhotoTest`: guests cannot upload, user can upload, replacing photo deletes previous file) berasal dari `vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php` yang melempar `LogicException: GD extension is not installed`. Jalankan ulang tes tersebut di server/hosting yang memiliki ekstensi GD untuk mendapatkan suite hijau penuh.
+
+### 5. Hasil security audit
+
+| Area | Pemeriksaan | Hasil | Status |
+| --- | --- | --- | --- |
+| Authentication | Login, logout, registrasi, reset password, hashing, regenerasi sesi, verifikasi email | Login memakai `Auth::attempt` + rate limiter 5 percobaan per email+IP; logout meng-invalidate sesi dan token; registrasi memvalidasi password kuat dan throttle; reset password memakai token + `Password::reset`; password di-hash (`Hash::make`/cast `hashed`); regenerasi sesi ada; verifikasi email bertanda tangan | LULUS DI LOKAL (tes otomatis) |
+| Authorization | Role siswa/admin/super admin, proteksi admin, isolasi data | Middleware `auth`, `active`, `admin`, `super_admin` memeriksa database; `UserRequest` melarang admin biasa memberi role super_admin; halaman admin mengembalikan 403 untuk siswa; resource milik pengguna (attempt, summary, conversation, notification) dibatasi `user_id`/relasi user | LULUS DI LOKAL (tes otomatis) |
+| Web security | CSRF, SQL injection, XSS, mass assignment, validasi input, upload, rate limit, session, error disclosure | Form web memakai token CSRF; query memakai Eloquent/binding (raw SQL hanya ekspresi statis); output Blade escaped; `{!! !!}` hanya `json_encode` dengan `JSON_HEX_*`; input AI disanitasi DOMPurify; upload avatar `image|mimes:jpg,jpeg,png,webp|max:2048`, gambar materi/dokumen tervalidasi; reset/ganti password kini ber-throttle; session `http_only`, `same_site=lax`, `secure` mengikuti env; `.env.production.example` memakai `APP_DEBUG=false` | LULUS DI LOKAL; HTTPS/secure cookie menunggu hosting |
+| AI security | Perlindungan API key, validasi prompt, rate limit, isolasi data, log | Kunci Gemini hanya dibaca dari config/env dan dikirim lewat header `x-goog-api-key`; tidak ada di JS/HTML/respons; log hanya metadata (model, jumlah token, latensi, pesan error tanpa kunci); endpoint AI memakai `auth`, `email.verified`, dan throttle `ai-generate`/`ai-assist`; konteks belajar dibatasi pada pengguna login; test `AiPersonalizationTest` lulus | LULUS DI LOKAL |
+| Admin security | AdminSeeder, env email/password, hash, idempotensi, proteksi role | `AdminSeeder` membaca `ADMIN_INITIAL_EMAIL`/`ADMIN_INITIAL_PASSWORD` via config; menolak membuat akun bila konfigurasi kosong/tidak valid; password `Hash::make`; tidak menimpa password akun lama; tidak menaikkan pengguna biasa; idempoten; pesan error jelas | LULUS DI LOKAL (14 tes) |
+| Seeder lain | Akun demo/test dengan password publik | Ditemukan dan diperbaiki (lihat bagian 2 dan 3) | LULUS DI LOKAL (tes baru) |
+| Dependency | Composer dan npm | Composer 65 advisory diperbaiki dengan update; npm 0 kerentanan | LULUS DI LOKAL |
+
+Risiko yang tidak dapat diuji di lokal: konfigurasi HTTPS/secure cookie, permission file server, eksposur `.env` di web root, dan serangan dari jaringan nyata. Ini wajib diverifikasi di hosting.
+
+### 6. Hasil performance audit
+
+- **Query database dan N+1:** `RouteSecurityAndPerformanceTest` lulus; katalog materi/admin memakai eager loading dan jumlah query tidak bertambah per materi. Dashboard siswa/admin dan perpustakaan memakai agregasi terbatas per pengguna. Tidak ditemukan bottleneck yang perlu optimasi berisiko.
+- **Aset frontend:** build Vite berhasil (2121 modul, 524 KB total). JS utama 103,68 KB (gzip 34,25 KB), CSS 183,66 KB (gzip 25,72 KB), ditambah chunk DOMPurify 30,47 KB dan marked 55,20 KB yang dimuat saat dibutuhkan. Ukuran wajar untuk shared hosting.
+- **Cache/session/queue:** `CACHE_STORE=database`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`. Tabel cache/session/jobs tersedia lewat migrasi. Tidak ada pekerjaan antrean wajib untuk fitur sekarang.
+- **Scheduler:** `StudyReminderService` memproses pengguna dengan `chunkById(100)` dan deduplikasi harian. Beban tiap menit ringan untuk jumlah pengguna normal.
+- **AI/streaming:** latensi utama berasal dari Gemini (eksternal). Klien memakai timeout, connect timeout, fallback model, dan cooldown; streaming SSE mengirim potongan langsung. Bottleneck sebenarnya ada di koneksi/kuota Gemini, bukan di aplikasi lokal.
+- **Storage lokal:** log single file dapat tumbuh; di produksi disarankan `LOG_LEVEL=warning` dan rotasi/pemantauan log. Tidak ada perubahan optimasi berlebihan yang dilakukan.
+
+### 7. Kesiapan database
+
+| Pemeriksaan | Hasil | Status |
+| --- | --- | --- |
+| Migrasi | 42 migrasi Ran di database lokal; tidak ada yang pending | LULUS DI LOKAL |
+| Data lokal | users=3 (1 `super_admin`, 2 `user`), library_subjects=8, library_chapters=37, library_materials=37, library_questions=290, learning_materials=8, material_categories=13, user_preferences=0, app_settings=0, user_notifications=0 | LULUS DI LOKAL |
+| Integritas relasi | 0 bab yatim, 0 materi yatim, 0 soal yatim, 0 bab kosong, 0 materi legacy tanpa kategori | LULUS DI LOKAL |
+| Migrasi pada database baru | Didukung `php artisan migrate --force`; semua migration dapat berjalan tanpa `fresh`/`wipe` | LULUS DI LOKAL (tes `RefreshDatabase`), BELUM DIUJI di server |
+| Backup/restore | Prosedur lengkap ditambahkan ke README (source, database, upload, secrets, rollback) | Dokumentasi selesai; restore nyata BELUM DIUJI di hosting |
+
+### 8. Kesiapan Gemini
+
+| Item | Hasil | Status |
+| --- | --- | --- |
+| Konfigurasi | `GEMINI_API_KEY` terisi di `.env` lokal (nilai tidak ditampilkan) | LULUS DI LOKAL |
+| Koneksi nyata | `healthCheck()` HTTP 200, model tersedia | LULUS DI LOKAL |
+| Generate teks nyata | Mengembalikan `OK` | LULUS DI LOKAL |
+| Fitur AI (Assistant, streaming, regenerate, Tutor, materi AI, ringkasan, soal) | Diuji dengan HTTP fake dan tes otomatis; personalisasi preferensi via `StudentLearningContext` lulus | LULUS DI LOKAL (tes otomatis); uji live tiap fitur BELUM DIUJI |
+| Kunci di server | Harus diisi di `.env` server saja; jangan di database, JS, HTML, atau repo | MEMERLUKAN KONFIGURASI HOSTING |
+
+### 9. Kesiapan SMTP
+
+| Item | Hasil | Status |
+| --- | --- | --- |
+| Mailer lokal | `MAIL_MAILER=log`; `MailConfiguration::isDeliveryConfigured()` = false | Sesuai mode lokal |
+| Kejujuran status email | Halaman verifikasi, registrasi, kirim ulang, dan profil menampilkan peringatan dan tidak mengklaim terkirim saat mailer belum siap | LULUS DI LOKAL (tes) |
+| Password SMTP | Hanya dari environment; `MailConfiguration` tidak membaca/menampilkan password | LULUS DI LOKAL |
+| Penanganan gagal kirim | Exception ditangkap dan ditampilkan pesan jelas | LULUS DI LOKAL (tes) |
+| Pengiriman nyata | Belum ada kotak masuk yang diuji; tidak mengirim email ke pengguna sungguhan | BELUM DIUJI / MEMERLUKAN KONFIGURASI HOSTING |
+
+### 10. Kesiapan scheduler
+
+| Item | Hasil | Status |
+| --- | --- | --- |
+| Command | `study-reminders:dispatch` tersedia dan berjalan | LULUS DI LOKAL |
+| Preferensi waktu, zona waktu, hari | Divalidasi di model/service; diuji di `StudyReminderTest` | LULUS DI LOKAL |
+| Pencegahan ganda | Deduplikasi harian `reminder_last_sent_on` + jendela 60 menit | LULUS DI LOKAL |
+| Jadwal Laravel | `schedule:list` menampilkan `* * * * * php artisan study-reminders:dispatch` | LULUS DI LOKAL |
+| Cron hosting | Belum dipasang di server sungguhan | BELUM DIUJI / MEMERLUKAN KONFIGURASI HOSTING |
+| Queue | Tidak wajib untuk fitur sekarang; pengingat berupa notifikasi in-app | Sesuai konfigurasi |
+
+### 11. Kebutuhan hosting
+
+| Kebutuhan | Minimum | Direkomendasikan |
+| --- | --- | --- |
+| PHP | 8.3 | 8.4 |
+| Ekstensi PHP | `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `iconv`, `json`, `libxml`, `mbstring`, `openssl`, `pdo`, `pdo_mysql`, `session`, `tokenizer`, `zip` | Sama + `gd`, `exif` |
+| MySQL/MariaDB | MySQL 8.0+ / MariaDB 10.6+ (`utf8mb4`) | Versi stabil terbaru yang didukung hosting |
+| Composer | 2.7+ | 2.9+ |
+| Node.js (build) | 20.19+ / 22.12+ | 22 LTS atau 24+; tidak perlu di server setelah `public/build` dibuat |
+| Storage | 512 MB | 1 GB+ |
+| RAM | 512 MB | 1 GB+ |
+| Cron | Tiap menit untuk `schedule:run` | Sama + pemantauan |
+| SMTP | Akun SMTP valid | SMTP terautentikasi + SPF/DKIM |
+| Gemini API | `GEMINI_API_KEY` | Kunci dengan batas kuota dan pemantauan biaya |
+| HTTPS | Wajib di produksi | SSL + redirect HTTPS + HSTS bila tersedia |
+| Queue | Tidak wajib sekarang | Worker bila fitur diubah menjadi queued |
+| Filesystem | `storage/` dan `bootstrap/cache/` writable, `public/storage` link | Backup otomatis berkala |
+
+### 12. Panduan deployment
+
+Panduan lengkap 16 langkah sudah ditulis di README bagian **Panduan deployment universal**, mencakup prioritas Shared Hosting cPanel, VPS, dan Cloud Hosting: menyiapkan hosting, mengunggah source, Composer, build frontend, environment, database, migrasi, Super Admin, storage link, permission, HTTPS, SMTP, Gemini, cron, cache produksi, dan pengujian pasca-deploy. Prosedur backup/restore dan rollback juga ada di README bagian **Backup dan pemulihan**. Tidak ada pembelian hosting, deployment otomatis, atau asumsi domain dilakukan pada tahap ini.
+
+Ringkasan perintah inti server baru (setelah `.env` server diisi dan database dibuat):
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan db:seed --class=AdminSeeder --force
+php artisan db:seed --class=MaterialSeeder --force
+php artisan library:import
+php artisan storage:link
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+### 13. Risiko yang masih tersisa
+
+1. **Hosting belum dipilih** — semua konfigurasi server (PHP, ekstensi, document root, SSL, cron, permission) belum diuji di hosting nyata. Status: MEMERLUKAN KONFIGURASI HOSTING.
+2. **SMTP belum nyata** — email verifikasi, reset password, dan perubahan email belum diuji ke kotak masuk. Status: BELUM DIUJI.
+3. **Cron belum terpasang** — pengingat otomatis hanya berjalan bila cron `schedule:run` aktif; tanpa cron, dashboard tetap memicu pengingat jatuh tempo saat dibuka. Status: BELUM DIUJI.
+4. **`.env.production.example` belum memiliki `ADMIN_INITIAL_EMAIL`** — tambahkan manual di `.env` server. Status: MEMERLUKAN KONFIGURASI HOSTING.
+5. **GD tidak tersedia di PHP lokal** — 3 tes upload foto profil gagal di komputer ini; server/hosting sebaiknya memiliki `gd` agar thumbnail avatar dan suite tes berjalan penuh. Status: PERLU PERBAIKAN LINGKUNGAN.
+6. **Gemini live di server belum diuji** — kuota, biaya, dan koneksi dari hosting belum diverifikasi; hanya koneksi dari komputer lokal yang berhasil. Status: LULUS DI LOKAL, BELUM DIUJI DI SERVER.
+7. **Audit visual Tahap 4 tidak dijalankan ulang** — tidak ada perubahan view pada Tahap 4, tetapi browser testing di server tetap diperlukan setelah deployment. Status: BELUM DIUJI.
+8. **WhatsApp CS** — integrasi hanya diuji dengan mock; kredensial Meta di server belum diverifikasi. Status: BELUM DIUJI / MEMERLUKAN KONFIGURASI HOSTING.
+9. **Backup rutin belum otomatis** — prosedur sudah terdokumentasi, tetapi belum ada jadwal backup otomatis di hosting. Status: MEMERLUKAN KONFIGURASI HOSTING.
+10. **Keamanan operasional** — belum ada 2FA/manajemen sesi perangkat; pastikan `APP_DEBUG=false`, HTTPS, cookie aman, permission ketat, dan log tidak memuat tautan verifikasi sensitif di server produksi. Tidak ada perubahan `.env` lokal; `APP_DEBUG=true` lokal tidak boleh disalin ke server.
+11. **Log lokal** — `storage/logs/laravel.log` dapat berisi tautan verifikasi/reset saat `MAIL_MAILER=log`; jangan bagikan log lokal dan bersihkan/rotasi di produksi.
+
+### 14. Rekomendasi langkah selanjutnya
+
+1. Pilih hosting (shared hosting cPanel dengan PHP 8.3+/8.4, MySQL, cron tiap menit, SSL, dan akses terminal/Composer bila memungkinkan).
+2. Siapkan `.env` server dari `.env.production.example`, tambahkan `ADMIN_INITIAL_EMAIL`, isi `ADMIN_INITIAL_PASSWORD` kuat, `APP_KEY`, database, SMTP, Gemini, HTTPS cookie, `APP_DEBUG=false`, dan `APP_ENV=production`.
+3. Backup database sebelum migrasi, lalu jalankan deployment sesuai 16 langkah README.
+4. Uji SMTP nyata (registrasi, verifikasi, reset password, ganti email), pasang cron, dan verifikasi `schedule:run` berjalan.
+5. Uji Gemini live dari server dengan akun terverifikasi, pantau kuota/biaya.
+6. Uji browser di desktop dan mobile setelah deployment, termasuk unggah avatar dan alur admin.
+7. Kosongkan `ADMIN_INITIAL_PASSWORD` setelah akun Super Admin dibuat dan ganti password lewat menu Akun.
+8. Buat jadwal backup database + file upload rutin dan simpan salinan di luar server.
+
+### 15. Status kesiapan akhir
+
+| Kesiapan | Penilaian |
+| --- | --- |
+| Keamanan kode | **LULUS DI LOKAL** — temuan seeder, throttle, dan dependency diperbaiki; audit composer/npm bersih. |
+| Stabilitas dan pengujian | **LULUS DI LOKAL untuk 352 tes**; 3 tes foto profil gagal karena GD tidak terpasang di lingkungan ini. |
+| Keutuhan data lokal | **LULUS DI LOKAL** — tidak ada data dihapus; integritas relasi bersih; 42 migrasi Ran. |
+| Gemini | **LULUS DI LOKAL** (koneksi dan satu generate teks nyata); **BELUM DIUJI DI SERVER**. |
+| SMTP | **BELUM DIUJI / MEMERLUKAN KONFIGURASI HOSTING**. |
+| Scheduler | **LULUS DI LOKAL** (kode dan jadwal); cron server **BELUM DIUJI / MEMERLUKAN KONFIGURASI HOSTING**. |
+| Deployment hosting | **MEMERLUKAN KONFIGURASI HOSTING** — panduan dan prosedur backup sudah siap, hosting belum dipilih. |
+| Kesiapan produksi penuh | **Belum dapat dinyatakan siap produksi operasional** sampai SMTP nyata, cron server, Gemini server, HTTPS, backup, dan audit browser pasca-deploy diselesaikan di hosting. |

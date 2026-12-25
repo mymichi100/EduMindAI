@@ -8,6 +8,9 @@ use App\Models\StudyTask;
 use App\Models\User;
 use App\Services\StudyGoalProgress;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Mengisi satu akun demo dengan data belajar yang wajar agar tampilan
@@ -30,22 +33,36 @@ class DemoDataSeeder extends Seeder
 
     public const DEMO_EMAIL = 'demo@edumindai.test';
 
-    public const DEMO_PASSWORD = 'password';
-
     public function run(): void
     {
-        $user = User::updateOrCreate(
-            ['email' => self::DEMO_EMAIL],
-            [
+        if (app()->environment('production')) {
+            throw new RuntimeException('Data demo tidak boleh dibuat di lingkungan production.');
+        }
+
+        $user = User::where('email', self::DEMO_EMAIL)->first();
+        $generatedPassword = null;
+
+        if ($user === null) {
+            $generatedPassword = Str::password(24);
+
+            $user = User::query()->create([
                 'name' => self::DEMO_NAME,
-                'password' => self::DEMO_PASSWORD,
+                'email' => self::DEMO_EMAIL,
+                'password' => Hash::make($generatedPassword),
                 'email_verified_at' => now(),
-            ],
-        );
+            ]);
+        }
 
         $this->seedFor($user);
 
-        $this->command?->info('Data demo dibuat: '.self::DEMO_EMAIL.' / '.self::DEMO_PASSWORD);
+        $this->command?->info('Data demo dibuat untuk: '.self::DEMO_EMAIL);
+
+        if ($generatedPassword !== null) {
+            $this->command?->warn('Password akun demo bersifat acak dan hanya ditampilkan sekali: '.$generatedPassword);
+            $this->command?->warn('Simpan password ini bila perlu login ke akun demo.');
+        } else {
+            $this->command?->info('Password akun demo yang sudah ada tidak diubah.');
+        }
     }
 
     /**

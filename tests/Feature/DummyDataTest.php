@@ -35,6 +35,16 @@ class DummyDataTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const ADMIN_EMAIL = 'superadmin@edumindai.test';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set('admin.initial_email', self::ADMIN_EMAIL);
+        config()->set('admin.initial_password', 'RahasiaAwal123!');
+    }
+
     private function seedDummy(): void
     {
         $this->artisan('dummy:seed')->assertSuccessful();
@@ -45,7 +55,7 @@ class DummyDataTest extends TestCase
         $this->seed(AdminSeeder::class);
         $this->seedDummy();
 
-        $mainAdmin = User::query()->where('email', AdminSeeder::ADMIN_EMAIL)->firstOrFail();
+        $mainAdmin = User::query()->where('email', self::ADMIN_EMAIL)->firstOrFail();
         $this->assertFalse((bool) $mainAdmin->is_dummy);
         $this->assertTrue($mainAdmin->isSuperAdmin());
 
@@ -132,7 +142,7 @@ class DummyDataTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'id' => $mainAdmin->id,
-            'email' => AdminSeeder::ADMIN_EMAIL,
+            'email' => self::ADMIN_EMAIL,
             'is_dummy' => false,
         ]);
     }
@@ -142,7 +152,7 @@ class DummyDataTest extends TestCase
         $this->seed(AdminSeeder::class);
         $this->seedDummy();
 
-        $mainAdmin = User::query()->where('email', AdminSeeder::ADMIN_EMAIL)->firstOrFail();
+        $mainAdmin = User::query()->where('email', self::ADMIN_EMAIL)->firstOrFail();
 
         $realUser = User::factory()->create([
             'name' => 'Siswa Asli',
@@ -209,7 +219,7 @@ class DummyDataTest extends TestCase
         $this->assertSame(0, ActivityLog::query()->where('is_dummy', true)->count());
 
         // Data asli dan akun admin utama tetap ada.
-        $this->assertDatabaseHas('users', ['id' => $mainAdmin->id, 'email' => AdminSeeder::ADMIN_EMAIL]);
+        $this->assertDatabaseHas('users', ['id' => $mainAdmin->id, 'email' => self::ADMIN_EMAIL]);
         $this->assertDatabaseHas('users', ['id' => $realUser->id, 'email' => 'siswa.asli@example.test']);
         $this->assertDatabaseHas('library_subjects', ['id' => $realSubject->id]);
         $this->assertDatabaseHas('library_chapters', ['id' => $realChapter->id]);
@@ -244,7 +254,7 @@ class DummyDataTest extends TestCase
         $this->seed(AdminSeeder::class);
         $this->seedDummy();
 
-        $admin = User::query()->where('email', AdminSeeder::ADMIN_EMAIL)->firstOrFail();
+        $admin = User::query()->where('email', self::ADMIN_EMAIL)->firstOrFail();
         $student = User::query()->where('email', 'dummy.siswa02@'.DummyDataService::EMAIL_DOMAIN)->firstOrFail();
         $material = LibraryMaterial::query()->where('is_dummy', true)->where('is_published', true)->firstOrFail();
 
@@ -310,7 +320,7 @@ class DummyDataTest extends TestCase
         // Pembersihan hanya menghapus data dummy; materi baru tetap ada.
         $this->artisan('dummy:clear')->assertSuccessful();
         $this->assertDatabaseMissing('users', ['id' => $student->id]);
-        $this->assertDatabaseHas('users', ['email' => AdminSeeder::ADMIN_EMAIL, 'is_dummy' => false]);
+        $this->assertDatabaseHas('users', ['email' => self::ADMIN_EMAIL, 'is_dummy' => false]);
         $this->assertDatabaseHas('library_materials', ['title' => 'Materi Tambahan Pengujian', 'is_dummy' => false]);
     }
 
@@ -319,7 +329,7 @@ class DummyDataTest extends TestCase
         $this->seed(AdminSeeder::class);
         $this->seedDummy();
 
-        $admin = User::query()->where('email', AdminSeeder::ADMIN_EMAIL)->firstOrFail();
+        $admin = User::query()->where('email', self::ADMIN_EMAIL)->firstOrFail();
         $student = User::query()->where('email', 'dummy.siswa01@'.DummyDataService::EMAIL_DOMAIN)->firstOrFail();
         $published = LibraryMaterial::query()->where('is_dummy', true)->where('is_published', true)->orderBy('id')->firstOrFail();
         $draft = LibraryMaterial::query()->where('is_dummy', true)->where('is_published', false)->firstOrFail();

@@ -83,7 +83,9 @@ Route::middleware('guest')->group(function () {
         ->name('password.email');
 
     Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
-    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.store');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('password.store');
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
@@ -210,7 +212,9 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
-    Route::put('/settings/password', [PasswordController::class, 'update'])->name('settings.password');
+    Route::put('/settings/password', [PasswordController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('settings.password');
     Route::post('/settings/language', [LanguageController::class, 'update'])->name('settings.language');
 
     // Verifikasi email akun.
@@ -357,7 +361,9 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     });
 
     Route::get('/akun', [AdminAccountController::class, 'edit'])->name('account.edit');
-    Route::put('/akun/password', [AdminAccountController::class, 'updatePassword'])->name('account.password');
+    Route::put('/akun/password', [AdminAccountController::class, 'updatePassword'])
+        ->middleware('throttle:6,1')
+        ->name('account.password');
 
     // WhatsApp CS — API JSON untuk inbox admin (dipakai frontend Agent 2).
     // Otorisasi admin sudah dijamin middleware grup ini (auth + active + admin).

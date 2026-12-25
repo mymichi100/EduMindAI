@@ -4,15 +4,14 @@ Platform belajar berbasis Laravel (PHP 8.3+) dengan database MySQL/MariaDB.
 
 ## Akun Super Admin
 
-Seeder membuat satu akun Super Admin permanen dengan email `admin@gmail.com` dan role `super_admin`. Tidak ada password default yang tertanam di source code.
+Seeder membuat satu akun Super Admin permanen dengan role `super_admin`. Email dan password awalnya diatur lewat environment variable, bukan ditulis di source code.
 
-- Isi `ADMIN_INITIAL_PASSWORD` di `.env` (minimal 8 karakter) sebelum menjalankan `AdminSeeder` atau `composer run setup` pertama kali.
-- Bila `ADMIN_INITIAL_PASSWORD` kosong, seeder membuat password acak dan menampilkannya **satu kali di terminal** saat seeder dijalankan. Catat password itu lalu segera ganti.
-- Bila `ADMIN_INITIAL_PASSWORD` diisi tetapi kurang dari 8 karakter, seeder menolak membuat akun dan menampilkan pesan error.
-- Akun dicocokkan lewat email, jadi seeder aman dijalankan berkali-kali dan tidak membuat duplikat.
-- Password disimpan sebagai hash (`Hash::make`), tidak pernah teks biasa.
+- Isi `ADMIN_INITIAL_EMAIL` dan `ADMIN_INITIAL_PASSWORD` di `.env` sebelum menjalankan `AdminSeeder` atau `composer run setup` pertama kali. Password minimal 8 karakter.
+- Tidak ada password default. Bila `ADMIN_INITIAL_EMAIL` kosong/tidak valid atau `ADMIN_INITIAL_PASSWORD` kosong/kurang dari 8 karakter, seeder menampilkan pesan error yang jelas dan **tidak membuat akun**.
+- Akun dicocokkan lewat email dari `ADMIN_INITIAL_EMAIL`, jadi seeder aman dijalankan berkali-kali dan tidak membuat duplikat.
+- Password disimpan sebagai hash (`Hash::make`), tidak pernah teks biasa di database.
 - Bila akun sudah ada, password tidak pernah ditimpa, walaupun `ADMIN_INITIAL_PASSWORD` diubah. Hanya role dan status yang dipastikan tetap `super_admin` aktif.
-- Bila email `admin@gmail.com` sudah dipakai akun pengguna biasa, seeder tidak menaikkan akun itu menjadi Super Admin.
+- Bila email dari `ADMIN_INITIAL_EMAIL` sudah dipakai akun pengguna biasa (`user`), seeder tidak menaikkan akun itu menjadi Super Admin.
 - Segera ganti password setelah login pertama melalui menu **Akun → Ganti Password**.
 - Jangan menulis password atau API key di issue, laporan, atau commit.
 
@@ -30,6 +29,15 @@ php artisan key:generate
 ```
 
 Buat database `edumindai` di MySQL, lalu sesuaikan `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`.
+
+Atur akun Super Admin awal di `.env` (wajib, minimal 8 karakter untuk password):
+
+```dotenv
+ADMIN_INITIAL_EMAIL=email-admin@domain-kamu.com
+ADMIN_INITIAL_PASSWORD=isi-password-awal-yang-kuat
+```
+
+Jangan memakai password yang mudah ditebak dan jangan commit `.env` ke GitHub. `.env` sudah tercantum di `.gitignore`.
 
 Jalankan migrasi dan seeder:
 
@@ -50,7 +58,7 @@ Alternatif satu perintah (menjalankan migrasi, seeder admin, materi, perpustakaa
 composer run setup
 ```
 
-Sebelum `composer run setup` pertama kali, isi `ADMIN_INITIAL_PASSWORD` di `.env` (minimal 8 karakter). Bila masih kosong, `AdminSeeder` membuat password acak dan menampilkannya satu kali di terminal.
+Sebelum `composer run setup` pertama kali, isi `ADMIN_INITIAL_EMAIL` dan `ADMIN_INITIAL_PASSWORD` di `.env`. Bila salah satunya masih kosong, `AdminSeeder` menampilkan pesan error dan tidak membuat akun.
 
 Jalankan aplikasi:
 
@@ -60,7 +68,7 @@ npm run build
 php artisan serve
 ```
 
-Login di `/login` dengan `admin@gmail.com` dan password awal yang kamu isi di `ADMIN_INITIAL_PASSWORD` (atau password acak yang ditampilkan terminal saat seeder), lalu buka `/admin`.
+Login di `/login` dengan email dari `ADMIN_INITIAL_EMAIL` dan password dari `ADMIN_INITIAL_PASSWORD`, lalu buka `/admin`.
 
 ## Deploy ke hosting
 
@@ -73,6 +81,7 @@ APP_URL=https://domain-kamu.com
 SESSION_SECURE_COOKIE=true
 LOG_LEVEL=warning
 MAIL_MAILER=smtp
+ADMIN_INITIAL_EMAIL=email-admin@domain-kamu.com
 ADMIN_INITIAL_PASSWORD=isi-password-awal-yang-kuat
 ```
 
@@ -97,13 +106,113 @@ Database yang sudah berjalan: cukup jalankan `php artisan migrate --force`, lalu
 - `APP_URL` memakai `https://` dan `SESSION_SECURE_COOKIE=true` agar cookie sesi hanya dikirim lewat HTTPS.
 - `SESSION_DRIVER=database` agar sesi dapat dicabut dari server.
 - `MAIL_MAILER` diisi SMTP produksi, bukan `log`.
-- `ADMIN_INITIAL_PASSWORD` diisi sebelum seeder pertama, lalu dihapus/diubah setelah akun dibuat. Jangan pernah commit `.env`.
+- `ADMIN_INITIAL_EMAIL` dan `ADMIN_INITIAL_PASSWORD` diisi sebelum seeder pertama, lalu keduanya dapat dihapus/dikosongkan setelah akun dibuat. Jangan pernah commit `.env`.
 - `GEMINI_API_KEY`, `GOOGLE_CLIENT_SECRET`, dan `WHATSAPP_TOKEN` hanya diisi di `.env` server.
 - Jalankan `php artisan migrate --force --pretend` atau backup database sebelum migrasi produksi.
 - Setelah deploy, buka **Admin Panel → Keamanan** untuk memeriksa status konfigurasi.
 - Pastikan folder `storage/` dan `bootstrap/cache/` dapat ditulis dan `php artisan storage:link` sudah dijalankan.
 
 Akun Super Admin disimpan di tabel `users` pada database, bukan di session atau file lokal. Semua pemeriksaan role membaca langsung dari database.
+
+> Catatan: bila template `.env.production.example` belum memuat baris `ADMIN_INITIAL_EMAIL`, tambahkan baris itu secara manual saat membuat `.env` server. `.env` lokal dan `.env` server tidak boleh di-commit ke GitHub.
+
+## Panduan deployment universal
+
+Panduan ini tidak terikat pada satu provider. Urutan prioritas: **Shared Hosting cPanel**, lalu VPS, lalu Cloud Hosting. Semua kebutuhan di bawah berasal dari dependency dan fitur nyata proyek.
+
+### Kebutuhan server
+
+| Kebutuhan | Minimum | Direkomendasikan |
+| --- | --- | --- |
+| PHP | 8.3 | 8.4 (dengan `php.ini` produksi) |
+| Ekstensi PHP wajib | `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `iconv`, `json`, `libxml`, `mbstring`, `openssl`, `pdo`, `pdo_mysql`, `session`, `tokenizer`, `zip` | Sama, ditambah `gd` (thumbnail avatar) dan `exif` |
+| Database | MySQL 8.0+ atau MariaDB 10.6+ dengan `utf8mb4` | Versi terbaru yang didukung hosting |
+| Composer | 2.7+ | 2.9+ |
+| Node.js (hanya untuk build aset) | Node 20.19+ atau 22.12+ (Vite 8) | Node 22 LTS atau 24+ |
+| Storage | 512 MB | 1 GB atau lebih untuk upload, log, dan cadangan |
+| RAM | 512 MB | 1 GB+ (build Node dan PHP-FPM lebih lega) |
+| Cron | 1 cron tiap menit untuk `schedule:run` | Sama, dipantau |
+| SMTP | Akun SMTP/penyedia email dengan host, port, user, password | SMTP terautentikasi + SPF/DKIM domain |
+| Gemini API | `GEMINI_API_KEY` valid | Kunci dibatasi kuota dan dipantau |
+| Lainnya | HTTPS/SSL, `storage/` dan `bootstrap/cache/` dapat ditulis, `public/storage` link | Backup otomatis berkala |
+
+Queue worker **belum wajib** untuk konfigurasi sekarang: email verifikasi dikirim sinkron dan pengingat belajar berupa notifikasi dalam aplikasi. `QUEUE_CONNECTION=database` sudah tersedia bila nanti ada job antrean (mis. WhatsApp webhook memakai antrean).
+
+### Langkah deployment (shared hosting cPanel, VPS, dan cloud)
+
+1. **Siapkan hosting dan domain** — aktifkan PHP 8.3+, SSL/HTTPS, dan akses SSH/terminal bila ada. Arahkan document root domain/subdomain ke folder `public/`, bukan ke root proyek. Jangan menaruh `.env`, `database/`, atau `storage/` di dalam web root publik.
+2. **Unggah source code** — clone dari GitHub atau unggah arsip proyek ke folder di luar `public_html` (mis. `/home/USER/edumindai`). Jangan mengunggah `.env` lokal, `database/*.sql` berisi data siswa, atau folder `node_modules`/`vendor` dari mesin lain bila versi PHP berbeda.
+3. **Instal dependency PHP** — jalankan `composer install --no-dev --optimize-autoloader`. Jika shared hosting tidak menyediakan Composer/SSH, jalankan perintah itu di komputer dengan PHP yang sama lalu unggah folder `vendor/` dan `composer.lock` (atau pakai menu PHP Composer di panel hosting).
+4. **Build frontend** — jalankan `npm ci` lalu `npm run build` di komputer lokal atau server, lalu unggah folder `public/build/`. Node.js tidak perlu aktif di server setelah aset dibangun.
+5. **Atur environment** — salin `.env.production.example` menjadi `.env` di folder proyek server, lalu isi `APP_KEY` (`php artisan key:generate --show` atau `key:generate`), database, SMTP, `APP_URL=https://domain-kamu.com`, `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `LOG_LEVEL=warning`, `ADMIN_INITIAL_EMAIL`, dan `ADMIN_INITIAL_PASSWORD`. Jangan menulis rahasia di source code atau halaman admin.
+6. **Buat database** — buat database MySQL/MariaDB dan user khusus dengan hak akses hanya ke database itu. Isi `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` di `.env` server.
+7. **Jalankan migrasi** — backup database lebih dulu (lihat bagian Backup), lalu `php artisan migrate --force`. Jangan pernah menjalankan `migrate:fresh` atau `db:wipe` di server berisi data.
+8. **Buat Super Admin** — setelah `ADMIN_INITIAL_EMAIL` dan `ADMIN_INITIAL_PASSWORD` diisi, jalankan `php artisan db:seed --class=AdminSeeder --force`. Untuk database baru, isi materi awal dengan `php artisan db:seed --class=MaterialSeeder --force` lalu `php artisan library:import`. Setelah akun dibuat, kosongkan `ADMIN_INITIAL_PASSWORD` di `.env` server dan segera ganti password lewat menu **Akun → Ganti Password**. Seeder aman dijalankan ulang dan tidak menimpa password akun yang ada.
+9. **Hubungkan storage** — jalankan `php artisan storage:link`. Jika shared hosting melarang symlink, minta bantuan support atau buat alias/konfigurasi yang mengarahkan `/storage` ke `storage/app/public`; pastikan folder `storage/app/public` dapat ditulis.
+10. **Atur permission** — `storage/` dan `bootstrap/cache/` harus dapat ditulis user PHP (umumnya `chmod -R 775 storage bootstrap/cache`; pilih owner yang sesuai, jangan `777`). File `.env` sebaiknya `600` atau `640`.
+11. **Aktifkan HTTPS** — pasang SSL (Let's Encrypt/cPanel AutoSSL), paksa redirect HTTP ke HTTPS, dan pastikan `APP_URL` memakai `https://`. Cookie sesi aman aktif lewat `SESSION_SECURE_COOKIE=true`.
+12. **Atur SMTP** — isi `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, dan `MAIL_FROM_ADDRESS` di `.env` server. Uji registrasi, kirim ulang verifikasi, dan reset password ke kotak masuk nyata. Jangan pakai `MAIL_MAILER=log` di produksi.
+13. **Atur Gemini API** — isi `GEMINI_API_KEY` di `.env` server saja. Uji fitur AI setelah login dengan akun terverifikasi. Jangan pernah menaruh kunci di JavaScript, HTML, database, atau log.
+14. **Atur cron** — tambahkan cron tiap menit di cPanel Cron Jobs atau crontab VPS:
+    ```cron
+    * * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
+    ```
+    Pastikan `php artisan schedule:list` menampilkan `study-reminders:dispatch`.
+15. **Aktifkan cache produksi** — setelah `.env` final, jalankan `php artisan config:cache`, `php artisan route:cache`, `php artisan view:cache`, dan `php artisan optimize`. Jika `.env` diubah lagi, jalankan `php artisan optimize:clear` lalu cache ulang.
+16. **Uji aplikasi setelah deployment** — buka landing, login/logout, registrasi + verifikasi email, reset password, dashboard siswa, perpustakaan, latihan soal, AI Assistant (dengan email terverifikasi), profil, pengaturan, halaman admin, unggah avatar, dan pastikan siswa biasa mendapat 403 di `/admin`. Periksa log server dan pastikan `APP_DEBUG=false` tidak menampilkan stack trace.
+
+### Catatan khusus tiap jenis hosting
+
+- **Shared hosting cPanel:** prioritaskan bila menyediakan PHP 8.3+, MySQL, cron tiap menit, dan akses terminal/Composer. Jika tidak ada SSH, lakukan build aset dan `composer install` di komputer lokal dengan versi PHP yang sama, lalu unggah `vendor/` dan `public/build/`. Sesuaikan document root ke `public/`. Jalankan migrasi lewat terminal hosting atau minta support; jangan mengandalkan menu yang menawarkan reset database.
+- **VPS:** pasang Nginx/Apache + PHP-FPM 8.4, MySQL/MariaDB, Composer, Node.js untuk build, dan SSL. Arahkan web root ke `public/`, atur permission, pasang cron, dan pertimbangkan firewall serta backup otomatis.
+- **Cloud Hosting (PaaS):** pastikan PHP 8.3+, ekstensi wajib, persistent storage untuk `storage/app/public`, cron/scheduler, dan konfigurasi environment lewat panel rahasia provider. Jika filesystem bersifat sementara, unggahan avatar/materi harus disimpan di disk persisten atau object storage; jangan mengandalkan `FILESYSTEM_DISK=local` tanpa volume permanen.
+
+## Backup dan pemulihan
+
+Pisahkan empat komponen berikut. Jangan pernah menyimpan database berisi data pribadi siswa atau `.env` berisi rahasia ke repositori GitHub publik.
+
+| Komponen | Isi | Cara backup | Lokasi aman |
+| --- | --- | --- | --- |
+| Source code | File aplikasi, `composer.lock`, `package-lock.json`, `database/content/` | Git (commit dan push ke repo privat) atau arsip zip | Repositori Git/privat dan penyimpanan cadangan |
+| Database | Seluruh tabel pengguna, materi, progres, nilai, pengaturan | `mysqldump` atau Export di cPanel/phpMyAdmin | Penyimpanan di luar web root, terenkripsi, retensi berkala |
+| File upload | Avatar dan gambar materi di `storage/app/public/` | Arsip folder `storage/app/public` | Penyimpanan di luar web root |
+| Environment secrets | `.env` server (APP_KEY, DB, SMTP, API key) | Salinan terenkripsi/secret manager | Jangan di-commit; simpan terpisah dan terlindungi |
+
+Aset `public/build/` dapat dibangun ulang dari source code dengan `npm ci && npm run build`, tetapi tetap boleh dicadangkan agar rollback cepat.
+
+### Backup database
+
+```bash
+mysqldump --single-transaction --routines --triggers -u USER -p DATABASE > backup_edumindai_$(date +%F_%H%M).sql
+```
+
+Di shared hosting tanpa SSH, gunakan **cPanel → Backup → Download a MySQL Database Backup** atau **phpMyAdmin → Export**. Simpan hasil backup di luar `public_html` dan unduh salinan ke perangkat lain. Buat backup sebelum setiap `php artisan migrate --force`, sebelum update dependency, dan sebelum deployment besar. Disarankan backup otomatis harian dengan retensi minimal 7–30 hari.
+
+### Restore database
+
+1. Buat database baru (atau hentikan aplikasi sementara) dan siapkan user database.
+2. Pulihkan file SQL:
+   ```bash
+   mysql -u USER -p DATABASE < backup_edumindai_YYYY-MM-DD_HHMM.sql
+   ```
+   Di cPanel/phpMyAdmin gunakan **Import** ke database kosong/terpilih.
+3. Periksa jumlah tabel dan data penting (`users`, `library_subjects`, `library_materials`, `library_questions`) lalu jalankan `php artisan migrate:status`.
+4. Jika restore dilakukan ke database baru, sesuaikan `DB_DATABASE` di `.env` server dan bersihkan cache konfigurasi.
+
+### Restore file upload dan environment
+
+1. Ekstrak arsip `storage/app/public` ke lokasi yang sama di server, lalu pastikan permission dapat ditulis.
+2. Pulihkan `.env` dari salinan aman, lalu jalankan `php artisan storage:link` bila belum ada.
+3. Jalankan `php artisan optimize:clear` dan cache ulang bila perlu.
+
+### Prosedur bila deployment gagal
+
+1. Aktifkan mode maintenance: `php artisan down` (atau maintenance dari panel hosting).
+2. Kembalikan source code ke commit/rilis sebelumnya, lalu jalankan `composer install --no-dev --optimize-autoloader` dan `npm ci && npm run build` bila aset berubah.
+3. Jika migrasi database sudah berjalan dan merusak data, restore dari backup database yang dibuat tepat sebelum deployment. Jangan menjalankan `migrate:fresh` atau `db:wipe` untuk memperbaiki masalah.
+4. Pulihkan file upload bila berubah, bersihkan cache (`php artisan optimize:clear`), lalu cache ulang.
+5. Uji halaman login, dashboard, perpustakaan, dan admin. Setelah stabil, matikan maintenance mode: `php artisan up`.
+6. Catat penyebab kegagalan dan perbaiki di lingkungan lokal/staging sebelum mencoba deployment lagi.
 
 ## Email, verifikasi fitur sensitif, dan pengingat belajar
 
