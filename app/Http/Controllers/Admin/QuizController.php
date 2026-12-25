@@ -36,8 +36,8 @@ class QuizController extends Controller
             ])
             ->when($search !== '', fn ($query) => $query
                 ->where(fn ($inner) => $inner
-                    ->where('title', 'like', $term)
-                    ->orWhere('description', 'like', $term)))
+                    ->whereLike('title', $term)
+                    ->orWhereLike('description', $term)))
             ->when($validated['subject'] ?? null, fn ($query, $subject) => $query->where('quiz_subject_id', $subject))
             ->when($validated['difficulty'] ?? null, fn ($query, $difficulty) => $query->where('difficulty', $difficulty))
             ->when($validated['status'] ?? null, fn ($query, $status) => $query->where('is_active', $status === 'aktif'))

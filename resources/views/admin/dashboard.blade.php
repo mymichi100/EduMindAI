@@ -100,7 +100,7 @@
                                             <span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-xs font-semibold text-white ring-1 ring-white/20">
                                                 {{ $initial($user->name) }}
                                                 @if ($user->avatar_path)
-                                                    <img src="{{ $user->avatarUrl() }}" alt="" class="size-full object-cover" onerror="this.remove()">
+                                                    <img src="{{ $user->avatarUrl() }}" alt="" class="size-full object-cover" loading="lazy" decoding="async" onerror="this.remove()">
                                                 @endif
                                             </span>
                                             <span class="min-w-0">

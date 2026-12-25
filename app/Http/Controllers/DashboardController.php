@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\AppSettings;
 use App\Services\StudentDashboardService;
 use App\Services\StudyReminderService;
+use App\Services\SuperAdminDemoData;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -18,14 +19,21 @@ class DashboardController extends Controller
         StudentDashboardService $dashboard,
         StudyReminderService $reminders,
         AppSettings $settings,
+        SuperAdminDemoData $demo,
     ): View {
         $user = $request->user();
 
-        // Kirim pengingat belajar bila pengguna sedang berada dalam jadwalnya.
-        $reminders->dispatchFor($user);
+        if ($demo->isActiveFor($user)) {
+            // Super Admin melihat data demonstrasi yang tidak disimpan ke database.
+            $data = $demo->dashboard();
+            $data['studyReminder'] = null;
+        } else {
+            // Kirim pengingat belajar bila pengguna sedang berada dalam jadwalnya.
+            $reminders->dispatchFor($user);
 
-        $data = $dashboard->build($user);
-        $data['studyReminder'] = $reminders->today($user);
+            $data = $dashboard->build($user);
+            $data['studyReminder'] = $reminders->today($user);
+        }
 
         $appSettings = $settings->all();
         $announcementMessage = trim((string) $appSettings['announcement_message']);

@@ -524,7 +524,7 @@
         <p class="text-xs leading-relaxed text-muted">
             {{ __('Daftar perangkat dan pencabutan sesi lain belum didukung. Keluar untuk mengakhiri sesi di perangkat ini.') }}
         </p>
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('logout') }}" data-turbo="false">
             @csrf
             <button type="submit" class="{{ $secondary }} w-full sm:w-auto">
                 <i data-lucide="log-out" class="size-4"></i>

@@ -1,9 +1,15 @@
 import Alpine from 'alpinejs';
 import { aiAssistant } from './ai-assistant';
+import { activityPlanner } from './activity-planner';
 import { guestAssistant } from './guest-assistant';
 import { whatsappInbox } from './whatsapp-inbox';
+import { initNavigation } from './navigation';
+import { initMaterialTimer, stopMaterialTimer } from './material-timer';
+import { studyPlanner } from './study-planner';
+import { initTurbo } from './turbo';
 import {
     Activity,
+    Atom,
     AlarmClock,
     ArrowDown,
     ArrowLeft,
@@ -21,7 +27,10 @@ import {
     BookOpenText,
     Bot,
     BrainCircuit,
+    Briefcase,
     Calculator,
+    Calendar,
+    CalendarCheck,
     CalendarDays,
     Camera,
     ChartColumn,
@@ -42,6 +51,7 @@ import {
     Copy,
     Cpu,
     Database,
+    Dna,
     Download,
     ExternalLink,
     Eye,
@@ -56,6 +66,7 @@ import {
     Globe2,
     GraduationCap,
     History,
+    Hourglass,
     Inbox,
     Info,
     KeyRound,
@@ -65,6 +76,7 @@ import {
     LayoutDashboard,
     Library,
     Lightbulb,
+    List,
     ListChecks,
     Lock,
     LockKeyhole,
@@ -98,10 +110,14 @@ import {
     RefreshCw,
     RotateCcw,
     Save,
+    Scale,
     Search,
+    SearchX,
     Send,
     Settings,
     Settings2,
+    Shapes,
+    SlidersHorizontal,
     ShieldAlert,
     ShieldCheck,
     ShieldX,
@@ -131,8 +147,14 @@ import {
 } from 'lucide';
 
 window.Alpine = Alpine;
+// Turbo Drive didaftarkan sebelum Alpine agar hook `turbo:load` sudah siap
+// ketika Alpine pertama kali dijalankan di bawah.
+initTurbo();
+initNavigation();
 Alpine.data('aiAssistant', aiAssistant);
+Alpine.data('activityPlanner', activityPlanner);
 Alpine.data('guestAssistant', guestAssistant);
+Alpine.data('studyPlanner', studyPlanner);
 Alpine.data('whatsappInbox', whatsappInbox);
 
 const themeKey = 'edumind-theme';
@@ -191,10 +213,16 @@ applyTheme(getThemePreference(), false);
 
 Alpine.start();
 
+// Pencatat waktu baca materi: mulai ulang pada setiap halaman materi, dan
+// hentikan sebelum halaman disimpan Turbo sebagai snapshot.
+document.addEventListener('turbo:load', initMaterialTimer);
+document.addEventListener('turbo:before-cache', stopMaterialTimer);
+
 const renderIcons = () =>
     createIcons({
         icons: {
             Activity,
+            Atom,
             AlarmClock,
             ArrowDown,
             ArrowLeft,
@@ -212,7 +240,10 @@ const renderIcons = () =>
             BookOpenText,
             Bot,
             BrainCircuit,
+            Briefcase,
             Calculator,
+            Calendar,
+            CalendarCheck,
             CalendarDays,
             Camera,
             ChartColumn,
@@ -233,6 +264,7 @@ const renderIcons = () =>
             Copy,
             Cpu,
             Database,
+            Dna,
             Download,
             ExternalLink,
             Eye,
@@ -247,6 +279,7 @@ const renderIcons = () =>
             Globe2,
             GraduationCap,
             History,
+            Hourglass,
             Inbox,
             Info,
             KeyRound,
@@ -256,6 +289,7 @@ const renderIcons = () =>
             LayoutDashboard,
             Library,
             Lightbulb,
+            List,
             ListChecks,
             Lock,
             LockKeyhole,
@@ -289,10 +323,14 @@ const renderIcons = () =>
             RefreshCw,
             RotateCcw,
             Save,
+            Scale,
             Search,
+            SearchX,
             Send,
             Settings,
             Settings2,
+            Shapes,
+            SlidersHorizontal,
             ShieldAlert,
             ShieldCheck,
             ShieldX,

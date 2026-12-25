@@ -36,7 +36,12 @@
             init() {
                 this.syncPanelHeight();
                 this.$watch('indicator', () => this.syncPanelHeight());
-                window.addEventListener('resize', () => this.syncPanelHeight());
+                // Disimpan agar bisa dilepas saat halaman ditinggalkan (Turbo).
+                this.handleResize = () => this.syncPanelHeight();
+                window.addEventListener('resize', this.handleResize);
+            },
+            destroy() {
+                window.removeEventListener('resize', this.handleResize);
             },
             syncPanelHeight() {
                 this.$nextTick(() => {
@@ -85,6 +90,12 @@
                     <i data-lucide="calendar-days" class="size-3.5 text-brand-300"></i>
                     {{ $windowLabel }} · {{ $rangeDescription }}
                 </p>
+                @if ($demoMode ?? false)
+                    <p class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand-400/25 bg-brand-500/10 px-3 py-1 text-[0.68rem] font-medium text-brand-200">
+                        <i data-lucide="sparkles" class="size-3.5"></i>
+                        {{ __('Mode demo Super Admin: data contoh tidak disimpan ke database.') }}
+                    </p>
+                @endif
             </div>
 
             <nav aria-label="{{ __('Filter waktu statistik') }}" class="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border border-white/10 bg-night-800/60 p-1 backdrop-blur-xl">
@@ -211,6 +222,29 @@
             </div>
         </section>
 
+        @if (($practiceStats ?? null) !== null)
+            {{-- Ringkasan hasil latihan (mode demo Super Admin) --}}
+            <section class="mt-6 grid gap-4 sm:grid-cols-2" aria-label="{{ __('Ringkasan Hasil Latihan') }}">
+                <x-app.stat-card
+                    label="{{ __('Latihan Selesai') }}"
+                    :value="$practiceStats['attemptsCompleted']"
+                    unit="latihan"
+                    icon="list-checks"
+                    :hint="$practiceStats['quizzesCompleted'].' kuis dan '.($practiceStats['attemptsCompleted'] - $practiceStats['quizzesCompleted']).' latihan bab selesai'"
+                    tone="emerald"
+                />
+
+                <x-app.stat-card
+                    label="{{ __('Rata-rata Hasil Latihan') }}"
+                    :value="$practiceStats['averageScore']"
+                    unit="/ 100"
+                    icon="target"
+                    :hint="__('Dari '.$practiceStats['attemptsCompleted'].' latihan yang diselesaikan')"
+                    tone="amber"
+                />
+            </section>
+        @endif
+
         {{-- Progres Materi Belajar --}}
         <section class="mt-6 rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl" aria-labelledby="progres-materi">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -246,5 +280,44 @@
                 @endforeach
             </div>
         </section>
+
+        @if (($recentActivities ?? collect())->isNotEmpty())
+            {{-- Ringkasan aktivitas terbaru (mode demo Super Admin) --}}
+            <section class="mt-6" aria-labelledby="aktivitas-terbaru-statistik">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <h2 id="aktivitas-terbaru-statistik" class="text-lg font-semibold tracking-tight text-ink">{{ __('Aktivitas Terbaru') }}</h2>
+                        <p class="mt-1 text-sm text-muted">{{ __('Ringkasan aktivitas belajar terakhir dari data contoh.') }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+                    <ul class="divide-y divide-white/5">
+                        @foreach ($recentActivities as $activity)
+                            <li>
+                                @if ($activity['url'])
+                                    <a href="{{ $activity['url'] }}" class="flex items-start gap-3 px-4 py-3.5 transition hover:bg-white/5 sm:px-5">
+                                @else
+                                    <div class="flex items-start gap-3 px-4 py-3.5 sm:px-5">
+                                @endif
+                                    <span class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-brand-200">
+                                        <i data-lucide="{{ $activity['icon'] }}" class="size-4"></i>
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-sm font-medium text-ink">{{ $activity['title'] }}</span>
+                                        <span class="mt-0.5 block truncate text-xs text-muted">{{ $activity['description'] }}</span>
+                                    </span>
+                                    <span class="shrink-0 text-[0.68rem] text-muted/60">{{ $activity['at']->locale(app()->getLocale())->diffForHumans() }}</span>
+                                @if ($activity['url'])
+                                    </a>
+                                @else
+                                    </div>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </section>
+        @endif
     </div>
 @endsection

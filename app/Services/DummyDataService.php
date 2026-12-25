@@ -144,7 +144,7 @@ class DummyDataService
     {
         $conflict = User::query()
             ->where('is_dummy', false)
-            ->where('email', 'like', '%@'.self::EMAIL_DOMAIN)
+            ->whereLike('email', '%@'.self::EMAIL_DOMAIN)
             ->exists();
 
         if ($conflict) {

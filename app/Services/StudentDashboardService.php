@@ -119,8 +119,12 @@ class StudentDashboardService
 
         $conversationsCount = $user->conversations()->count();
         $quizzesCompleted = $completedQuizAttempts->count();
-        $focusSessionsCount = $user->studySessions()->where('type', StudySession::TYPE_FOCUS)->count();
-        $studyMinutes = (int) $user->studySessions()->where('type', StudySession::TYPE_FOCUS)->sum('duration_minutes');
+        $focusStats = $user->studySessions()
+            ->where('type', StudySession::TYPE_FOCUS)
+            ->selectRaw('COUNT(*) as sessions_count, COALESCE(SUM(duration_minutes), 0) as total_minutes')
+            ->first();
+        $focusSessionsCount = (int) ($focusStats->sessions_count ?? 0);
+        $studyMinutes = (int) ($focusStats->total_minutes ?? 0);
         $materialReadSeconds = (int) $progressEntries->sum('time_spent_seconds');
         $totalStudySeconds = ($studyMinutes * 60) + $materialReadSeconds;
 

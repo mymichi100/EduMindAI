@@ -7,6 +7,7 @@ use App\Models\StudyGoal;
 use App\Models\StudySession;
 use App\Models\StudyTask;
 use App\Models\User;
+use App\Services\SuperAdminDemoData;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -38,7 +39,7 @@ class StudyAnalyticsController extends Controller
     /**
      * Display study statistics for the authenticated user.
      */
-    public function index(Request $request): View
+    public function index(Request $request, SuperAdminDemoData $demo): View
     {
         $rawRange = $request->query('range');
         $range = is_string($rawRange) && array_key_exists($rawRange, self::RANGES)
@@ -46,7 +47,8 @@ class StudyAnalyticsController extends Controller
             : 'harian';
 
         try {
-            $analytics = $this->buildAnalytics($request->user(), $range);
+            $demoData = $demo->isActiveFor($request->user()) ? $demo->analytics() : null;
+            $analytics = $this->buildAnalytics($request->user(), $range, $demoData);
         } catch (Throwable $exception) {
             report($exception);
 
@@ -62,27 +64,49 @@ class StudyAnalyticsController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function buildAnalytics(User $user, string $range): array
+    /**
+     * @param  array<string, mixed>|null  $demo  Dataset demo Super Admin; null untuk data siswa asli.
+     */
+    private function buildAnalytics(User $user, string $range, ?array $demo = null): array
     {
         [$start, $end] = $this->rangeWindow($range);
 
-        $sessions = $user->studySessions()
-            ->with('subject:id,name,color')
-            ->where('type', StudySession::TYPE_FOCUS)
-            ->whereBetween('started_at', [$start, $end])
-            ->get(['id', 'study_subject_id', 'duration_minutes', 'started_at']);
+        if ($demo !== null) {
+            $sessions = $demo['sessions']
+                ->filter(fn (StudySession $session): bool => $session->type === StudySession::TYPE_FOCUS
+                    && $session->started_at->betweenIncluded($start, $end))
+                ->values();
 
-        $completedTasks = $user->studyTasks()
-            ->where('status', StudyTask::STATUS_DONE)
-            ->whereNotNull('completed_at')
-            ->whereBetween('completed_at', [$start, $end])
-            ->get(['id', 'study_subject_id', 'completed_at']);
+            $completedTasks = $demo['tasks']
+                ->filter(fn (StudyTask $task): bool => $task->status === StudyTask::STATUS_DONE
+                    && $task->completed_at !== null
+                    && $task->completed_at->betweenIncluded($start, $end))
+                ->values();
 
-        $goals = $user->studyGoals()
-            ->with('subject:id,name')
-            ->whereDate('start_date', '<=', $end)
-            ->whereDate('end_date', '>=', $start)
-            ->get();
+            $goals = $demo['goals']
+                ->filter(fn (StudyGoal $goal): bool => $goal->start_date->lte($end) && $goal->end_date->gte($start))
+                ->values();
+
+            $materialStats = $demo['materialStats'];
+        } else {
+            $sessions = $user->studySessions()
+                ->with('subject:id,name,color')
+                ->where('type', StudySession::TYPE_FOCUS)
+                ->whereBetween('started_at', [$start, $end])
+                ->get(['id', 'study_subject_id', 'duration_minutes', 'started_at']);
+
+            $completedTasks = $user->studyTasks()
+                ->where('status', StudyTask::STATUS_DONE)
+                ->whereNotNull('completed_at')
+                ->whereBetween('completed_at', [$start, $end])
+                ->get(['id', 'study_subject_id', 'completed_at']);
+
+            $goals = $user->studyGoals()
+                ->with('subject:id,name')
+                ->whereDate('start_date', '<=', $end)
+                ->whereDate('end_date', '>=', $start)
+                ->get();
+        }
 
         $totalMinutes = (int) $sessions->sum('duration_minutes');
         $subjectTotals = $this->subjectTotals($sessions);
@@ -95,13 +119,15 @@ class StudyAnalyticsController extends Controller
 
         $unitLabel = $this->bucketUnit($range);
 
-        $materialEntries = $user->materialProgress()->get(['status']);
-        $materialStats = [
-            'total' => $materialEntries->count(),
-            'completed' => $materialEntries->where('status', MaterialProgress::STATUS_COMPLETED)->count(),
-            'inProgress' => $materialEntries->where('status', MaterialProgress::STATUS_IN_PROGRESS)->count(),
-            'favorites' => $user->materialFavorites()->count(),
-        ];
+        if ($demo === null) {
+            $materialEntries = $user->materialProgress()->get(['status']);
+            $materialStats = [
+                'total' => $materialEntries->count(),
+                'completed' => $materialEntries->where('status', MaterialProgress::STATUS_COMPLETED)->count(),
+                'inProgress' => $materialEntries->where('status', MaterialProgress::STATUS_IN_PROGRESS)->count(),
+                'favorites' => $user->materialFavorites()->count(),
+            ];
+        }
 
         return [
             'ranges' => self::RANGES,
@@ -158,6 +184,9 @@ class StudyAnalyticsController extends Controller
             ],
             'hasActivity' => $sessions->isNotEmpty() || $completedTasks->isNotEmpty() || $goals->isNotEmpty(),
             'materialStats' => $materialStats,
+            'practiceStats' => $demo['practiceStats'] ?? null,
+            'recentActivities' => $demo['recentActivities'] ?? collect(),
+            'demoMode' => $demo !== null,
             'error' => null,
         ];
     }
@@ -523,6 +552,9 @@ class StudyAnalyticsController extends Controller
             ],
             'hasActivity' => false,
             'materialStats' => ['total' => 0, 'completed' => 0, 'inProgress' => 0, 'favorites' => 0],
+            'practiceStats' => null,
+            'recentActivities' => collect(),
+            'demoMode' => false,
             'error' => null,
         ];
     }

@@ -17,14 +17,13 @@
 
 <aside
     id="admin-sidebar"
-    x-cloak
     x-bind:class="[
         sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         collapsed ? 'lg:w-20' : 'lg:w-72',
     ]"
-    class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-white/5 bg-night-900/95 backdrop-blur-xl transition-[transform,width] duration-300 ease-out lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col border-r border-white/5 bg-night-900/95 backdrop-blur-xl transition-[transform,width] duration-300 ease-out lg:translate-x-0"
 >
-    <div class="flex items-center justify-between gap-2 border-b border-white/5 px-3 py-4">
+    <div class="flex h-topbar shrink-0 items-center justify-between gap-2 border-b border-white/5 px-3">
         <a
             href="{{ route('admin.dashboard') }}"
             aria-label="Admin {{ config('app.name') }}"
@@ -109,7 +108,7 @@
                 <p class="truncate text-xs font-semibold text-ink">{{ auth()->user()->name }}</p>
                 <p class="truncate text-[0.65rem] text-muted">{{ auth()->user()->email }}</p>
             </div>
-            <form method="POST" action="{{ route('logout') }}" x-show="! collapsed" x-cloak>
+            <form method="POST" action="{{ route('logout') }}" data-turbo="false" x-show="! collapsed" x-cloak>
                 @csrf
                 <button type="submit" title="{{ __('Keluar') }}" aria-label="{{ __('Keluar dari akun') }}" class="grid size-8 place-items-center rounded-lg text-rose-300 transition hover:bg-rose-400/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/60">
                     <i data-lucide="log-out" class="size-4"></i>

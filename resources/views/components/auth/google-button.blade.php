@@ -7,8 +7,10 @@
         <span class="h-px flex-1 bg-white/10"></span>
     </div>
 
+    {{-- Redirect ke domain Google harus memakai navigasi browser penuh. --}}
     <a
         href="{{ route('auth.google') }}"
+        data-turbo="false"
         x-data="{ loading: false }"
         x-on:click="loading = true"
         x-on:pageshow="loading = false"

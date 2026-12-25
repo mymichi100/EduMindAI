@@ -42,12 +42,12 @@ class LearningMaterialController extends Controller
             ->with(['chapter.subject'])
             ->when($search !== '', fn (Builder $query) => $query->where(
                 fn (Builder $inner) => $inner
-                    ->where('title', 'like', $term)
-                    ->orWhere('description', 'like', $term)
-                    ->orWhere('content', 'like', $term)
+                    ->whereLike('title', $term)
+                    ->orWhereLike('description', $term)
+                    ->orWhereLike('content', $term)
                     ->orWhereHas('chapter', fn (Builder $chapter) => $chapter
-                        ->where('title', 'like', $term)
-                        ->orWhereHas('subject', fn (Builder $subject) => $subject->where('name', 'like', $term))),
+                        ->whereLike('title', $term)
+                        ->orWhereHas('subject', fn (Builder $subject) => $subject->whereLike('name', $term))),
             ))
             ->when(
                 filled($filters['mapel'] ?? null),

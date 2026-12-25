@@ -32,15 +32,20 @@ export function whatsappInbox(config = {}) {
 
             this.schedule();
 
-            document.addEventListener('visibilitychange', () => {
+            // Disimpan agar bisa dilepas saat halaman ditinggalkan; listener
+            // anonim akan menumpuk di setiap kunjungan Turbo.
+            this.handleVisibilityChange = () => {
                 if (!document.hidden) {
                     this.refresh();
                 }
-            });
+            };
+
+            document.addEventListener('visibilitychange', this.handleVisibilityChange);
         },
 
         destroy() {
             clearTimeout(this.timer);
+            document.removeEventListener('visibilitychange', this.handleVisibilityChange);
         },
 
         schedule() {

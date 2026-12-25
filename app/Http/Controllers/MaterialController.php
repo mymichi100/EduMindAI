@@ -50,10 +50,10 @@ class MaterialController extends Controller
             ->where('status', LearningMaterial::STATUS_PUBLISHED)
             ->when($search !== '', fn (Builder $query) => $query->where(
                 fn (Builder $inner) => $inner
-                    ->where('title', 'like', $term)
-                    ->orWhere('description', 'like', $term)
-                    ->orWhere('category', 'like', $term)
-                    ->orWhereHas('materialCategory', fn (Builder $categoryQuery) => $categoryQuery->where('name', 'like', $term)),
+                    ->whereLike('title', $term)
+                    ->orWhereLike('description', $term)
+                    ->orWhereLike('category', $term)
+                    ->orWhereHas('materialCategory', fn (Builder $categoryQuery) => $categoryQuery->whereLike('name', $term)),
             ))
             ->when($category, fn (Builder $query) => $query->where(
                 fn (Builder $inner) => $inner
@@ -66,9 +66,9 @@ class MaterialController extends Controller
             ->with('category')
             ->when($search !== '', fn (Builder $query) => $query->where(
                 fn (Builder $inner) => $inner
-                    ->where('title', 'like', $term)
-                    ->orWhere('topic', 'like', $term)
-                    ->orWhere('description', 'like', $term),
+                    ->whereLike('title', $term)
+                    ->orWhereLike('topic', $term)
+                    ->orWhereLike('description', $term),
             ))
             ->when($category, fn (Builder $query) => $query->where('material_category_id', $category->id))
             ->when($filters['jenjang'] ?? null, fn (Builder $query, string $level) => $query->where('grade_level', $level))

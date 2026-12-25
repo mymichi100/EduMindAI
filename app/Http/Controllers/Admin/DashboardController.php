@@ -31,7 +31,8 @@ class DashboardController extends Controller
             ->selectRaw('ip_address, COUNT(*) as attempts')
             ->whereNotNull('ip_address')
             ->groupBy('ip_address')
-            ->having('attempts', '>=', 5)
+            // PostgreSQL tidak mengizinkan alias kolom di HAVING; pakai ekspresi.
+            ->havingRaw('COUNT(*) >= ?', [5])
             ->count();
 
         $start = $now->copy()->startOfDay()->subDays(13);
@@ -53,16 +54,28 @@ class DashboardController extends Controller
             ];
         }
 
-        $activityDays = collect(range(6, 0))->map(function (int $daysAgo) use ($now): array {
-            $date = $now->copy()->startOfDay()->subDays($daysAgo);
-            $next = $date->copy()->addDay();
+        // Dua query terkelompok untuk 7 hari terakhir (bukan 14 query di dalam loop).
+        $activityStart = $now->copy()->startOfDay()->subDays(6);
+        $activityEnd = $now->copy()->startOfDay()->addDay();
 
-            $quizzes = QuizAttempt::query()
-                ->whereBetween('completed_at', [$date, $next])
-                ->count();
-            $sessions = StudySession::query()
-                ->whereBetween('started_at', [$date, $next])
-                ->count();
+        $quizCounts = QuizAttempt::query()
+            ->whereBetween('completed_at', [$activityStart, $activityEnd])
+            ->selectRaw('DATE(completed_at) as day, COUNT(*) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day');
+
+        $sessionCounts = StudySession::query()
+            ->whereBetween('started_at', [$activityStart, $activityEnd])
+            ->selectRaw('DATE(started_at) as day, COUNT(*) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day');
+
+        $activityDays = collect(range(6, 0))->map(function (int $daysAgo) use ($now, $quizCounts, $sessionCounts): array {
+            $date = $now->copy()->startOfDay()->subDays($daysAgo);
+            $key = $date->toDateString();
+
+            $quizzes = (int) ($quizCounts[$key] ?? 0);
+            $sessions = (int) ($sessionCounts[$key] ?? 0);
 
             return [
                 'label' => $date->copy()->isoFormat('ddd'),

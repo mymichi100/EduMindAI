@@ -1,8 +1,8 @@
 <aside class="relative hidden overflow-hidden border-r border-white/5 bg-night-900 lg:flex lg:w-[45%] lg:flex-col lg:justify-between xl:w-[48%]">
     <div aria-hidden="true" class="absolute inset-0">
         <div class="absolute inset-0 bg-linear-to-br from-brand-700/40 via-night-900 to-night-950"></div>
-        <div class="absolute -left-32 top-[-12%] size-[32rem] animate-float rounded-full bg-brand-500/25 blur-[110px]"></div>
-        <div class="absolute -right-24 bottom-[-12%] size-[28rem] animate-float-reverse rounded-full bg-brand-400/15 blur-[110px]"></div>
+        <div class="absolute -left-32 top-[-12%] size-[32rem] animate-float rounded-full glow-brand-500-strong"></div>
+        <div class="absolute -right-24 bottom-[-12%] size-[28rem] animate-float-reverse rounded-full glow-brand-400"></div>
         <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.06)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]"></div>
         <svg class="absolute -bottom-32 -right-32 size-[32rem] text-brand-300/10" viewBox="0 0 400 400" fill="none">
             <circle cx="200" cy="200" r="90" stroke="currentColor" stroke-width="1" />

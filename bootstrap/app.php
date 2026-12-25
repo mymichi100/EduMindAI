@@ -19,14 +19,18 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Cloudflare Tunnel (cloudflared) meneruskan request dari localhost dan
-        // mengirim header X-Forwarded-Proto. Tanpa ini Laravel menganggap request
-        // sebagai HTTP sehingga URL aset menjadi http:// dan diblokir browser
-        // sebagai mixed content saat situs dibuka lewat HTTPS.
-        $middleware->trustProxies(at: [
-            '127.0.0.1',
-            '::1',
-        ]);
+        // Cloudflare Tunnel (cloudflared) lokal dan proxy Render meneruskan
+        // request lewat jaringan internal dengan header X-Forwarded-*. Semua
+        // proxy dipercaya agar skema HTTPS, host, port, dan IP klien terbaca
+        // benar (termasuk secure cookie). Header yang dibaca dibatasi ke empat
+        // header X-Forwarded-* standar tersebut.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+        );
 
         $middleware->web(append: [
             SetLocale::class,

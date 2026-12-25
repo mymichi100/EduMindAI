@@ -28,9 +28,9 @@ class AiConversationController extends Controller
                 $term = '%'.addcslashes(mb_substr($filters['search'], 0, 80), '%_\\').'%';
 
                 $query->where(function ($query) use ($term): void {
-                    $query->where('title', 'like', $term)
+                    $query->whereLike('title', $term)
                         ->orWhereHas('user', function ($user) use ($term): void {
-                            $user->where('name', 'like', $term)->orWhere('email', 'like', $term);
+                            $user->whereLike('name', $term)->orWhereLike('email', $term);
                         });
                 });
             })

@@ -78,7 +78,7 @@
                     <span x-text="copied ? __t('Tersalin') : __t('Salin')">{{ __('Salin') }}</span>
                 </button>
 
-                <a href="{{ route('summaries.download', $summary) }}" class="{{ $secondary }}">
+                <a href="{{ route('summaries.download', $summary) }}" data-turbo="false" class="{{ $secondary }}">
                     <i data-lucide="download" class="size-4"></i>
                     {{ __('PDF') }}
                 </a>

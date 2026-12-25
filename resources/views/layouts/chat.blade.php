@@ -13,6 +13,8 @@
 
     @include('partials.locale-script')
 
+    @include('partials.turbo-meta', ['drive' => 'on'])
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-dvh overflow-hidden bg-night-950 font-sans text-ink">
@@ -30,12 +32,13 @@
             },
         }"
         x-on:toast.window="notify($event.detail?.message)"
+        x-on:edumind:prepare-cache.window="sidebarOpen = false; toastVisible = false"
         x-on:keydown.escape.window="sidebarOpen = false"
         class="relative flex h-dvh flex-col"
     >
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
-            <div class="absolute -top-40 right-[-10%] size-[34rem] rounded-full bg-brand-700/15 blur-[140px]"></div>
-            <div class="absolute bottom-[-20%] left-[-10%] size-[28rem] rounded-full bg-brand-500/10 blur-[140px]"></div>
+            <div class="absolute -top-40 right-[-10%] size-[34rem] rounded-full glow-brand-700"></div>
+            <div class="absolute bottom-[-20%] left-[-10%] size-[28rem] rounded-full glow-brand-500"></div>
         </div>
 
         {{-- Mobile drawer backdrop --}}
@@ -51,8 +54,8 @@
         <x-app.sidebar />
 
         <div class="relative flex min-h-0 flex-1 flex-col lg:pl-72">
-            <header class="shrink-0 border-b border-white/5 bg-night-950/80 backdrop-blur-xl">
-                <div class="flex items-center gap-3 px-3 py-2.5 sm:px-5">
+            <header id="app-topbar" class="flex h-topbar shrink-0 items-center border-b border-white/5 bg-night-950/80 backdrop-blur-xl">
+                <div class="flex h-full w-full items-center gap-3 px-3 sm:px-5">
                     <button
                         type="button"
                         x-on:click="sidebarOpen = true"

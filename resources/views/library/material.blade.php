@@ -354,49 +354,6 @@
         </aside>
     </div>
 
-    <script>
-        (function () {
-            const endpoint = @json(route('library.material.time', $material));
-            const token = document.querySelector('meta[name="csrf-token"]')?.content;
-            let seconds = 0;
-
-            if (!token) {
-                return;
-            }
-
-            window.setInterval(function () {
-                if (document.visibilityState === 'visible') {
-                    seconds += 5;
-                }
-            }, 5000);
-
-            function flush() {
-                if (seconds < 5) {
-                    return;
-                }
-
-                const chunk = seconds;
-                seconds = 0;
-
-                fetch(endpoint, {
-                    method: 'POST',
-                    keepalive: true,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': token,
-                    },
-                    body: JSON.stringify({ seconds: chunk }),
-                }).catch(function () {});
-            }
-
-            window.setInterval(flush, 15000);
-            document.addEventListener('visibilitychange', function () {
-                if (document.visibilityState === 'hidden') {
-                    flush();
-                }
-            });
-            window.addEventListener('pagehide', flush);
-        })();
-    </script>
+    {{-- Penanda untuk resources/js/material-timer.js (pencatat waktu baca). --}}
+    <div data-material-time-endpoint="{{ route('library.material.time', $material) }}" hidden></div>
 @endsection

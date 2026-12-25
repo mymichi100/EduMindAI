@@ -13,6 +13,11 @@
 
     @include('partials.locale-script')
 
+    @include('partials.turbo-meta', ['drive' => 'off'])
+
+    {{-- Halaman auth tidak boleh disimpan sebagai snapshot Turbo. --}}
+    <meta name="turbo-cache-control" content="no-cache">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-night-950 font-sans text-ink">

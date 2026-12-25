@@ -8,6 +8,7 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\QuizSubject;
 use App\Services\QuizGrader;
+use App\Services\SuperAdminDemoData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -16,11 +17,22 @@ use Illuminate\View\View;
 
 class QuizController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, SuperAdminDemoData $demo): View
     {
         $user = $request->user();
-        $completed = $user->quizAttempts()->where('status', QuizAttempt::STATUS_COMPLETED);
         $catalog = $this->catalog();
+        $demoMode = $demo->isActiveFor($user);
+
+        if ($demoMode) {
+            // Super Admin melihat data demo di memori, bukan data database.
+            return view('quiz.index', array_merge([
+                'catalog' => $catalog,
+                'totalQuestions' => (int) $catalog->sum('questions'),
+                'demoMode' => true,
+            ], $demo->quiz()));
+        }
+
+        $completed = $user->quizAttempts()->where('status', QuizAttempt::STATUS_COMPLETED);
 
         $favorite = DB::table('quiz_attempts')
             ->join('quizzes', 'quizzes.id', '=', 'quiz_attempts.quiz_id')
@@ -59,6 +71,7 @@ class QuizController extends Controller
                 ->latest('completed_at')
                 ->limit(5)
                 ->get(),
+            'demoMode' => false,
         ]);
     }
 

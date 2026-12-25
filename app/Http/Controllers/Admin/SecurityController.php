@@ -27,7 +27,8 @@ class SecurityController extends Controller
             ->whereNotNull('ip_address')
             ->selectRaw('ip_address, COUNT(*) as attempts, MAX(created_at) as last_attempt')
             ->groupBy('ip_address')
-            ->having('attempts', '>=', 5)
+            // PostgreSQL tidak mengizinkan alias kolom di HAVING; pakai ekspresi.
+            ->havingRaw('COUNT(*) >= ?', [5])
             ->orderByDesc('attempts')
             ->limit(5)
             ->get();

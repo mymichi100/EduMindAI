@@ -14,6 +14,8 @@
 
     @include('partials.locale-script')
 
+    @include('partials.turbo-meta', ['drive' => 'on'])
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-night-950 font-sans text-ink">
@@ -38,7 +40,8 @@
             },
         }"
         x-on:toast.window="notify($event.detail?.message)"
-        x-on:submit="submitting = true"
+        x-on:edumind:prepare-cache.window="sidebarOpen = false; profileOpen = false; submitting = false; toastVisible = false"
+        x-on:submit="if ($event.target.method.toLowerCase() !== 'get') submitting = true"
         x-on:keydown.escape.window="sidebarOpen = false; profileOpen = false"
         class="relative min-h-screen"
     >
@@ -55,8 +58,8 @@
             </div>
         </div>
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
-            <div class="absolute -top-40 right-[-10%] size-[34rem] rounded-full bg-brand-700/15 blur-[140px]"></div>
-            <div class="absolute bottom-[-20%] left-[-10%] size-[28rem] rounded-full bg-brand-500/10 blur-[140px]"></div>
+            <div class="absolute -top-40 right-[-10%] size-[34rem] rounded-full glow-brand-700"></div>
+            <div class="absolute bottom-[-20%] left-[-10%] size-[28rem] rounded-full glow-brand-500"></div>
         </div>
 
         {{-- Latar drawer mobile --}}
@@ -75,8 +78,8 @@
             class="relative transition-[padding] duration-300 ease-out"
             x-bind:class="collapsed ? 'lg:pl-20' : 'lg:pl-72'"
         >
-            <header class="sticky top-0 z-30 border-b border-white/5 bg-night-950/80 backdrop-blur-xl">
-                <div class="flex items-center gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+            <header id="admin-topbar" class="sticky top-0 z-30 flex h-topbar items-center border-b border-white/5 bg-night-950/80 backdrop-blur-xl">
+                <div class="flex h-full w-full items-center gap-3 px-4 sm:px-6 lg:px-8">
                     <button
                         type="button"
                         x-on:click="sidebarOpen = true"
@@ -143,7 +146,7 @@
                                 {{ __('Kembali ke Aplikasi') }}
                             </a>
 
-                            <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-white/5 pt-1">
+                            <form method="POST" action="{{ route('logout') }}" data-turbo="false" class="mt-1 border-t border-white/5 pt-1">
                                 @csrf
                                 <button type="submit" role="menuitem" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-rose-300 transition hover:bg-rose-400/10">
                                     <i data-lucide="log-out" class="size-4"></i>

@@ -16,8 +16,12 @@ class StudyTaskController extends Controller
     /**
      * Show the form for creating a task.
      */
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         return view('study-planner.tasks.form', [
             'task' => null,
             'subjects' => $request->user()->studySubjects()->orderBy('name')->pluck('name'),
@@ -29,6 +33,10 @@ class StudyTaskController extends Controller
      */
     public function store(StudyTaskRequest $request, StudyGoalProgress $progress): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $data = $request->validated();
 
         $request->user()->studyTasks()->create([
@@ -52,8 +60,12 @@ class StudyTaskController extends Controller
     /**
      * Show the form for editing a task.
      */
-    public function edit(Request $request, StudyTask $task): View
+    public function edit(Request $request, StudyTask $task): View|RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $task);
 
         return view('study-planner.tasks.form', [
@@ -67,6 +79,10 @@ class StudyTaskController extends Controller
      */
     public function update(StudyTaskRequest $request, StudyTask $task, StudyGoalProgress $progress): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $task);
 
         $data = $request->validated();
@@ -95,6 +111,10 @@ class StudyTaskController extends Controller
      */
     public function updateStatus(Request $request, StudyTask $task, StudyGoalProgress $progress): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $task);
 
         $data = $request->validate([
@@ -122,6 +142,10 @@ class StudyTaskController extends Controller
      */
     public function destroy(Request $request, StudyTask $task, StudyGoalProgress $progress): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $task);
 
         $task->delete();
@@ -134,5 +158,20 @@ class StudyTaskController extends Controller
     private function ensureOwner(Request $request, StudyTask $task): void
     {
         abort_unless($task->user_id === $request->user()->id, 404);
+    }
+
+    /**
+     * Super Admin memakai data demo di Study Planner sehingga perubahan data
+     * dari akun tersebut tidak diizinkan.
+     */
+    private function demoGuard(Request $request): ?RedirectResponse
+    {
+        if ($request->user()?->isSuperAdmin()) {
+            return redirect()
+                ->route('study-planner', ['tab' => 'tugas'])
+                ->with('status', 'Mode demo Super Admin: data contoh tidak dapat diubah.');
+        }
+
+        return null;
     }
 }

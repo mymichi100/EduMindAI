@@ -28,6 +28,20 @@ class UserRequest extends FormRequest
     }
 
     /**
+     * Samakan format email dengan alur login/registrasi (huruf kecil tanpa
+     * spasi) agar pencarian email tetap konsisten di PostgreSQL yang peka
+     * huruf besar/kecil.
+     */
+    protected function prepareForValidation(): void
+    {
+        $email = $this->input('email');
+
+        if (is_string($email)) {
+            $this->merge(['email' => mb_strtolower(trim($email))]);
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array

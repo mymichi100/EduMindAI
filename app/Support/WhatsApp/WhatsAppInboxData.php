@@ -61,8 +61,8 @@ final class WhatsAppInboxData
             $term = '%'.addcslashes(mb_substr($search, 0, 60), '%_\\').'%';
 
             $query->whereHas('contact', function ($contact) use ($term): void {
-                $contact->where('wa_id', 'like', $term)
-                    ->orWhere('profile_name', 'like', $term);
+                $contact->whereLike('wa_id', $term)
+                    ->orWhereLike('profile_name', $term);
             });
         }
 

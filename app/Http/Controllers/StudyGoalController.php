@@ -15,8 +15,12 @@ class StudyGoalController extends Controller
     /**
      * Show the form for creating a goal.
      */
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         return view('study-planner.goals.form', [
             'goal' => null,
             'subjects' => $request->user()->studySubjects()->orderBy('name')->pluck('name'),
@@ -28,6 +32,10 @@ class StudyGoalController extends Controller
      */
     public function store(StudyGoalRequest $request, StudyGoalProgress $progress): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $data = $request->validated();
 
         $goal = $request->user()->studyGoals()->create([
@@ -53,8 +61,12 @@ class StudyGoalController extends Controller
     /**
      * Show the form for editing a goal.
      */
-    public function edit(Request $request, StudyGoal $goal): View
+    public function edit(Request $request, StudyGoal $goal): View|RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $goal);
 
         return view('study-planner.goals.form', [
@@ -68,6 +80,10 @@ class StudyGoalController extends Controller
      */
     public function update(StudyGoalRequest $request, StudyGoal $goal, StudyGoalProgress $progress): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $goal);
 
         $data = $request->validated();
@@ -96,6 +112,10 @@ class StudyGoalController extends Controller
      */
     public function destroy(Request $request, StudyGoal $goal): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $goal);
 
         $goal->delete();
@@ -106,5 +126,20 @@ class StudyGoalController extends Controller
     private function ensureOwner(Request $request, StudyGoal $goal): void
     {
         abort_unless($goal->user_id === $request->user()->id, 404);
+    }
+
+    /**
+     * Super Admin memakai data demo di Study Planner sehingga perubahan data
+     * dari akun tersebut tidak diizinkan.
+     */
+    private function demoGuard(Request $request): ?RedirectResponse
+    {
+        if ($request->user()?->isSuperAdmin()) {
+            return redirect()
+                ->route('study-planner', ['tab' => 'target'])
+                ->with('status', 'Mode demo Super Admin: data contoh tidak dapat diubah.');
+        }
+
+        return null;
     }
 }

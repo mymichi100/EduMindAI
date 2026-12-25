@@ -47,7 +47,7 @@
                 {{ __('Kembali ke Dashboard') }}
             </a>
 
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" data-turbo="false">
                 @csrf
                 <button type="submit" class="{{ $secondary }}">
                     <i data-lucide="log-out" class="size-4"></i>

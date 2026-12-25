@@ -331,7 +331,7 @@
                         :description="$material->description ?: $material->introduction()"
                         :progress="$item['progress']"
                         :icon="$subject?->icon ?: 'book-open'"
-                        :href="route('library.material', $material)"
+                        :href="$item['url'] ?? route('library.material', $material)"
                     />
                 @endforeach
             </div>

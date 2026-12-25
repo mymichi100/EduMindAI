@@ -13,6 +13,8 @@
 
     @include('partials.locale-script')
 
+    @include('partials.turbo-meta', ['drive' => 'on'])
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-night-950 font-sans text-ink">
@@ -32,12 +34,13 @@
             },
         }"
         x-on:toast.window="notify($event.detail?.message)"
+        x-on:edumind:prepare-cache.window="sidebarOpen = false; profileOpen = false; notificationsOpen = false; toastVisible = false"
         x-on:keydown.escape.window="sidebarOpen = false; profileOpen = false; notificationsOpen = false"
         class="relative min-h-screen"
     >
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
-            <div class="absolute -top-40 right-[-10%] size-[34rem] rounded-full bg-brand-700/15 blur-[140px]"></div>
-            <div class="absolute bottom-[-20%] left-[-10%] size-[28rem] rounded-full bg-brand-500/10 blur-[140px]"></div>
+            <div class="absolute -top-40 right-[-10%] size-[34rem] rounded-full glow-brand-700"></div>
+            <div class="absolute bottom-[-20%] left-[-10%] size-[28rem] rounded-full glow-brand-500"></div>
         </div>
 
         {{-- Mobile drawer backdrop --}}
@@ -53,8 +56,8 @@
         <x-app.sidebar />
 
         <div class="relative lg:pl-72">
-            <header class="sticky top-0 z-30 border-b border-white/5 bg-night-950/80 backdrop-blur-xl">
-                <div class="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-6 lg:px-8">
+            <header id="app-topbar" class="sticky top-0 z-30 flex h-topbar items-center border-b border-white/5 bg-night-950/80 backdrop-blur-xl">
+                <div class="flex h-full w-full flex-wrap items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
                     <button
                         type="button"
                         x-on:click="sidebarOpen = true"
@@ -113,6 +116,7 @@
                                     @forelse ($navbarNotifications as $notification)
                                         <a
                                             href="{{ route('notifications.open', $notification) }}"
+                                            data-turbo-prefetch="false"
                                             role="menuitem"
                                             class="flex gap-3 border-b border-white/5 px-4 py-3 transition hover:bg-white/5 focus:outline-none focus-visible:bg-white/5 {{ $notification->isUnread() ? 'bg-brand-500/[0.07]' : '' }}"
                                         >
@@ -204,7 +208,7 @@
                                     {{ __('Pengaturan') }}
                                 </a>
 
-                                <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-white/5 pt-1">
+                                <form method="POST" action="{{ route('logout') }}" data-turbo="false" class="mt-1 border-t border-white/5 pt-1">
                                     @csrf
                                     <button
                                         type="submit"

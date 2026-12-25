@@ -31,8 +31,8 @@ class UserController extends Controller
         $users = User::query()
             ->when($search !== '', fn ($query) => $query
                 ->where(fn ($inner) => $inner
-                    ->where('name', 'like', $term)
-                    ->orWhere('email', 'like', $term)))
+                    ->whereLike('name', $term)
+                    ->orWhereLike('email', $term)))
             ->when($validated['role'] ?? null, fn ($query, $role) => $query->where('role', $role))
             ->when($validated['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->latest()

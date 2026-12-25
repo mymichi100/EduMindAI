@@ -16,13 +16,15 @@
 
     @include('partials.locale-script')
 
+    @include('partials.turbo-meta', ['drive' => 'off'])
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-night-950 font-sans text-ink">
     <div class="relative">
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
-            <div class="absolute -top-48 left-1/2 size-[42rem] -translate-x-1/2 rounded-full bg-brand-700/20 blur-[150px]"></div>
-            <div class="absolute bottom-[-20%] left-[-10%] size-[30rem] rounded-full bg-sky-500/10 blur-[140px]"></div>
+            <div class="absolute -top-48 left-1/2 size-[42rem] -translate-x-1/2 rounded-full glow-brand-700-strong"></div>
+            <div class="absolute bottom-[-20%] left-[-10%] size-[30rem] rounded-full glow-sky-500"></div>
         </div>
 
         <x-landing.navbar />

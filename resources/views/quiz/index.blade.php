@@ -3,6 +3,8 @@
 @section('title', __('Latihan Soal'))
 
 @php
+    $demoMode = $demoMode ?? false;
+    $recentTag = $demoMode ? 'div' : 'a';
     $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
     $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
     $tones = [
@@ -33,6 +35,13 @@
             {{ __('Mulai Latihan') }}
         </a>
     </div>
+
+    @if ($demoMode)
+        <div class="mt-4 flex items-start gap-2.5 rounded-2xl border border-brand-400/25 bg-brand-500/10 px-4 py-3 text-xs leading-relaxed text-brand-100">
+            <i data-lucide="sparkles" class="mt-0.5 size-4 shrink-0 text-brand-200"></i>
+            <p>{{ __('Mode demo Super Admin: halaman ini menampilkan data contoh. Data contoh tidak disimpan ke database dan tidak memengaruhi data siswa.') }}</p>
+        </div>
+    @endif
 
     {{-- Statistik ringkas --}}
     <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -97,44 +106,62 @@
         {{-- Grafik perkembangan --}}
         <section class="{{ $card }} lg:col-span-7" aria-labelledby="perkembangan-nilai">
             <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <div class="min-w-0">
                     <h2 id="perkembangan-nilai" class="text-base font-semibold tracking-tight text-ink">{{ __('Perkembangan Nilai') }}</h2>
-                    <p class="mt-0.5 text-xs text-muted">{{ __('8 latihan terakhir yang kamu selesaikan.') }}</p>
+                    <p class="mt-0.5 text-xs text-muted">{{ __('Grafik nilai 8 latihan terakhir yang kamu selesaikan. Lihat naik turunnya untuk tahu materi yang perlu diulang.') }}</p>
                 </div>
-                @if ($favoriteSubject)
+                <div class="flex flex-wrap items-center gap-2">
+                    @if ($favoriteSubject)
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/80">
+                            <i data-lucide="star" class="size-3 text-amber-300"></i>
+                            Sering dilatih: {{ $favoriteSubject }}
+                        </span>
+                    @endif
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/80">
-                        <i data-lucide="star" class="size-3 text-amber-300"></i>
-                        Sering dilatih: {{ $favoriteSubject }}
+                        {{ count($trend) }} latihan &middot; rata-rata {{ $averageScore }}
                     </span>
-                @endif
+                </div>
             </div>
 
             <div class="mt-4">
-                <x-app.trend-chart :series="$trend" unit="poin" tone="brand" id="quiz-trend" aria-label="{{ __('Grafik perkembangan nilai latihan soal') }}" />
+                @if (count($trend) === 0)
+                    <x-app.empty-state
+                        icon="chart-line"
+                        title="{{ __('Belum ada perkembangan nilai') }}"
+                        description="{{ __('Grafik perkembangan nilai akan muncul di sini setelah kamu menyelesaikan latihan pertama. Setiap latihan yang selesai menambah satu titik pada grafik.') }}"
+                    />
+                @else
+                    <x-app.trend-chart :series="$trend" unit="poin" tone="brand" id="quiz-trend" aria-label="{{ __('Grafik perkembangan nilai latihan soal') }}" />
+                @endif
             </div>
         </section>
 
         {{-- Riwayat terbaru --}}
         <section class="{{ $card }} lg:col-span-5" aria-labelledby="riwayat-terbaru">
             <div class="flex items-start justify-between gap-3">
-                <div>
+                <div class="min-w-0">
                     <h2 id="riwayat-terbaru" class="text-base font-semibold tracking-tight text-ink">{{ __('Riwayat Terbaru') }}</h2>
-                    <p class="mt-0.5 text-xs text-muted">{{ __('5 latihan terakhir.') }}</p>
+                    <p class="mt-0.5 text-xs text-muted">{{ __('Lima latihan terakhir yang kamu selesaikan, lengkap dengan nilai dan jumlah soal.') }}</p>
+                    <p class="mt-1 text-[0.68rem] text-muted/70">{{ $recentAttempts->count() }} latihan ditampilkan &middot; {{ $attemptCount }} latihan selesai</p>
                 </div>
-                <a href="{{ route('quiz.history') }}" class="shrink-0 rounded text-xs font-medium text-brand-200 outline-none transition hover:text-brand-100 focus-visible:ring-2 focus-visible:ring-brand-400/60">
-                    {{ __('Lihat semua') }}
-                </a>
+                @unless ($demoMode)
+                    <a href="{{ route('quiz.history') }}" class="shrink-0 rounded text-xs font-medium text-brand-200 outline-none transition hover:text-brand-100 focus-visible:ring-2 focus-visible:ring-brand-400/60">
+                        {{ __('Lihat semua') }}
+                    </a>
+                @endunless
             </div>
 
             @if ($recentAttempts->isEmpty())
-                <x-app.empty-state icon="history" title="{{ __('Belum ada riwayat') }}" description="{{ __('Riwayat latihan akan muncul di sini setelah kamu menyelesaikan latihan pertama.') }}" />
+                <x-app.empty-state icon="history" title="{{ __('Belum ada riwayat') }}" description="{{ __('Riwayat latihan akan muncul di sini setelah kamu menyelesaikan latihan pertama. Kamu bisa melihat nilai, jumlah soal, dan membuka pembahasan dari sini.') }}" />
             @else
                 <ul class="mt-4 space-y-2.5">
                     @foreach ($recentAttempts as $attempt)
                         <li>
-                            <a
-                                href="{{ route('quiz.attempt.result', $attempt) }}"
-                                class="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-3 transition hover:border-white/15 hover:bg-white/[0.05] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                            <{{ $recentTag }}
+                                @unless ($demoMode)
+                                    href="{{ route('quiz.attempt.result', $attempt) }}"
+                                @endunless
+                                class="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-3 transition {{ $demoMode ? 'cursor-default' : 'hover:border-white/15 hover:bg-white/[0.05] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60' }}"
                             >
                                 <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-500/15 text-xs font-semibold text-brand-100">
                                     {{ $attempt->score }}
@@ -145,8 +172,10 @@
                                         {{ $attempt->completed_at?->locale(app()->getLocale())->translatedFormat('d F Y, H:i') }} &middot; {{ $attempt->question_count }} soal
                                     </span>
                                 </span>
-                                <i data-lucide="chevron-right" class="size-4 shrink-0 text-muted/50"></i>
-                            </a>
+                                @unless ($demoMode)
+                                    <i data-lucide="chevron-right" class="size-4 shrink-0 text-muted/50"></i>
+                                @endunless
+                            </{{ $recentTag }}>
                         </li>
                     @endforeach
                 </ul>

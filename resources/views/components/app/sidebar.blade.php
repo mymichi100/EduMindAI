@@ -32,11 +32,10 @@
 
 <aside
     id="app-sidebar"
-    x-cloak
     x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-    class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-white/5 bg-night-900/95 backdrop-blur-xl transition-transform duration-300 ease-out lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col border-r border-white/5 bg-night-900/95 backdrop-blur-xl transition-transform duration-300 ease-out lg:translate-x-0"
 >
-    <div class="flex items-center justify-between gap-3 border-b border-white/5 px-4 py-4">
+    <div class="flex h-topbar shrink-0 items-center justify-between gap-3 border-b border-white/5 px-4">
         <x-auth.logo :href="route('dashboard')" size="sm" :tagline="true" class="min-w-0" />
 
         <button

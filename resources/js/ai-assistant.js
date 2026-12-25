@@ -40,6 +40,25 @@ export function aiAssistant(config = {}) {
                 }
                 this.refreshIcons();
             });
+
+            // Tutup panel riwayat dan hentikan jawaban yang masih streaming
+            // sebelum halaman disimpan sebagai snapshot Turbo.
+            this.handlePrepareCache = () => {
+                this.historyOpen = false;
+                this.deleteTarget = null;
+                this.copiedId = null;
+                this.controller?.abort();
+                this.clearStreamTimer();
+            };
+
+            document.addEventListener('edumind:prepare-cache', this.handlePrepareCache);
+        },
+
+        // Dipanggil Alpine saat halaman ditinggalkan.
+        destroy() {
+            this.controller?.abort();
+            this.clearStreamTimer();
+            document.removeEventListener('edumind:prepare-cache', this.handlePrepareCache);
         },
 
         async loadMarkdown() {

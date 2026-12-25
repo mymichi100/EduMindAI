@@ -33,10 +33,10 @@ class MaterialController extends Controller
             ->with(['subject', 'author', 'materialCategory'])
             ->when($search !== '', fn ($query) => $query
                 ->where(fn ($inner) => $inner
-                    ->where('title', 'like', $term)
-                    ->orWhere('description', 'like', $term)
-                    ->orWhere('category', 'like', $term)
-                    ->orWhereHas('materialCategory', fn ($categoryQuery) => $categoryQuery->where('name', 'like', $term))))
+                    ->whereLike('title', $term)
+                    ->orWhereLike('description', $term)
+                    ->orWhereLike('category', $term)
+                    ->orWhereHas('materialCategory', fn ($categoryQuery) => $categoryQuery->whereLike('name', $term))))
             ->when($validated['subject'] ?? null, fn ($query, $subject) => $query->where('quiz_subject_id', $subject))
             ->when($validated['category_id'] ?? null, fn ($query, $categoryId) => $query->where(
                 fn ($inner) => $inner

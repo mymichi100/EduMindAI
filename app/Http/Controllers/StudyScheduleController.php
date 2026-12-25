@@ -15,8 +15,12 @@ class StudyScheduleController extends Controller
     /**
      * Show the form for creating a schedule.
      */
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         return view('study-planner.schedules.form', [
             'schedule' => null,
             'subjects' => $request->user()->studySubjects()->orderBy('name')->pluck('name'),
@@ -29,6 +33,10 @@ class StudyScheduleController extends Controller
      */
     public function store(StudyScheduleRequest $request): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $data = $request->validated();
         [$start, $end] = $this->timeRange($data);
 
@@ -47,8 +55,12 @@ class StudyScheduleController extends Controller
     /**
      * Show the form for editing a schedule.
      */
-    public function edit(Request $request, StudySchedule $schedule): View
+    public function edit(Request $request, StudySchedule $schedule): View|RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $schedule);
 
         return view('study-planner.schedules.form', [
@@ -63,6 +75,10 @@ class StudyScheduleController extends Controller
      */
     public function update(StudyScheduleRequest $request, StudySchedule $schedule): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $schedule);
 
         $data = $request->validated();
@@ -85,6 +101,10 @@ class StudyScheduleController extends Controller
      */
     public function destroy(Request $request, StudySchedule $schedule): RedirectResponse
     {
+        if ($blocked = $this->demoGuard($request)) {
+            return $blocked;
+        }
+
         $this->ensureOwner($request, $schedule);
 
         $schedule->delete();
@@ -124,5 +144,20 @@ class StudyScheduleController extends Controller
     private function ensureOwner(Request $request, StudySchedule $schedule): void
     {
         abort_unless($schedule->user_id === $request->user()->id, 404);
+    }
+
+    /**
+     * Super Admin memakai data demo di Study Planner sehingga perubahan data
+     * dari akun tersebut tidak diizinkan.
+     */
+    private function demoGuard(Request $request): ?RedirectResponse
+    {
+        if ($request->user()?->isSuperAdmin()) {
+            return redirect()
+                ->route('study-planner', ['tab' => 'jadwal'])
+                ->with('status', 'Mode demo Super Admin: data contoh tidak dapat diubah.');
+        }
+
+        return null;
     }
 }

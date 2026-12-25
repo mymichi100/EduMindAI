@@ -70,6 +70,11 @@
                 this.submitting = true;
                 this.$refs.form.submit();
             },
+            // Dilepas Alpine saat Turbo mengganti halaman, agar hitung mundur
+            // tidak berjalan di halaman lain.
+            destroy() {
+                clearInterval(this.timerId);
+            },
         }"
         class="mt-3"
     >

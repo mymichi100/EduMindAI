@@ -34,9 +34,9 @@ class KnowledgeBaseController extends Controller
                 $term = '%'.addcslashes(mb_substr($filters['search'], 0, 80), '%_\\').'%';
 
                 $query->where(function ($query) use ($term): void {
-                    $query->where('title', 'like', $term)
-                        ->orWhere('content', 'like', $term)
-                        ->orWhere('keywords', 'like', $term);
+                    $query->whereLike('title', $term)
+                        ->orWhereLike('content', $term)
+                        ->orWhereLike('keywords', $term);
                 });
             })
             ->when($filters['category'] !== '', fn ($query) => $query->where('category_id', (int) $filters['category']))
