@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * Membuat akun Super Admin utama EduMindAI.
@@ -13,7 +14,10 @@ use Illuminate\Support\Facades\Hash;
  * duplikat. Bila akun sudah ada, password dan data lain tidak ditimpa; hanya
  * role dan status yang dipastikan tetap Super Admin aktif.
  *
- * Password awal dapat diatur lewat ADMIN_INITIAL_PASSWORD pada .env.
+ * Password awal diambil dari ADMIN_INITIAL_PASSWORD melalui config/admin.php.
+ * Tidak ada password default yang tertanam di source code. Bila variabel
+ * lingkungan kosong, seeder membuat password acak dan menampilkannya satu kali
+ * di terminal.
  */
 class AdminSeeder extends Seeder
 {
@@ -21,7 +25,7 @@ class AdminSeeder extends Seeder
 
     public const ADMIN_EMAIL = 'admin@gmail.com';
 
-    public const DEFAULT_PASSWORD = 'admin12345#';
+    private const MIN_PASSWORD_LENGTH = 8;
 
     public function run(): void
     {
@@ -49,24 +53,33 @@ class AdminSeeder extends Seeder
             return;
         }
 
-        $initialPassword = trim((string) env('ADMIN_INITIAL_PASSWORD', ''));
-        $usingDefault = $initialPassword === '';
+        $initialPassword = trim((string) config('admin.initial_password', ''));
+        $generated = $initialPassword === '';
 
-        User::updateOrCreate(
-            ['email' => self::ADMIN_EMAIL],
-            [
-                'name' => self::ADMIN_NAME,
-                'password' => Hash::make($usingDefault ? self::DEFAULT_PASSWORD : $initialPassword),
-                'role' => User::ROLE_SUPER_ADMIN,
-                'status' => User::STATUS_ACTIVE,
-                'email_verified_at' => now(),
-            ],
-        );
+        if ($generated) {
+            $initialPassword = Str::password(24);
+        } elseif (mb_strlen($initialPassword) < self::MIN_PASSWORD_LENGTH) {
+            $this->command?->error('ADMIN_INITIAL_PASSWORD minimal '.self::MIN_PASSWORD_LENGTH.' karakter. Super Admin tidak dibuat.');
+
+            return;
+        }
+
+        User::query()->create([
+            'email' => self::ADMIN_EMAIL,
+            'name' => self::ADMIN_NAME,
+            'password' => Hash::make($initialPassword),
+            'role' => User::ROLE_SUPER_ADMIN,
+            'status' => User::STATUS_ACTIVE,
+            'email_verified_at' => now(),
+        ]);
 
         $this->command?->info('Akun Super Admin dibuat: '.self::ADMIN_EMAIL);
 
-        if ($usingDefault) {
-            $this->command?->warn('Password Super Admin masih default. Segera ganti password setelah login pertama.');
+        if ($generated) {
+            $this->command?->warn('ADMIN_INITIAL_PASSWORD belum diatur. Password acak dibuat dan hanya ditampilkan sekali di terminal: '.$initialPassword);
+            $this->command?->warn('Simpan password ini, lalu segera ganti setelah login pertama.');
+        } else {
+            $this->command?->info('Password awal diambil dari ADMIN_INITIAL_PASSWORD.');
         }
     }
 }

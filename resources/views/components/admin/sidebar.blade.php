@@ -7,6 +7,8 @@
                 ['label' => 'Manajemen Pengguna', 'icon' => 'users', 'href' => route('admin.users.index'), 'active' => request()->routeIs('admin.users.*'), 'title' => 'Kelola akun pengguna'],
                 ['label' => 'Materi Belajar', 'icon' => 'book-open', 'href' => route('admin.learning.index'), 'active' => request()->routeIs('admin.learning.*'), 'title' => 'Kelola materi belajar dan buat materi dengan AI'],
                 ['label' => 'Latihan Soal', 'icon' => 'list-checks', 'href' => route('admin.quizzes.index'), 'active' => request()->routeIs('admin.quizzes.*', 'admin.questions.*'), 'title' => 'Kelola bank soal'],
+                ['label' => 'Kategori Materi', 'icon' => 'tags', 'href' => route('admin.categories.index'), 'active' => request()->routeIs('admin.categories.*'), 'title' => 'Kelola kategori materi belajar'],
+                ['label' => 'Pengaturan Sistem', 'icon' => 'settings', 'href' => route('admin.settings.edit'), 'active' => request()->routeIs('admin.settings.*'), 'title' => 'Pengaturan aplikasi yang aman disimpan di database'],
                 ['label' => 'Cyber Security', 'icon' => 'shield-check', 'href' => route('admin.security.index'), 'active' => request()->routeIs('admin.security.*'), 'title' => 'Pemantauan keamanan'],
             ],
         ],

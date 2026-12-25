@@ -703,6 +703,102 @@ class LibraryLearningTest extends TestCase
         $this->assertDatabaseMissing('library_subjects', ['id' => $subject->id]);
     }
 
+    public function test_all_eight_subjects_have_default_materials_with_questions_in_fresh_database(): void
+    {
+        $this->seed(LibrarySeeder::class);
+
+        $expectedSlugs = [
+            'matematika',
+            'bahasa-indonesia',
+            'bahasa-inggris',
+            'informatika',
+            'ipa',
+            'sejarah',
+            'ekonomi',
+            'produktif-kejuruan-smk',
+        ];
+
+        foreach ($expectedSlugs as $slug) {
+            $subject = LibrarySubject::query()
+                ->where('slug', $slug)
+                ->where('is_published', true)
+                ->first();
+
+            $this->assertNotNull($subject, "Mapel {$slug} tidak tersedia pada instalasi baru.");
+
+            $chapters = $subject->chapters()->where('is_published', true)->with(['materials', 'questions'])->get();
+
+            $this->assertGreaterThanOrEqual(1, $chapters->count(), "Mapel {$slug} tidak memiliki bab terbit.");
+
+            foreach ($chapters as $chapter) {
+                $this->assertTrue(
+                    $chapter->materials->contains(fn (LibraryMaterial $material): bool => $material->is_published),
+                    "Bab {$chapter->title} pada mapel {$slug} tidak memiliki materi terbit.",
+                );
+                $this->assertGreaterThanOrEqual(10, $chapter->questions->count(), "Bab {$chapter->title} pada mapel {$slug} memiliki kurang dari 10 soal.");
+            }
+        }
+    }
+
+    public function test_importer_adds_default_chapters_to_existing_legacy_subject_without_overwriting_legacy_material(): void
+    {
+        $legacySubject = LibrarySubject::create([
+            'name' => 'Bahasa Indonesia',
+            'slug' => 'bahasa-indonesia',
+            'description' => 'Mapel lama.',
+            'icon' => 'book-open',
+            'color' => 'brand',
+            'sort_order' => 2,
+            'is_published' => true,
+            'source_key' => null,
+            'is_customized' => true,
+        ]);
+
+        $legacyChapter = LibraryChapter::create([
+            'library_subject_id' => $legacySubject->id,
+            'title' => 'Materi Umum',
+            'slug' => 'materi-umum',
+            'description' => 'Materi lama.',
+            'sort_order' => 100,
+            'is_published' => true,
+            'source_key' => null,
+            'is_customized' => true,
+        ]);
+
+        $legacyMaterial = LibraryMaterial::create([
+            'library_chapter_id' => $legacyChapter->id,
+            'title' => 'Struktur dan Ciri Teks Argumentasi',
+            'slug' => 'struktur-dan-ciri-teks-argumentasi',
+            'description' => 'Materi lama.',
+            'content' => ['introduction' => 'Isi materi lama.', 'theory' => [['heading' => 'Pembahasan 1', 'body' => 'Isi lama.']]],
+            'sort_order' => 1,
+            'is_published' => true,
+            'source_key' => 'legacy-learning-material-2',
+            'is_customized' => true,
+        ]);
+
+        $this->seed(LibrarySeeder::class);
+
+        $legacySubject->refresh();
+        $this->assertSame('bahasa-indonesia', $legacySubject->source_key);
+        $this->assertSame('Mapel lama.', $legacySubject->description);
+        $this->assertDatabaseHas('library_materials', [
+            'id' => $legacyMaterial->id,
+            'title' => 'Struktur dan Ciri Teks Argumentasi',
+            'source_key' => 'legacy-learning-material-2',
+            'is_customized' => true,
+        ]);
+
+        $chapters = $legacySubject->chapters()->pluck('slug')->all();
+        $this->assertContains('materi-umum', $chapters);
+        $this->assertContains('teks-argumentasi', $chapters);
+        $this->assertContains('teks-eksposisi', $chapters);
+        $this->assertDatabaseHas('library_chapters', [
+            'source_key' => 'bahasa-indonesia/teks-argumentasi',
+            'title' => 'Teks Argumentasi',
+        ]);
+    }
+
     public function test_importer_does_not_overwrite_admin_edits_and_never_deletes_content(): void
     {
         $importer = app(LibraryContentImporter::class);

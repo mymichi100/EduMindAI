@@ -25,6 +25,8 @@ class UserNotification extends Model
 
     public const TYPE_SCHEDULE = 'schedule';
 
+    public const TYPE_REMINDER = 'study_reminder';
+
     /**
      * @return BelongsTo<User, $this>
      */
@@ -51,6 +53,7 @@ class UserNotification extends Model
             self::TYPE_MATERIAL => 'book-open',
             self::TYPE_QUIZ => 'list-checks',
             self::TYPE_SCHEDULE => 'calendar-days',
+            self::TYPE_REMINDER => 'bell-ring',
             default => 'info',
         };
     }

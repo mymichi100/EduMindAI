@@ -225,6 +225,18 @@
                 <div class="mx-auto w-full max-w-[85rem]">
                     <x-auth.alert />
 
+                    @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! auth()->user()->hasVerifiedEmail())
+                        <div class="mb-6 flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="mail-warning" class="mt-0.5 size-4 shrink-0"></i>
+                                <p class="leading-relaxed">{{ __('Email kamu belum diverifikasi. Buka email untuk mengaktifkan verifikasi alamat email.') }}</p>
+                            </div>
+                            <a href="{{ route('verification.notice') }}" class="shrink-0 rounded-lg border border-amber-300/30 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-400/20">
+                                {{ __('Verifikasi email') }}
+                            </a>
+                        </div>
+                    @endif
+
                     @yield('content')
 
                     <p class="mt-10 text-center text-xs text-muted/60">

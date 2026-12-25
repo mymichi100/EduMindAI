@@ -15,7 +15,7 @@ class RegistrationTest extends TestCase
     {
         $this->get('/register')
             ->assertOk()
-            ->assertSee('Create Your Account')
+            ->assertSee('Buat Akunmu')
             ->assertSee('Syarat');
     }
 

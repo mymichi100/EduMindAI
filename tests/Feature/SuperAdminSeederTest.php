@@ -13,6 +13,15 @@ class SuperAdminSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const INITIAL_PASSWORD = 'RahasiaAwal123!';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set('admin.initial_password', self::INITIAL_PASSWORD);
+    }
+
     public function test_admin_seeder_creates_super_admin_with_hashed_password(): void
     {
         $this->seed(AdminSeeder::class);
@@ -22,8 +31,29 @@ class SuperAdminSeederTest extends TestCase
         $this->assertSame(User::ROLE_SUPER_ADMIN, $admin->role);
         $this->assertSame(User::STATUS_ACTIVE, $admin->status);
         $this->assertNotNull($admin->email_verified_at);
-        $this->assertNotSame('admin12345#', $admin->password);
-        $this->assertTrue(Hash::check('admin12345#', $admin->password));
+        $this->assertNotSame(self::INITIAL_PASSWORD, $admin->password);
+        $this->assertTrue(Hash::check(self::INITIAL_PASSWORD, $admin->password));
+    }
+
+    public function test_admin_seeder_without_env_generates_random_password_not_hardcoded_one(): void
+    {
+        config()->set('admin.initial_password', null);
+
+        $this->seed(AdminSeeder::class);
+
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
+
+        $this->assertSame(User::ROLE_SUPER_ADMIN, $admin->role);
+        $this->assertFalse(Hash::check('admin12345#', $admin->password));
+    }
+
+    public function test_admin_seeder_rejects_short_initial_password(): void
+    {
+        config()->set('admin.initial_password', 'pendek');
+
+        $this->seed(AdminSeeder::class);
+
+        $this->assertDatabaseMissing('users', ['email' => 'admin@gmail.com']);
     }
 
     public function test_admin_seeder_is_idempotent_and_does_not_overwrite_existing_password(): void
@@ -33,6 +63,8 @@ class SuperAdminSeederTest extends TestCase
         $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
         $admin->forceFill(['password' => Hash::make('PasswordBaru123!')])->save();
 
+        config()->set('admin.initial_password', 'PasswordLainLagi123!');
+
         $this->seed(AdminSeeder::class);
         $this->seed(AdminSeeder::class);
 
@@ -41,6 +73,7 @@ class SuperAdminSeederTest extends TestCase
         $admin->refresh();
         $this->assertSame(User::ROLE_SUPER_ADMIN, $admin->role);
         $this->assertTrue(Hash::check('PasswordBaru123!', $admin->password));
+        $this->assertFalse(Hash::check('PasswordLainLagi123!', $admin->password));
     }
 
     public function test_admin_seeder_upgrades_existing_admin_but_not_regular_user(): void
@@ -88,7 +121,7 @@ class SuperAdminSeederTest extends TestCase
 
         $response = $this->post(route('login'), [
             'email' => 'admin@gmail.com',
-            'password' => 'admin12345#',
+            'password' => self::INITIAL_PASSWORD,
         ]);
 
         $response->assertRedirect('/dashboard');

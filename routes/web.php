@@ -10,10 +10,12 @@ use App\Http\Controllers\Admin\LibraryMaterialController as AdminLibraryMaterial
 use App\Http\Controllers\Admin\LibraryQuestionController as AdminLibraryQuestionController;
 use App\Http\Controllers\Admin\LearningMaterialController as AdminLearningMaterialController;
 use App\Http\Controllers\Admin\LibrarySubjectController as AdminLibrarySubjectController;
+use App\Http\Controllers\Admin\MaterialCategoryController as AdminMaterialCategoryController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
 use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Admin\QuizController as AdminQuizController;
 use App\Http\Controllers\Admin\SecurityController as AdminSecurityController;
+use App\Http\Controllers\Admin\SystemSettingController as AdminSystemSettingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\WhatsAppController as AdminWhatsAppController;
 use App\Http\Controllers\Admin\WhatsAppInboxApiController;
@@ -23,6 +25,7 @@ use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AiSummaryController;
 use App\Http\Controllers\AppVersionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -37,9 +40,12 @@ use App\Http\Controllers\LibraryTutorController;
 use App\Http\Controllers\MaterialActionController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\QuizAttemptController;
 use App\Http\Controllers\QuizController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StudyAnalyticsController;
 use App\Http\Controllers\StudyGoalController;
 use App\Http\Controllers\StudyPlannerController;
@@ -197,11 +203,24 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/{summary}', [AiSummaryController::class, 'destroy'])->name('destroy');
         Route::get('/{summary}/unduh', [AiSummaryController::class, 'download'])->name('download');
     });
-    Route::view('/profile', 'profile')->name('profile');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/avatar', [ProfilePhotoController::class, 'update'])->name('profile.avatar');
     Route::delete('/profile/avatar', [ProfilePhotoController::class, 'destroy'])->name('profile.avatar.destroy');
-    Route::view('/settings', 'settings')->name('settings');
+
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
+    Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::put('/settings/password', [PasswordController::class, 'update'])->name('settings.password');
     Route::post('/settings/language', [LanguageController::class, 'update'])->name('settings.language');
+
+    // Verifikasi email akun.
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
 
     // Latihan Soal (Practice Quiz)
     Route::prefix('quiz')->name('quiz.')->group(function () {
@@ -252,6 +271,16 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
         Route::put('/{material}', [AdminLearningMaterialController::class, 'update'])->name('update');
         Route::delete('/{material}', [AdminLearningMaterialController::class, 'destroy'])->name('destroy');
     });
+
+    Route::get('/kategori', [AdminMaterialCategoryController::class, 'index'])->name('categories.index');
+    Route::get('/kategori/create', [AdminMaterialCategoryController::class, 'create'])->name('categories.create');
+    Route::post('/kategori', [AdminMaterialCategoryController::class, 'store'])->name('categories.store');
+    Route::get('/kategori/{category}/edit', [AdminMaterialCategoryController::class, 'edit'])->name('categories.edit');
+    Route::put('/kategori/{category}', [AdminMaterialCategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/kategori/{category}', [AdminMaterialCategoryController::class, 'destroy'])->name('categories.destroy');
+
+    Route::get('/pengaturan', [AdminSystemSettingController::class, 'edit'])->name('settings.edit');
+    Route::put('/pengaturan', [AdminSystemSettingController::class, 'update'])->name('settings.update');
 
     Route::get('/kuis', [AdminQuizController::class, 'index'])->name('quizzes.index');
     Route::get('/kuis/create', [AdminQuizController::class, 'create'])->name('quizzes.create');

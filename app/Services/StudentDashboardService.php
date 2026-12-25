@@ -119,6 +119,8 @@ class StudentDashboardService
             ? (int) round(($completedLibraryAttempts->sum('score') + $completedQuizAttempts->sum('score')) / $attemptsCompleted)
             : 0;
 
+        $conversationsCount = $user->conversations()->count();
+        $quizzesCompleted = $completedQuizAttempts->count();
         $focusSessionsCount = $user->studySessions()->where('type', StudySession::TYPE_FOCUS)->count();
         $studyMinutes = (int) $user->studySessions()->where('type', StudySession::TYPE_FOCUS)->sum('duration_minutes');
         $materialReadSeconds = (int) $progressEntries->sum('time_spent_seconds');
@@ -341,6 +343,8 @@ class StudentDashboardService
                 'completionRate' => $completionRate,
                 'averageScore' => $averageScore,
                 'attemptsCompleted' => $attemptsCompleted,
+                'quizzesCompleted' => $quizzesCompleted,
+                'conversationsCount' => $conversationsCount,
                 'studySessionsCount' => $focusSessionsCount,
                 'totalStudySeconds' => $totalStudySeconds,
                 'studyValue' => $studyValue,

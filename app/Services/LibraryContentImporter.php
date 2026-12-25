@@ -56,27 +56,37 @@ class LibraryContentImporter
 
             if ($subject === null) {
                 $conflict = LibrarySubject::query()->where('slug', $slug)->first();
-                $subject = $conflict ?? LibrarySubject::query()->create([
-                    'name' => (string) ($data['name'] ?? $slug),
-                    'slug' => $slug,
-                    'description' => $data['description'] ?? null,
-                    'icon' => (string) ($data['icon'] ?? 'book-open'),
-                    'color' => (string) ($data['color'] ?? 'brand'),
-                    'sort_order' => (int) ($data['sort_order'] ?? (LibrarySubject::max('sort_order') + 1)),
-                    'is_published' => true,
-                    'source_key' => $slug,
-                    'content_version' => $version,
-                    'synced_at' => now(),
-                    'is_customized' => false,
-                ]);
-
-                $stats['subjects_created']++;
 
                 if ($conflict !== null) {
-                    // Mapel dengan slug yang sama sudah dibuat admin: jangan ditimpa.
-                    $stats['subjects_skipped']++;
+                    if ($conflict->source_key !== null) {
+                        // Mapel dengan slug sama berasal dari sumber lain: jangan ditimpa.
+                        $stats['subjects_skipped']++;
 
-                    return;
+                        return;
+                    }
+
+                    // Mapel sudah ada sebelum importer berbasis file (misalnya hasil impor
+                    // materi lama atau dibuat admin). Tautkan source_key tanpa mengubah
+                    // nama/deskripsi, lalu lanjut menambahkan bab bawaan yang belum ada.
+                    $conflict->forceFill(['source_key' => $slug])->save();
+                    $subject = $conflict->refresh();
+                    $stats['subjects_skipped']++;
+                } else {
+                    $subject = LibrarySubject::query()->create([
+                        'name' => (string) ($data['name'] ?? $slug),
+                        'slug' => $slug,
+                        'description' => $data['description'] ?? null,
+                        'icon' => (string) ($data['icon'] ?? 'book-open'),
+                        'color' => (string) ($data['color'] ?? 'brand'),
+                        'sort_order' => (int) ($data['sort_order'] ?? (LibrarySubject::max('sort_order') + 1)),
+                        'is_published' => true,
+                        'source_key' => $slug,
+                        'content_version' => $version,
+                        'synced_at' => now(),
+                        'is_customized' => false,
+                    ]);
+
+                    $stats['subjects_created']++;
                 }
             } elseif (! $subject->is_customized && $version > $subject->content_version) {
                 $subject->update([

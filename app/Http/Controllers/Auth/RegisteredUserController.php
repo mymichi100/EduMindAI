@@ -32,6 +32,9 @@ class RegisteredUserController extends Controller
 
         $request->session()->regenerate();
 
+        // Kirim tautan verifikasi email melalui konfigurasi mail aplikasi.
+        $user->sendEmailVerificationNotification();
+
         $notifications->sendTo(
             $user,
             UserNotification::TYPE_INFO,
@@ -42,6 +45,6 @@ class RegisteredUserController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('status', 'Akun berhasil dibuat. Selamat datang, '.$user->name.'!');
+            ->with('status', 'Akun berhasil dibuat. Tautan verifikasi email sudah dikirim. Selamat datang, '.$user->name.'!');
     }
 }

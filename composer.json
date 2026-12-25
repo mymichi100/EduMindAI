@@ -42,6 +42,7 @@
             "@php artisan key:generate",
             "@php artisan migrate --force",
             "@php artisan db:seed --class=AdminSeeder --force",
+            "@php artisan db:seed --class=MaterialSeeder --force",
             "@php artisan db:seed --class=LibrarySeeder --force",
             "npm install --ignore-scripts",
             "npm run build"
@@ -69,6 +70,7 @@
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi",
             "@php artisan db:seed --class=AdminSeeder --force --ansi",
+            "@php artisan db:seed --class=MaterialSeeder --force --ansi",
             "@php artisan db:seed --class=LibrarySeeder --force --ansi"
         ],
         "pre-package-uninstall": [

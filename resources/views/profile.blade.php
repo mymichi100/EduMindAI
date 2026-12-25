@@ -36,7 +36,7 @@
         <div class="min-w-0">
             <p class="text-sm font-medium text-amber-100">{{ __('Tahap tampilan') }}</p>
             <p class="mt-0.5 text-xs leading-relaxed text-amber-100/70">
-                {{ __('Nama, email, tanggal bergabung, dan foto profil diambil langsung dari akunmu. Kolom lainnya masih placeholder dan belum tersimpan ke database.') }}
+                {{ __('Nama dan email disimpan ke database saat kamu menekan Simpan Perubahan. Tanggal bergabung dan foto profil diambil langsung dari akunmu. Kolom lainnya masih placeholder dan belum tersimpan ke database.') }}
             </p>
         </div>
     </div>
@@ -60,6 +60,7 @@
                 this.form.name = this.$el.dataset.name;
                 this.form.email = this.$el.dataset.email;
                 this.snapshot = JSON.parse(JSON.stringify(this.form));
+                this.editing = this.$el.dataset.errors === '1';
             },
             initials() {
                 const parts = this.form.name.trim().split(/\s+/).filter(Boolean);
@@ -78,14 +79,10 @@
                 this.form = JSON.parse(JSON.stringify(this.snapshot));
                 this.editing = false;
             },
-            saveProfile() {
-                this.snapshot = JSON.parse(JSON.stringify(this.form));
-                this.editing = false;
-                this.$dispatch('toast', { message: __t('Perubahan belum disimpan ke database — integrasi profil belum tersedia.') });
-            },
         }"
-        data-name="{{ $user->name }}"
-        data-email="{{ $user->email }}"
+        data-name="{{ old('name', $user->name) }}"
+        data-email="{{ old('email', $user->email) }}"
+        data-errors="{{ $errors->any() ? '1' : '0' }}"
         class="mt-6 grid gap-5 lg:grid-cols-12 lg:items-start"
     >
         {{-- Identity --}}
@@ -177,7 +174,10 @@
         </aside>
 
         {{-- Forms --}}
-        <form x-on:submit.prevent="saveProfile()" class="space-y-5 lg:col-span-7 xl:col-span-8">
+        <form method="POST" action="{{ route('profile.update') }}" x-on:submit="editing = false" class="space-y-5 lg:col-span-7 xl:col-span-8">
+            @csrf
+            @method('PUT')
+
             {{-- Personal information --}}
             <section aria-labelledby="informasi-pribadi" class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
                 <div class="flex items-start gap-3 border-b border-white/5 pb-4">
@@ -192,7 +192,10 @@
 
                 <div class="mt-5 grid gap-4 sm:grid-cols-2">
                     <x-app.form-field label="{{ __('Nama lengkap') }}" for="profile-name">
-                        <input id="profile-name" name="name" type="text" autocomplete="name" required x-model="form.name" x-bind:disabled="! editing" class="{{ $input }}" placeholder="{{ __('Belum diisi') }}">
+                        <input id="profile-name" name="name" type="text" autocomplete="name" required maxlength="255" x-model="form.name" x-bind:disabled="! editing" class="{{ $input }}" placeholder="{{ __('Belum diisi') }}">
+                        @error('name')
+                            <p class="mt-1 text-xs text-rose-300">{{ $message }}</p>
+                        @enderror
                     </x-app.form-field>
 
                     <x-app.form-field label="{{ __('Username') }}" for="profile-username" hint="{{ __('Username belum tersimpan di database.') }}">
@@ -200,7 +203,10 @@
                     </x-app.form-field>
 
                     <x-app.form-field label="{{ __('Email') }}" for="profile-email" hint="{{ __('Email akun yang digunakan untuk masuk.') }}">
-                        <input id="profile-email" name="email" type="email" autocomplete="email" required x-model="form.email" x-bind:disabled="! editing" class="{{ $input }}" placeholder="{{ __('Belum diisi') }}">
+                        <input id="profile-email" name="email" type="email" autocomplete="email" required maxlength="255" x-model="form.email" x-bind:disabled="! editing" class="{{ $input }}" placeholder="{{ __('Belum diisi') }}">
+                        @error('email')
+                            <p class="mt-1 text-xs text-rose-300">{{ $message }}</p>
+                        @enderror
                     </x-app.form-field>
 
                     <x-app.form-field label="{{ __('Nomor telepon') }}" for="profile-phone" optional>
@@ -305,7 +311,7 @@
             {{-- Actions --}}
             <div class="flex flex-col gap-3 rounded-2xl border border-white/10 bg-night-800/50 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <p class="text-xs leading-relaxed text-muted/60 sm:max-w-xs">
-                    {{ __('Perubahan hanya tersimpan sementara di halaman ini sampai integrasi profil tersedia.') }}
+                    {{ __('Nama dan email akan disimpan ke database. Kolom lain masih placeholder dan tidak ikut tersimpan.') }}
                 </p>
 
                 <div class="flex flex-col gap-2 sm:flex-row">

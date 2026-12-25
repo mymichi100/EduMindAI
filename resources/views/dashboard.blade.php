@@ -68,54 +68,80 @@
         </div>
     </section>
 
+    @if ($announcement ?? null)
+        <section class="mt-6 flex items-start gap-3 rounded-2xl border border-brand-400/25 bg-brand-500/10 px-4 py-3.5" aria-label="{{ __('Pengumuman') }}">
+            <i data-lucide="megaphone" class="mt-0.5 size-4.5 shrink-0 text-brand-200"></i>
+            <div class="min-w-0">
+                <p class="text-sm font-semibold text-ink">{{ $announcement['title'] }}</p>
+                <p class="mt-0.5 whitespace-pre-line text-xs leading-relaxed text-ink/80">{{ $announcement['message'] }}</p>
+            </div>
+        </section>
+    @endif
+
+    @if ($studyReminder ?? null)
+        <section class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/25 bg-amber-400/10 px-4 py-3.5" aria-label="{{ __('Pengingat belajar') }}">
+            <div class="flex items-start gap-3">
+                <i data-lucide="bell-ring" class="mt-0.5 size-4.5 shrink-0 text-amber-200"></i>
+                <div>
+                    <p class="text-sm font-semibold text-ink">{{ $studyReminder['title'] }} &middot; {{ $studyReminder['time'] }}</p>
+                    <p class="mt-0.5 text-xs leading-relaxed text-ink/80">{{ $studyReminder['message'] }}</p>
+                </div>
+            </div>
+            <a href="{{ route('library.index') }}" class="rounded-xl border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-xs font-semibold text-amber-100 transition hover:bg-amber-400/20">
+                {{ __('Mulai belajar') }}
+            </a>
+        </section>
+    @endif
+
     {{-- Statistik --}}
     <section class="mt-8" aria-labelledby="ringkasan-aktivitas">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h2 id="ringkasan-aktivitas" class="text-lg font-semibold tracking-tight text-ink">{{ __('Ringkasan Aktivitas') }}</h2>
-                <p class="mt-1 text-sm text-muted">{{ __('Angka berikut masih berupa data contoh sampai integrasi backend tersedia.') }}</p>
+                <p class="mt-1 text-sm text-muted">{{ __('Angka dihitung dari aktivitas belajarmu sendiri di EduMindAI.') }}</p>
             </div>
-
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
-                <i data-lucide="circle-alert" class="size-3.5"></i>
-                {{ __('Data dummy') }}
-            </span>
         </div>
+
+        @unless ($hasAnyActivity)
+            <div class="mt-4">
+                <x-app.empty-state icon="sparkles" title="{{ __('Belum ada aktivitas belajar') }}" description="{{ __('Mulai pelajari materi di Perpustakaan atau kerjakan latihan. Statistik akan terisi otomatis dari aktivitasmu.') }}" />
+            </div>
+        @endunless
 
         <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <x-app.stat-card
                 label="{{ __('Materi Dipelajari') }}"
-                value="12"
+                value="{{ $stats['materialsStudied'] }}"
                 unit="materi"
                 icon="book-open"
-                hint="{{ __('Contoh data minggu ini') }}"
+                hint="{{ $stats['materialsStudied'] > 0 ? $stats['materialsCompleted'].' selesai dari '.$stats['materialsAvailable'].' materi tersedia' : __('Belum ada materi dipelajari') }}"
                 tone="brand"
             />
 
             <x-app.stat-card
                 label="{{ __('Percakapan AI') }}"
-                value="34"
+                value="{{ $stats['conversationsCount'] }}"
                 unit="sesi"
                 icon="message-circle"
-                hint="{{ __('Contoh data interaksi') }}"
+                hint="{{ $stats['conversationsCount'] > 0 ? __('Riwayat percakapan dengan AI Assistant') : __('Belum ada percakapan') }}"
                 tone="sky"
             />
 
             <x-app.stat-card
                 label="{{ __('Rata-rata Nilai') }}"
-                value="86"
+                value="{{ $stats['attemptsCompleted'] > 0 ? $stats['averageScore'] : '—' }}"
                 unit="/ 100"
                 icon="target"
-                hint="{{ __('Contoh nilai latihan') }}"
+                hint="{{ $stats['attemptsCompleted'] > 0 ? $stats['attemptsCompleted'].' latihan selesai' : __('Belum ada latihan selesai') }}"
                 tone="amber"
             />
 
             <x-app.stat-card
                 label="{{ __('Waktu Belajar') }}"
-                value="6,5"
-                unit="jam"
+                value="{{ $stats['studyValue'] }}"
+                unit="{{ $stats['studyUnit'] }}"
                 icon="clock"
-                hint="{{ __('Contoh durasi mingguan') }}"
+                hint="{{ $stats['totalStudySeconds'] > 0 ? __('Sesi fokus dan waktu membaca materi') : __('Belum ada waktu belajar tercatat') }}"
                 tone="emerald"
             />
         </div>
@@ -130,65 +156,68 @@
                         <i data-lucide="trending-up" class="size-4.5 text-brand-300"></i>
                         {{ __('Perkembangan Belajar') }}
                     </h2>
-                    <p class="mt-1 text-xs text-muted">Aktivitas 7 hari terakhir (contoh).</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Aktivitas 7 hari terakhir berdasarkan riwayat belajarmu.') }}</p>
                 </div>
-
-                <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
-                    {{ __('Data dummy') }}
-                </span>
             </div>
 
             <div class="mt-5">
-                <svg viewBox="0 0 640 210" class="h-44 w-full sm:h-52" role="img" aria-label="{{ __('Grafik contoh perkembangan belajar selama tujuh hari terakhir') }}">
-                    <defs>
-                        <linearGradient id="activity-area" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.35" />
-                            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
-                        </linearGradient>
-                        <linearGradient id="activity-line" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stop-color="#c4b5fd" />
-                            <stop offset="100%" stop-color="#7c3aed" />
-                        </linearGradient>
-                    </defs>
+                @if ($hasChartActivity)
+                    <svg viewBox="0 0 640 210" class="h-44 w-full sm:h-52" role="img" aria-label="{{ __('Grafik perkembangan belajar selama tujuh hari terakhir') }}">
+                        <defs>
+                            <linearGradient id="activity-area" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.35" />
+                                <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+                            </linearGradient>
+                            <linearGradient id="activity-line" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#c4b5fd" />
+                                <stop offset="100%" stop-color="#7c3aed" />
+                            </linearGradient>
+                        </defs>
 
-                    @foreach ([35, 80, 125, 170] as $y)
-                        <line x1="8" y1="{{ $y }}" x2="632" y2="{{ $y }}" stroke="rgba(148,163,184,0.12)" stroke-width="1" stroke-dasharray="4 8" />
-                    @endforeach
+                        @foreach ([35, 80, 125, 170] as $y)
+                            <line x1="8" y1="{{ $y }}" x2="632" y2="{{ $y }}" stroke="rgba(148,163,184,0.12)" stroke-width="1" stroke-dasharray="4 8" />
+                        @endforeach
 
-                    <path
-                        d="M8 170 L98 146 L188 152 L278 112 L368 124 L458 78 L548 86 L632 42 L632 198 L8 198 Z"
-                        fill="url(#activity-area)"
-                    />
-                    <path
-                        d="M8 170 L98 146 L188 152 L278 112 L368 124 L458 78 L548 86 L632 42"
-                        fill="none"
-                        stroke="url(#activity-line)"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        vector-effect="non-scaling-stroke"
-                    />
+                        <path d="{{ $chartArea }}" fill="url(#activity-area)" />
+                        <path
+                            d="{{ $chartLine }}"
+                            fill="none"
+                            stroke="url(#activity-line)"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            vector-effect="non-scaling-stroke"
+                        />
 
-                    <circle cx="632" cy="42" r="4" fill="#c4b5fd" stroke="#0b1120" stroke-width="2" />
-                </svg>
+                        @foreach ($activityBuckets as $point)
+                            @if ($point['count'] > 0)
+                                <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="3.5" fill="#c4b5fd" stroke="#0b1120" stroke-width="2" />
+                            @endif
+                        @endforeach
+                    </svg>
 
-                <div class="mt-2 flex justify-between text-[0.65rem] font-medium uppercase tracking-[0.1em] text-muted/60">
-                    <span>{{ __('Sen') }}</span><span>{{ __('Sel') }}</span><span>{{ __('Rab') }}</span><span>{{ __('Kam') }}</span><span>{{ __('Jum') }}</span><span>{{ __('Sab') }}</span><span>{{ __('Min') }}</span>
-                </div>
+                    <div class="mt-2 flex justify-between text-[0.65rem] font-medium uppercase tracking-[0.1em] text-muted/60">
+                        @foreach ($activityBuckets as $point)
+                            <span>{{ $point['label'] }}</span>
+                        @endforeach
+                    </div>
+                @else
+                    <x-app.empty-state icon="trending-up" title="{{ __('Belum ada aktivitas 7 hari terakhir') }}" description="{{ __('Grafik akan muncul setelah kamu mempelajari materi, mengerjakan latihan, atau bercakap dengan AI Assistant.') }}" />
+                @endif
             </div>
 
             <div class="mt-6 grid gap-3 border-t border-white/5 pt-5 sm:grid-cols-3">
                 <div>
                     <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted/60">{{ __('Total belajar') }}</p>
-                    <p class="mt-1 text-lg font-semibold text-ink">{{ __('6j 30m') }}</p>
+                    <p class="mt-1 text-lg font-semibold text-ink">{{ $stats['studyDurationLabel'] }}</p>
                 </div>
                 <div>
                     <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted/60">{{ __('Materi selesai') }}</p>
-                    <p class="mt-1 text-lg font-semibold text-ink">12</p>
+                    <p class="mt-1 text-lg font-semibold text-ink">{{ $stats['materialsCompleted'] }}</p>
                 </div>
                 <div>
-                    <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted/60">{{ __('Kuis dikerjakan') }}</p>
-                    <p class="mt-1 text-lg font-semibold text-ink">5</p>
+                    <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted/60">{{ __('Latihan dan kuis selesai') }}</p>
+                    <p class="mt-1 text-lg font-semibold text-ink">{{ $stats['attemptsCompleted'] }}</p>
                 </div>
             </div>
         </div>
@@ -199,53 +228,73 @@
                 <i data-lucide="book-open-check" class="size-4.5 text-brand-300"></i>
             </div>
 
-            <p class="mt-1 text-xs text-muted">{{ __('Contoh capaian per mata pelajaran.') }}</p>
+            <p class="mt-1 text-xs text-muted">{{ __('Capaianmu per mata pelajaran berdasarkan materi yang dipelajari.') }}</p>
 
-            <div class="mt-5 space-y-5">
-                <div>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="flex items-center gap-2 text-ink">
-                            <i data-lucide="calculator" class="size-4 text-brand-300"></i>
-                            {{ __('Matematika') }}
-                        </span>
-                        <span class="text-xs font-semibold text-muted">82%</span>
-                    </div>
-                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-                        <div class="h-full rounded-full bg-linear-to-r from-brand-400 to-brand-600" style="width: 82%"></div>
-                    </div>
+            @if ($subjectProgress->isEmpty())
+                <x-app.empty-state icon="book-open-check" title="{{ __('Belum ada progres materi') }}" description="{{ __('Selesaikan materi atau latihan bab untuk melihat progres per mata pelajaran.') }}" />
+            @else
+                <div class="mt-5 space-y-5">
+                    @foreach ($subjectProgress as $item)
+                        <div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="flex items-center gap-2 text-ink">
+                                    <i data-lucide="{{ $item['icon'] }}" class="size-4 {{ $item['iconClass'] }}"></i>
+                                    {{ $item['name'] }}
+                                </span>
+                                <span class="text-xs font-semibold text-muted">{{ $item['percent'] }}%</span>
+                            </div>
+                            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                                <div class="h-full rounded-full bg-linear-to-r {{ $item['barClass'] }}" style="width: {{ max(0, min(100, $item['percent'])) }}%"></div>
+                            </div>
+                            <p class="mt-1 text-[0.68rem] text-muted/60">{{ $item['completed'] }} dari {{ $item['total'] }} materi selesai</p>
+                        </div>
+                    @endforeach
                 </div>
-
-                <div>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="flex items-center gap-2 text-ink">
-                            <i data-lucide="flask-conical" class="size-4 text-sky-300"></i>
-                            {{ __('Fisika') }}
-                        </span>
-                        <span class="text-xs font-semibold text-muted">64%</span>
-                    </div>
-                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-                        <div class="h-full rounded-full bg-linear-to-r from-sky-400 to-sky-500" style="width: 64%"></div>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="flex items-center gap-2 text-ink">
-                            <i data-lucide="languages" class="size-4 text-amber-300"></i>
-                            {{ __('Bahasa Inggris') }}
-                        </span>
-                        <span class="text-xs font-semibold text-muted">45%</span>
-                    </div>
-                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-                        <div class="h-full rounded-full bg-linear-to-r from-amber-300 to-amber-500" style="width: 45%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <p class="mt-6 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5 text-[0.7rem] leading-relaxed text-muted/70">
-                {{ __('Progress ini hanya ilustrasi tampilan dan belum terhubung ke aktivitas belajarmu.') }}
-            </p>
+            @endif
         </div>
+    </section>
+
+    {{-- Aktivitas terbaru --}}
+    <section class="mt-8" aria-labelledby="aktivitas-terbaru">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 id="aktivitas-terbaru" class="text-lg font-semibold tracking-tight text-ink">{{ __('Aktivitas Terbaru') }}</h2>
+                <p class="mt-1 text-sm text-muted">{{ __('Riwayat aktivitas belajar milikmu.') }}</p>
+            </div>
+        </div>
+
+        @if ($recentActivities->isEmpty())
+            <div class="mt-4">
+                <x-app.empty-state icon="history" title="{{ __('Belum ada aktivitas') }}" description="{{ __('Aktivitas belajar yang kamu lakukan akan muncul di sini.') }}" />
+            </div>
+        @else
+            <div class="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+                <ul class="divide-y divide-white/5">
+                    @foreach ($recentActivities as $activity)
+                        <li>
+                            @if ($activity['url'])
+                                <a href="{{ $activity['url'] }}" class="flex items-start gap-3 px-4 py-3.5 transition hover:bg-white/5 sm:px-5">
+                            @else
+                                <div class="flex items-start gap-3 px-4 py-3.5 sm:px-5">
+                            @endif
+                                <span class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-brand-200">
+                                    <i data-lucide="{{ $activity['icon'] }}" class="size-4"></i>
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-sm font-medium text-ink">{{ $activity['title'] }}</span>
+                                    <span class="mt-0.5 block truncate text-xs text-muted">{{ $activity['description'] }}</span>
+                                </span>
+                                <span class="shrink-0 text-[0.68rem] text-muted/60">{{ $activity['at']->locale(app()->getLocale())->diffForHumans() }}</span>
+                            @if ($activity['url'])
+                                </a>
+                            @else
+                                </div>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     </section>
 
     {{-- Materi terbaru --}}

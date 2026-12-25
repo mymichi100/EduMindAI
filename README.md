@@ -4,17 +4,17 @@ Platform belajar berbasis Laravel (PHP 8.3+) dengan database MySQL/MariaDB.
 
 ## Akun Super Admin
 
-Seeder membuat satu akun Super Admin permanen:
+Seeder membuat satu akun Super Admin permanen dengan email `admin@gmail.com` dan role `super_admin`. Tidak ada password default yang tertanam di source code.
 
-| Email | Password | Role |
-| --- | --- | --- |
-| `admin@gmail.com` | `admin12345#` | `super_admin` |
-
+- Isi `ADMIN_INITIAL_PASSWORD` di `.env` (minimal 8 karakter) sebelum menjalankan `AdminSeeder` atau `composer run setup` pertama kali.
+- Bila `ADMIN_INITIAL_PASSWORD` kosong, seeder membuat password acak dan menampilkannya **satu kali di terminal** saat seeder dijalankan. Catat password itu lalu segera ganti.
+- Bila `ADMIN_INITIAL_PASSWORD` diisi tetapi kurang dari 8 karakter, seeder menolak membuat akun dan menampilkan pesan error.
 - Akun dicocokkan lewat email, jadi seeder aman dijalankan berkali-kali dan tidak membuat duplikat.
 - Password disimpan sebagai hash (`Hash::make`), tidak pernah teks biasa.
-- Bila akun sudah ada, password tidak ditimpa. Hanya role dan status yang dipastikan tetap `super_admin` aktif.
-- Untuk mengganti password awal di hosting, set `ADMIN_INITIAL_PASSWORD` di `.env` sebelum seeder pertama kali dijalankan.
-- Segera ganti password default setelah login pertama melalui menu **Akun → Ganti Password**.
+- Bila akun sudah ada, password tidak pernah ditimpa, walaupun `ADMIN_INITIAL_PASSWORD` diubah. Hanya role dan status yang dipastikan tetap `super_admin` aktif.
+- Bila email `admin@gmail.com` sudah dipakai akun pengguna biasa, seeder tidak menaikkan akun itu menjadi Super Admin.
+- Segera ganti password setelah login pertama melalui menu **Akun → Ganti Password**.
+- Jangan menulis password atau API key di issue, laporan, atau commit.
 
 ## Instalasi di komputer baru (setelah clone dari GitHub)
 
@@ -44,11 +44,13 @@ php artisan db:seed
 php artisan db:seed --class=AdminSeeder
 ```
 
-Alternatif satu perintah (menjalankan migrasi, seeder admin, dan build aset):
+Alternatif satu perintah (menjalankan migrasi, seeder admin, materi, perpustakaan, dan build aset):
 
 ```bash
 composer run setup
 ```
+
+Sebelum `composer run setup` pertama kali, isi `ADMIN_INITIAL_PASSWORD` di `.env` (minimal 8 karakter). Bila masih kosong, `AdminSeeder` membuat password acak dan menampilkannya satu kali di terminal.
 
 Jalankan aplikasi:
 
@@ -58,9 +60,21 @@ npm run build
 php artisan serve
 ```
 
-Login di `/login` dengan `admin@gmail.com` dan `admin12345#`, lalu buka `/admin`.
+Login di `/login` dengan `admin@gmail.com` dan password awal yang kamu isi di `ADMIN_INITIAL_PASSWORD` (atau password acak yang ditampilkan terminal saat seeder), lalu buka `/admin`.
 
 ## Deploy ke hosting
+
+Konfigurasi produksi wajib memakai `.env.production.example` sebagai acuan, lalu sesuaikan di server:
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://domain-kamu.com
+SESSION_SECURE_COOKIE=true
+LOG_LEVEL=warning
+MAIL_MAILER=smtp
+ADMIN_INITIAL_PASSWORD=isi-password-awal-yang-kuat
+```
 
 Database baru:
 
@@ -68,10 +82,26 @@ Database baru:
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
 php artisan db:seed --class=AdminSeeder --force
+php artisan db:seed --class=MaterialSeeder --force
+php artisan library:import
 php artisan config:cache
+php artisan route:cache
+php artisan view:cache
 ```
 
-Database yang sudah berjalan: cukup jalankan `php artisan migrate --force`, lalu `php artisan db:seed --class=AdminSeeder --force` dan `php artisan library:import` (atau `php artisan db:seed --class=LibrarySeeder --force`). Seeder tidak menghapus atau menimpa password akun yang sudah ada. Importer perpustakaan tidak pernah menghapus materi dan tidak menimpa materi yang sudah diedit admin.
+Database yang sudah berjalan: cukup jalankan `php artisan migrate --force`, lalu `php artisan db:seed --class=AdminSeeder --force`, `php artisan db:seed --class=MaterialSeeder --force`, dan `php artisan library:import`. Seeder tidak menghapus atau menimpa password akun yang sudah ada. Importer perpustakaan tidak pernah menghapus materi dan tidak menimpa materi yang sudah diedit admin.
+
+### Checklist keamanan produksi
+
+- `APP_ENV=production` dan `APP_DEBUG=false` agar detail error tidak tampil ke pengunjung.
+- `APP_URL` memakai `https://` dan `SESSION_SECURE_COOKIE=true` agar cookie sesi hanya dikirim lewat HTTPS.
+- `SESSION_DRIVER=database` agar sesi dapat dicabut dari server.
+- `MAIL_MAILER` diisi SMTP produksi, bukan `log`.
+- `ADMIN_INITIAL_PASSWORD` diisi sebelum seeder pertama, lalu dihapus/diubah setelah akun dibuat. Jangan pernah commit `.env`.
+- `GEMINI_API_KEY`, `GOOGLE_CLIENT_SECRET`, dan `WHATSAPP_TOKEN` hanya diisi di `.env` server.
+- Jalankan `php artisan migrate --force --pretend` atau backup database sebelum migrasi produksi.
+- Setelah deploy, buka **Admin Panel → Keamanan** untuk memeriksa status konfigurasi.
+- Pastikan folder `storage/` dan `bootstrap/cache/` dapat ditulis dan `php artisan storage:link` sudah dijalankan.
 
 Akun Super Admin disimpan di tabel `users` pada database, bukan di session atau file lokal. Semua pemeriksaan role membaca langsung dari database.
 
@@ -193,22 +223,20 @@ Saat `php artisan migrate && php artisan db:seed` dijalankan pada instalasi baru
 
 ### Status konten saat ini
 
-| Mapel | Target minimal bab | Status |
-| --- | --- | --- |
-| Matematika | 15 | Lengkap: 15 bab, 150 soal |
-| Bahasa Indonesia | 12 | Belum tersedia |
-| Bahasa Inggris | 12 | Belum tersedia |
-| Informatika dan Teknologi | 18 | Belum tersedia |
-| Dasar-dasar Pemrograman | 15 | Belum tersedia |
-| Fisika | 12 | Belum tersedia |
-| Kimia | 12 | Belum tersedia |
-| Biologi | 12 | Belum tersedia |
-| Sejarah Indonesia | 12 | Belum tersedia |
-| Pendidikan Pancasila | 10 | Belum tersedia |
-| Ekonomi dan Kewirausahaan | 12 | Belum tersedia |
-| Desain dan Multimedia Digital | 10 | Belum tersedia |
+Semua mapel bawaan memiliki file konten permanen di `database/content/perpustakaan/`:
 
-Hanya mapel yang sudah memiliki bab yang ditampilkan di halaman perpustakaan, sehingga tidak ada kartu mapel kosong. Mapel lain ditambahkan bertahap dengan file konten baru lalu menjalankan `php artisan library:import`.
+| Mapel | File konten | Status |
+| --- | --- | --- |
+| Matematika | `matematika-01.php` sampai `matematika-05.php` | Lengkap: 15 bab, 150 soal |
+| Bahasa Indonesia | `bahasa-indonesia-01.php` | 2 bab, 20 soal |
+| Bahasa Inggris | `bahasa-inggris-01.php` | 2 bab, 20 soal |
+| Informatika | `informatika-01.php` | 2 bab, 20 soal |
+| IPA | `ipa-01.php` | 2 bab, 20 soal |
+| Sejarah | `sejarah-01.php` | 2 bab, 20 soal |
+| Ekonomi | `ekonomi-01.php` | 2 bab, 20 soal |
+| Produktif Kejuruan (SMK) | `produktif-kejuruan-smk-01.php` | 2 bab, 20 soal |
+
+Setiap bab memiliki isi terstruktur lengkap (tujuan, kompetensi, pengantar, teori, istilah, penerapan, contoh, kesalahan umum, rangkuman, referensi) dan 10 soal latihan yang mencakup pilihan ganda, benar/salah, isian singkat, uraian, studi kasus, dan penerapan. Materi legacy dari `MaterialSeeder` tetap ikut digabung oleh `LibrarySeeder` bila ada. `composer run setup` menjalankan `MaterialSeeder` lalu `LibrarySeeder` sehingga seluruh materi bawaan tersedia pada instalasi baru. Hanya mapel yang sudah memiliki bab yang ditampilkan di halaman perpustakaan, sehingga tidak ada kartu mapel kosong.
 
 ### Menambahkan materi baru
 
