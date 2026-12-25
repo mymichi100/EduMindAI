@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'slug',
     'description',
     'category',
+    'material_category_id',
     'grade_level',
     'content',
     'document_path',
@@ -49,6 +50,14 @@ class LearningMaterial extends Model
     public function subject(): BelongsTo
     {
         return $this->belongsTo(QuizSubject::class, 'quiz_subject_id');
+    }
+
+    /**
+     * @return BelongsTo<MaterialCategory, $this>
+     */
+    public function materialCategory(): BelongsTo
+    {
+        return $this->belongsTo(MaterialCategory::class, 'material_category_id');
     }
 
     /**

@@ -34,7 +34,10 @@ export function aiAssistant(config = {}) {
             this.messages = initial.map((message) => this.decorate(message));
             this.loadMarkdown();
             this.$nextTick(() => {
-                this.scrollToBottom(false);
+                // Tanpa riwayat, mulai dari atas agar sambutan tidak terpotong di layar kecil.
+                if (this.messages.length > 0) {
+                    this.scrollToBottom(false);
+                }
                 this.refreshIcons();
             });
         },

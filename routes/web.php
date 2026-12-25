@@ -125,7 +125,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/', [MaterialController::class, 'index'])->name('index');
         Route::get('/buat', [MaterialController::class, 'create'])->name('create');
         Route::post('/buat', [MaterialController::class, 'store'])
-            ->middleware('throttle:ai-generate')
+            ->middleware(['throttle:ai-generate', 'email.verified'])
             ->name('store');
 
         Route::get('/{type}/{material}', [MaterialController::class, 'show'])
@@ -140,15 +140,15 @@ Route::middleware(['auth', 'active'])->group(function () {
             ->name('progress');
         Route::post('/{type}/{material}/ringkasan', [MaterialActionController::class, 'summarize'])
             ->whereIn('type', ['materi', 'ai'])
-            ->middleware('throttle:ai-generate')
+            ->middleware(['throttle:ai-generate', 'email.verified'])
             ->name('summary');
         Route::post('/{type}/{material}/tanya', [MaterialActionController::class, 'ask'])
             ->whereIn('type', ['materi', 'ai'])
-            ->middleware('throttle:ai-assist')
+            ->middleware(['throttle:ai-assist', 'email.verified'])
             ->name('ask');
         Route::post('/{type}/{material}/kuis', [MaterialActionController::class, 'quiz'])
             ->whereIn('type', ['materi', 'ai'])
-            ->middleware('throttle:ai-generate')
+            ->middleware(['throttle:ai-generate', 'email.verified'])
             ->name('quiz');
         Route::post('/{type}/{material}/planner', [MaterialActionController::class, 'addToPlanner'])
             ->whereIn('type', ['materi', 'ai'])
@@ -166,7 +166,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/materi/{material}/favorit', [LibraryActionController::class, 'toggleFavorite'])->name('material.favorite');
         Route::post('/materi/{material}/waktu', [LibraryActionController::class, 'addTime'])->name('material.time');
         Route::post('/materi/{material}/tutor', [LibraryTutorController::class, 'ask'])
-            ->middleware('throttle:ai-assist')
+            ->middleware(['throttle:ai-assist', 'email.verified'])
             ->name('material.tutor');
 
         Route::get('/bab/{chapter}/latihan', [LibraryQuizController::class, 'start'])->name('practice.start');
@@ -181,13 +181,13 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/conversations/{conversation}', [AiAssistantController::class, 'show'])->name('conversations.show');
         Route::delete('/conversations/{conversation}', [AiAssistantController::class, 'destroy'])->name('conversations.destroy');
         Route::post('/conversations/{conversation}/regenerate', [AiAssistantController::class, 'regenerate'])
-            ->middleware('throttle:15,1')
+            ->middleware(['throttle:15,1', 'email.verified'])
             ->name('conversations.regenerate');
         Route::post('/messages', [AiAssistantController::class, 'send'])
-            ->middleware('throttle:20,1')
+            ->middleware(['throttle:20,1', 'email.verified'])
             ->name('messages.send');
         Route::post('/messages/stream', [AiAssistantController::class, 'streamSend'])
-            ->middleware('throttle:20,1')
+            ->middleware(['throttle:20,1', 'email.verified'])
             ->name('messages.stream');
     });
 
@@ -197,7 +197,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::prefix('rangkuman')->name('summaries.')->group(function () {
         Route::get('/', [AiSummaryController::class, 'index'])->name('index');
         Route::post('/', [AiSummaryController::class, 'store'])
-            ->middleware('throttle:ai-generate')
+            ->middleware(['throttle:ai-generate', 'email.verified'])
             ->name('store');
         Route::get('/{summary}', [AiSummaryController::class, 'show'])->name('show');
         Route::delete('/{summary}', [AiSummaryController::class, 'destroy'])->name('destroy');

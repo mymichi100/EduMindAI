@@ -26,13 +26,13 @@
         </div>
     @endif
 
-    <section class="mt-5 {{ $card }}" aria-label="{{ __('Daftar kategori') }}">
+    <section class="mt-5 min-w-0 max-w-full overflow-hidden {{ $card }}" aria-label="{{ __('Daftar kategori') }}">
         @if ($categories->isEmpty())
             <div class="p-5">
                 <x-app.empty-state icon="tags" title="{{ __('Belum ada kategori') }}" description="{{ __('Tambahkan kategori pertamamu untuk mengelompokkan materi belajar.') }}" />
             </div>
         @else
-            <div class="overflow-x-auto">
+            <div class="w-full max-w-full overflow-x-auto">
                 <table class="w-full min-w-[48rem] text-left text-sm">
                     <thead>
                         <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
@@ -52,7 +52,7 @@
                                     <p class="mt-0.5 max-w-xs truncate text-xs text-muted">{{ $category->description ?: '—' }}</p>
                                 </td>
                                 <td class="px-3 py-3.5 text-xs text-muted">{{ $category->slug }}</td>
-                                <td class="px-3 py-3.5 text-sm text-ink">{{ $category->study_materials_count }}</td>
+                                <td class="px-3 py-3.5 text-sm text-ink">{{ $category->study_materials_count + $category->learning_materials_count }}</td>
                                 <td class="px-3 py-3.5 text-sm text-muted">{{ $category->sort_order }}</td>
                                 <td class="px-3 py-3.5">
                                     <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold {{ $category->is_active ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-rose-400/20 bg-rose-400/10 text-rose-300' }}">

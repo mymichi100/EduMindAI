@@ -82,7 +82,7 @@ class MaterialActionController extends Controller
         $document = $resolver->resolve($request->user(), $type, $material);
 
         try {
-            $content = $ai->summarize($document);
+            $content = $ai->summarize($document, $request->user());
         } catch (AiServiceException $exception) {
             return back()->withErrors(['summary' => $exception->getMessage()]);
         }
@@ -125,7 +125,7 @@ class MaterialActionController extends Controller
             ->values();
 
         try {
-            $answer = $ai->answer($document, $history, $data['question']);
+            $answer = $ai->answer($document, $history, $data['question'], $user);
         } catch (AiServiceException $exception) {
             return response()->json(['message' => $exception->getMessage()], 503);
         }

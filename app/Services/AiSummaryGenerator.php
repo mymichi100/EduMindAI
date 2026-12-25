@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\AiServiceException;
 use App\Models\AiSummary;
+use App\Models\User;
 
 /**
  * Menyusun prompt dan menormalkan hasil Gemini untuk fitur Rangkuman AI.
@@ -11,7 +12,10 @@ use App\Models\AiSummary;
  */
 class AiSummaryGenerator
 {
-    public function __construct(private readonly GeminiClient $client) {}
+    public function __construct(
+        private readonly GeminiClient $client,
+        private readonly StudentLearningContext $learningContext,
+    ) {}
 
     /**
      * Rangkum materi menjadi struktur yang siap disimpan.
@@ -24,8 +28,10 @@ class AiSummaryGenerator
      *     conclusion: string
      * }
      */
-    public function generate(string $material, string $title, string $subject, string $length): array
+    public function generate(string $material, string $title, string $subject, string $length, ?User $user = null): array
     {
+        $profile = $this->learningContext->promptBlock($user);
+
         $lengthRule = match ($length) {
             AiSummary::LENGTH_SHORT => 'Buat rangkuman sangat ringkas: 2-3 kalimat untuk ringkasan umum, 3-5 poin penting, 2 konsep, 3-5 istilah.',
             AiSummary::LENGTH_FULL => 'Buat rangkuman lengkap dan mendalam: 1-2 paragraf ringkasan umum, 6-10 poin penting, 4-6 konsep, 6-10 istilah.',
@@ -35,6 +41,8 @@ class AiSummaryGenerator
         $prompt = <<<PROMPT
         Judul materi: {$title}
         Mata pelajaran: {$subject}
+
+        {$profile}
 
         Aturan panjang rangkuman:
         {$lengthRule}

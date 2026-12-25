@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\MailConfiguration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class ProfileController extends Controller
 {
@@ -64,11 +66,23 @@ class ProfileController extends Controller
         }
 
         $user->save();
+        $warning = null;
 
         if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
+            try {
+                $user->sendEmailVerificationNotification();
+            } catch (Throwable $exception) {
+                report($exception);
+                $warning = 'Email berhasil diubah, tetapi email verifikasi gagal dikirim. Buka halaman verifikasi untuk mencoba lagi.';
+            }
+
+            if ($warning === null && ! MailConfiguration::isDeliveryConfigured()) {
+                $warning = 'Email berhasil diubah. Pengiriman email verifikasi belum dikonfigurasi di server, jadi tautan verifikasi belum dikirim ke kotak masuk. Fitur AI baru bisa dipakai setelah email diverifikasi.';
+            }
         }
 
-        return redirect()->route('profile')->with('status', 'Profil berhasil diperbarui.');
+        $redirect = redirect()->route('profile')->with('status', 'Profil berhasil diperbarui.');
+
+        return $warning !== null ? $redirect->with('warning', $warning) : $redirect;
     }
 }

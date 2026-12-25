@@ -225,7 +225,7 @@
                     <div
                         x-show="messages.length === 0"
                         x-cloak
-                        class="mx-auto flex min-h-full w-full max-w-2xl flex-col items-center justify-center py-8 text-center"
+                        class="mx-auto flex min-h-full w-full max-w-2xl flex-col items-center justify-start py-6 text-center sm:justify-center sm:py-8"
                     >
                         <div class="{{ $aiAvatar }} size-16 rounded-2xl shadow-lg shadow-brand-900/40">
                             <i data-lucide="brain-circuit" class="size-8"></i>
@@ -240,6 +240,9 @@
                         <p class="mt-2 max-w-md text-sm leading-relaxed text-muted">
                             Asisten belajarmu di EduMindAI. Tanya materi apa saja, minta bantuan memahami soal,
                             atau minta ringkasan materi — aku siap membantu langkah demi langkah.
+                        </p>
+                        <p class="mx-auto mt-3 max-w-md break-words text-[0.68rem] leading-relaxed text-brand-200/80">
+                            {{ __('Dipersonalisasi:') }} {{ $learningProfile['level'] }} &middot; {{ $learningProfile['style'] }}@if (! empty($learningProfile['subjects'])) &middot; {{ implode(', ', array_slice($learningProfile['subjects'], 0, 3)) }}@endif
                         </p>
 
                         <div class="mt-6 grid w-full gap-2.5 sm:grid-cols-2">

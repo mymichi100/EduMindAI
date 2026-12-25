@@ -27,7 +27,7 @@
             </div>
             <h2 class="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ $material->title }}</h2>
             <p class="mt-1 text-sm text-muted">
-                {{ $material->category ?: 'Tanpa kategori' }}
+                {{ $material->materialCategory?->name ?: ($material->category ?: 'Tanpa kategori') }}
                 @if ($material->grade_level)
                     &middot; {{ $material->gradeLevelLabel() }}
                 @endif
@@ -71,7 +71,7 @@
                     </div>
                     <div class="flex items-start justify-between gap-3 py-2.5">
                         <dt class="text-muted">{{ __('Kategori') }}</dt>
-                        <dd class="text-right font-medium text-ink">{{ $material->category ?: '—' }}</dd>
+                        <dd class="text-right font-medium text-ink">{{ $material->materialCategory?->name ?: ($material->category ?: '—') }}</dd>
                     </div>
                     <div class="flex items-start justify-between gap-3 py-2.5">
                         <dt class="text-muted">{{ __('Tingkat kelas') }}</dt>

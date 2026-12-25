@@ -18,6 +18,16 @@ class MaterialCategory extends Model
     }
 
     /**
+     * Materi resmi lama yang memakai kategori yang sama.
+     *
+     * @return HasMany<LearningMaterial, $this>
+     */
+    public function learningMaterials(): HasMany
+    {
+        return $this->hasMany(LearningMaterial::class, 'material_category_id');
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

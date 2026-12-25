@@ -73,6 +73,7 @@ class AiSummaryController extends Controller
                 $request->string('title')->toString(),
                 $request->string('subject')->toString(),
                 $request->string('summary_length')->toString(),
+                $request->user(),
             );
         } catch (AiServiceException $exception) {
             return back()

@@ -29,7 +29,7 @@
     </section>
 
     <section class="mt-6 grid gap-4 lg:grid-cols-2" aria-label="{{ __('Grafik platform') }}">
-        <div class="{{ $card }}">
+        <div class="{{ $card }} min-w-0">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
@@ -48,7 +48,7 @@
             </div>
         </div>
 
-        <div class="{{ $card }}">
+        <div class="{{ $card }} min-w-0">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
@@ -67,7 +67,7 @@
     </section>
 
     <section class="mt-6 grid gap-4 lg:grid-cols-5" aria-label="{{ __('Data terbaru') }}">
-        <div class="{{ $card }} lg:col-span-3">
+        <div class="{{ $card }} min-w-0 lg:col-span-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                     <i data-lucide="users" class="size-4.5 text-brand-300"></i>
@@ -82,7 +82,7 @@
             @if ($recentUsers->isEmpty())
                 <x-app.empty-state icon="users" title="{{ __('Belum ada pengguna') }}" description="{{ __('Pengguna yang mendaftar akan muncul di sini.') }}" />
             @else
-                <div class="mt-4 overflow-x-auto">
+                <div class="mt-4 w-full max-w-full overflow-x-auto">
                     <table class="w-full min-w-[34rem] text-left text-sm">
                         <thead>
                             <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
@@ -129,7 +129,7 @@
             @endif
         </div>
 
-        <div class="{{ $card }} lg:col-span-2">
+        <div class="{{ $card }} min-w-0 lg:col-span-2">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="history" class="size-4.5 text-amber-300"></i>
                 {{ __('Aktivitas Admin Terbaru') }}

@@ -42,7 +42,7 @@
     <section class="mt-5 {{ $card }}" aria-label="{{ __('Daftar materi') }}">
         <div class="border-b border-white/5 p-4 sm:p-5">
             <form method="GET" action="{{ route('admin.materials.index') }}" class="grid gap-3 md:grid-cols-12">
-                <div class="relative md:col-span-6">
+                <div class="relative md:col-span-4">
                     <label for="material-search" class="sr-only">{{ __('Cari materi') }}</label>
                     <span class="pointer-events-none absolute inset-y-0 left-0 grid w-10 place-items-center text-muted/60">
                         <i data-lucide="search" class="size-4"></i>
@@ -56,6 +56,16 @@
                         <option value="">{{ __('Semua mapel') }}</option>
                         @foreach ($subjects as $subject)
                             <option value="{{ $subject->id }}" @selected((int) ($filters['subject'] ?? 0) === $subject->id)>{{ $subject->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="material-category" class="sr-only">{{ __('Filter kategori') }}</label>
+                    <select id="material-category" name="category_id" class="{{ $input }}">
+                        <option value="">{{ __('Semua kategori') }}</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected((int) ($filters['category_id'] ?? 0) === $category->id)>{{ $category->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -117,7 +127,7 @@
                                     </p>
                                 </td>
                                 <td class="px-3 py-3.5 text-sm text-muted">{{ $material->subject?->name ?? '—' }}</td>
-                                <td class="px-3 py-3.5 text-sm text-muted">{{ $material->category ?: '—' }}</td>
+                                <td class="px-3 py-3.5 text-sm text-muted">{{ $material->materialCategory?->name ?: ($material->category ?: '—') }}</td>
                                 <td class="px-3 py-3.5 text-xs text-muted">{{ $material->grade_level ? $material->gradeLevelLabel() : '—' }}</td>
                                 <td class="px-3 py-3.5">
                                     <span class="inline-flex rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] {{ $material->status === \App\Models\LearningMaterial::STATUS_PUBLISHED ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-amber-400/20 bg-amber-400/10 text-amber-200' }}">

@@ -6,6 +6,7 @@ use App\Exceptions\AiServiceException;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Services\AiAssistantService;
+use App\Services\StudentLearningContext;
 use App\Support\AiAssistantSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class AiAssistantController extends Controller
 {
     private const MAX_MESSAGE_LENGTH = 4000;
 
-    public function index(Request $request, AiAssistantService $assistant): View
+    public function index(Request $request, AiAssistantService $assistant, StudentLearningContext $learningContext): View
     {
         $user = $request->user();
 
@@ -42,6 +43,7 @@ class AiAssistantController extends Controller
             'activeConversation' => $active ? $this->conversationPayload($active) : null,
             'initialMessages' => $active ? $this->serializeMessages($active->messages) : [],
             'aiConfigured' => $assistant->isConfigured(),
+            'learningProfile' => $learningContext->forUser($user),
         ]);
     }
 

@@ -45,7 +45,7 @@ final class MaterialDocument
             type: 'materi',
             id: $material->id,
             title: $material->title,
-            category: $material->category ?: $material->subject?->name,
+            category: $material->materialCategory?->name ?: ($material->category ?: $material->subject?->name),
             gradeLevel: LearningMaterial::GRADE_LEVELS[$material->grade_level] ?? null,
             classLevel: null,
             description: $description !== '' ? $description : null,

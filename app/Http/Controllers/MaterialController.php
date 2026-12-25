@@ -46,15 +46,20 @@ class MaterialController extends Controller
         $term = '%'.addcslashes($search, '%_\\').'%';
 
         $officialQuery = LearningMaterial::query()
-            ->with('subject')
+            ->with(['subject', 'materialCategory'])
             ->where('status', LearningMaterial::STATUS_PUBLISHED)
             ->when($search !== '', fn (Builder $query) => $query->where(
                 fn (Builder $inner) => $inner
                     ->where('title', 'like', $term)
                     ->orWhere('description', 'like', $term)
-                    ->orWhere('category', 'like', $term),
+                    ->orWhere('category', 'like', $term)
+                    ->orWhereHas('materialCategory', fn (Builder $categoryQuery) => $categoryQuery->where('name', 'like', $term)),
             ))
-            ->when($category, fn (Builder $query) => $query->where('category', $category->name))
+            ->when($category, fn (Builder $query) => $query->where(
+                fn (Builder $inner) => $inner
+                    ->where('material_category_id', $category->id)
+                    ->orWhere(fn (Builder $legacy) => $legacy->whereNull('material_category_id')->where('category', $category->name)),
+            ))
             ->when($filters['jenjang'] ?? null, fn (Builder $query, string $level) => $query->where('grade_level', $level));
 
         $aiQuery = $user->studyMaterials()
@@ -204,9 +209,13 @@ class MaterialController extends Controller
             'summary' => $summary,
             'messages' => $messages,
             'related' => LearningMaterial::query()
-                ->with('subject')
+                ->with(['subject', 'materialCategory'])
                 ->where('status', LearningMaterial::STATUS_PUBLISHED)
-                ->when($document->category, fn (Builder $query, string $category) => $query->where('category', $category))
+                ->when($document->category, fn (Builder $query, string $category) => $query->where(
+                    fn (Builder $inner) => $inner
+                        ->where('category', $category)
+                        ->orWhereHas('materialCategory', fn (Builder $categoryQuery) => $categoryQuery->where('name', $category)),
+                ))
                 ->when(! $document->isAi, fn (Builder $query) => $query->whereKeyNot($document->id))
                 ->latest()
                 ->limit(3)
@@ -305,8 +314,17 @@ class MaterialController extends Controller
      */
     private function categoriesWithCounts($user): Collection
     {
-        $officialCounts = LearningMaterial::query()
+        $officialByCategory = LearningMaterial::query()
             ->where('status', LearningMaterial::STATUS_PUBLISHED)
+            ->whereNotNull('material_category_id')
+            ->selectRaw('material_category_id, count(*) as total')
+            ->groupBy('material_category_id')
+            ->pluck('total', 'material_category_id');
+
+        // Data lama yang belum sempat memiliki relasi tetap dihitung lewat nama kategori.
+        $officialLegacyByName = LearningMaterial::query()
+            ->where('status', LearningMaterial::STATUS_PUBLISHED)
+            ->whereNull('material_category_id')
             ->whereNotNull('category')
             ->selectRaw('category, count(*) as total')
             ->groupBy('category')
@@ -325,7 +343,9 @@ class MaterialController extends Controller
             ->get()
             ->map(fn (MaterialCategory $category): array => [
                 'model' => $category,
-                'total' => (int) ($officialCounts[$category->name] ?? 0) + (int) ($aiCounts[$category->id] ?? 0),
+                'total' => (int) ($officialByCategory[$category->id] ?? 0)
+                    + (int) ($officialLegacyByName[$category->name] ?? 0)
+                    + (int) ($aiCounts[$category->id] ?? 0),
             ]);
     }
 }

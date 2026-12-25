@@ -308,11 +308,23 @@
                                 <span class="mt-1 block text-xs text-rose-300">{{ $message }}</span>
                             @enderror
                         </label>
+
+                        <label class="block text-xs font-medium text-muted sm:col-span-2">
+                            {{ __('Gaya penjelasan AI Assistant') }}
+                            <select name="explanation_style" class="{{ $input }} mt-1.5">
+                                @foreach ($explanationStyles as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('explanation_style', $preferences['explanation_style'] ?? 'langkah') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('explanation_style')
+                                <span class="mt-1 block text-xs text-rose-300">{{ $message }}</span>
+                            @enderror
+                        </label>
                     </div>
 
                     <p class="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted">
                         <i data-lucide="info" class="mt-0.5 size-3.5 shrink-0 text-brand-300"></i>
-                        {{ __('Preferensi ini tersimpan di akunmu. Penyesuaian otomatis penjelasan AI Assistant belum terhubung ke preferensi ini.') }}
+                        {{ __('Preferensi ini tersimpan di akunmu dan dipakai AI Assistant serta AI Tutor untuk menyesuaikan jenjang, tingkat kesulitan, gaya penjelasan, dan konteks belajar.') }}
                     </p>
                 </section>
 
@@ -443,6 +455,15 @@
                     <p class="mt-3 text-xs leading-relaxed text-muted">{{ __('Alamat email akunmu sudah terverifikasi. Jika kamu mengganti email di halaman profil, verifikasi perlu diulang.') }}</p>
                 @else
                     <p class="mt-3 text-xs leading-relaxed text-muted">{{ __('Kirim ulang tautan verifikasi ke emailmu, lalu buka tautan tersebut untuk memverifikasi alamat email.') }}</p>
+                    @if (! $mailConfigured)
+                        <p class="mt-3 flex items-start gap-2 rounded-lg border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2 text-xs leading-relaxed text-amber-100">
+                            <i data-lucide="triangle-alert" class="mt-0.5 size-3.5 shrink-0"></i>
+                            <span>{{ __('Pengiriman email belum dikonfigurasi di server. Email verifikasi untuk sementara hanya tercatat di log server sampai admin mengatur SMTP.') }}</span>
+                        </p>
+                    @endif
+                    @error('verification')
+                        <p class="mt-2 text-xs text-rose-300">{{ $message }}</p>
+                    @enderror
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                         <form method="POST" action="{{ route('verification.send') }}">
                             @csrf

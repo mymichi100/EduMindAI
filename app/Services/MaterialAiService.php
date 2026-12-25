@@ -17,7 +17,10 @@ use Illuminate\Support\Collection;
  */
 class MaterialAiService
 {
-    public function __construct(private readonly GeminiClient $client) {}
+    public function __construct(
+        private readonly GeminiClient $client,
+        private readonly StudentLearningContext $learningContext,
+    ) {}
 
     /**
      * @param  array{topic: string, grade_level: string, class_level?: string|null, depth: string}  $input
@@ -27,6 +30,7 @@ class MaterialAiService
         $gradeLabel = LearningMaterial::GRADE_LEVELS[$input['grade_level']] ?? $input['grade_level'];
         $depthLabel = StudyMaterial::DEPTHS[$input['depth']] ?? $input['depth'];
         $classLevel = $input['class_level'] ?? null;
+        $profile = $this->learningContext->promptBlock($user);
 
         $prompt = <<<PROMPT
 Buat satu materi pembelajaran lengkap dalam Bahasa Indonesia untuk siswa.
@@ -36,6 +40,8 @@ Jenjang: {$gradeLabel}
 Kelas: {$classLevel}
 Topik: {$input['topic']}
 Kedalaman: {$depthLabel}
+
+{$profile}
 
 Aturan:
 - Sesuaikan bahasa, istilah, dan panjang pembahasan dengan jenjang/kelas siswa.
@@ -163,9 +169,10 @@ PROMPT;
         ];
     }
 
-    public function summarize(MaterialDocument $document): string
+    public function summarize(MaterialDocument $document, ?User $user = null): string
     {
         $context = $document->aiContext();
+        $profile = $this->learningContext->promptBlock($user);
 
         $prompt = <<<PROMPT
 Buat rangkuman materi berikut dalam Bahasa Indonesia.
@@ -173,6 +180,8 @@ Buat rangkuman materi berikut dalam Bahasa Indonesia.
 Materi: {$document->title}
 Mata pelajaran: {$document->category}
 Jenjang: {$document->gradeLabel()}
+
+{$profile}
 
 Isi materi:
 {$context}
@@ -190,12 +199,13 @@ PROMPT;
     /**
      * @param  Collection<int, MaterialTutorMessage>  $history
      */
-    public function answer(MaterialDocument $document, Collection $history, string $question): string
+    public function answer(MaterialDocument $document, Collection $history, string $question, ?User $user = null): string
     {
         $conversation = $history
             ->take(-8)
             ->map(fn ($message): string => ($message->role === 'assistant' ? 'Tutor' : 'Siswa').': '.$message->content)
             ->implode("\n");
+        $profile = $this->learningContext->promptBlock($user);
 
         $prompt = <<<PROMPT
 Kamu adalah AI Tutor EduMindAI. Jawab pertanyaan siswa HANYA berdasarkan materi yang sedang dibuka.
@@ -203,6 +213,8 @@ Kamu adalah AI Tutor EduMindAI. Jawab pertanyaan siswa HANYA berdasarkan materi 
 Materi: {$document->title}
 Mata pelajaran: {$document->category}
 Jenjang: {$document->gradeLabel()}
+
+{$profile}
 
 Isi materi:
 {$document->aiContext()}

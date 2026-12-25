@@ -8,6 +8,16 @@
     </div>
 @endif
 
+@if (session('warning'))
+    <div
+        role="status"
+        class="mb-6 flex items-start gap-3 rounded-xl border border-amber-300/25 bg-amber-400/10 px-4 py-3 text-sm text-amber-100"
+    >
+        <i data-lucide="triangle-alert" class="mt-0.5 size-4 shrink-0"></i>
+        <p class="leading-relaxed">{{ __(session('warning')) }}</p>
+    </div>
+@endif
+
 @if ($errors->any())
     <div
         role="alert"

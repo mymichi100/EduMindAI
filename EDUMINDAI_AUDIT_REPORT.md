@@ -594,3 +594,158 @@ Kedua migration sudah dijalankan di database lokal dengan `php artisan migrate -
 6. **Kompatibilitas XAMPP/Laragon/hosting:** migration memakai fitur standar Laravel/MySQL yang sudah dipakai project, tidak membutuhkan ekstensi atau layanan tambahan. Route dan view memakai stack yang sama dengan Tahap 1. Pastikan PHP 8.4 (atau versi yang didukung project) dan izin tulis `storage/` serta `bootstrap/cache/` tersedia.
 7. **Pemeriksaan pasca-deploy:** buka `/settings` sebagai siswa (simpan preferensi, ganti password, kirim ulang verifikasi), `/dashboard` (pengumuman dan pengingat), `/admin/kategori` dan `/admin/pengaturan` sebagai admin, lalu pastikan siswa biasa mendapat 403 di halaman admin.
 
+---
+
+## L. Laporan Tindak Lanjut Tahap 3
+
+### 1. Ringkasan
+
+Tahap 3 menyelesaikan integrasi preferensi belajar ke layanan AI, penyatuan kategori materi lama dan baru, penerapan verifikasi email pada fitur sensitif, pesan jujur saat SMTP belum aktif, audit visual dengan browser nyata, serta pemeriksaan keamanan dan performa. Seluruh 348 test lulus (4289 assertion) dan `npm run build` berhasil. Tidak ada database atau data pengguna yang dihapus; `.env` lokal tidak diubah.
+
+### 2. Fitur yang berhasil diintegrasikan
+
+| Area | Hasil |
+|---|---|
+| Preferensi belajar pengguna | Ditambahkan kolom `explanation_style` (`langkah`, `ringkas`, `analogi`, `mendalam`; default `langkah`) di `user_preferences`, dapat diatur di halaman Pengaturan. |
+| Integrasi AI Assistant | `StudentLearningContext` menyusun konteks aman milik pengguna login: jenjang, tingkat pemahaman, gaya penjelasan, mapel dipelajari, riwayat materi (`StudyMaterial`/`LibraryMaterial`), progres, dan nilai latihan. Konteks dipakai oleh AI Assistant (jawaban biasa, streaming, regenerate), AI Tutor perpustakaan, generator/ringkasan/tanya materi AI, dan rangkuman AI. Bahasa Indonesia tetap menjadi bahasa utama. |
+| Isolasi data dan privasi prompt | Semua query konteks memakai `user_id` pengguna login dan hanya mengambil field belajar. Nama, email, password, token, `google_id`, data akun lain, dan API key tidak masuk ke prompt. Gemini tetap memakai header `x-goog-api-key`; API key tidak ada di URL, body, halaman, atau log. Test baru memeriksa isi request Gemini. |
+| Halaman AI Assistant | Menampilkan ringkasan personalisasi milik pengguna sendiri di layar sambutan. Perbaikan mobile: sambutan tidak lagi terpotong karena auto-scroll dijalankan hanya bila ada riwayat pesan. |
+| Penyatuan sistem materi | `learning_materials` (materi resmi/lama) sekarang memiliki relasi `material_category_id` ke `material_categories` yang sama dengan `StudyMaterial`. Kolom string `category` tetap diisi agar kompatibel dengan data lama. Kategori, pencarian, filter, dan hitungan materi mencakup materi resmi, materi AI, dan materi lama yang belum punya relasi. |
+| Keamanan relasi kategori | Rename kategori ikut menyinkronkan nama kategori pada materi lama. Kategori yang dipakai materi AI atau materi lama tidak dapat dihapus dari admin. Materi diubah/dihapus tidak menghapus kategori; FK `nullOnDelete` menjaga materi tetap ada bila kategori dihapus di level database. Seeder materi lama memasang relasi kategori dan idempoten (tidak membuat duplikat). |
+| Verifikasi email fitur sensitif | Middleware `email.verified` membatasi hanya fitur sensitif: AI Assistant (`messages`, `stream`, `regenerate`), pembuatan Rangkuman AI, pembuatan materi AI, ringkasan/tanya/kuis materi AI, dan AI Tutor perpustakaan. Fitur inti (dashboard, materi, perpustakaan, latihan soal, progres, favorit, profil, pengaturan) tetap dapat diakses tanpa verifikasi. AJAX mendapat 403 JSON berisi `verification_required` dan `verify_url`; formulir diarahkan ke `verification.notice` dengan peringatan Bahasa Indonesia. |
+| Perubahan email | Mengganti email di Profil selalu mengosongkan `email_verified_at` dan mengirim tautan verifikasi baru ke email baru; fitur AI kembali tertutup sampai email diverifikasi. |
+| Kesiapan email | `MailConfiguration` mendeteksi mailer `log`/`array`/`null`, SMTP lokal/placeholder, dan penyedia mail yang belum dikonfigurasi. Saat belum siap, halaman verifikasi, pesan registrasi/kirim ulang, dan halaman Pengaturan menampilkan peringatan jujur dan **tidak** mengklaim email terkirim. Exception pengiriman ditangani dengan pesan yang jelas; password SMTP tidak pernah ditampilkan. |
+| Pengingat belajar | Scheduler `study-reminders:dispatch` tetap terjadwal tiap menit, deduplikasi harian tetap berjalan, dan dashboard tetap memicu pengiriman jatuh tempo sebagai pengaman. Dokumentasi cron, SMTP, dan queue ditambahkan di README. |
+| Kualitas halaman Profil | Kolom dan teks placeholder yang sebelumnya bisa diketik tetapi tidak tersimpan (`username`, `telepon`, sekolah, bio, mapel, tujuan) dihapus dari form profil. Halaman Profil kini hanya berisi data yang benar-benar tersimpan (nama, email, foto, status verifikasi, tanggal bergabung) dan tautan ke Pengaturan untuk preferensi belajar. |
+| Optimasi dan keamanan | Query katalog materi dan daftar materi admin teruji tidak bertambah per materi (bukan N+1). Efek grid admin diperbaiki agar tabel tidak melebarkan halaman di HP. CSRF token terverifikasi ada di form login, daftar, profil, pengaturan, dan verifikasi. Route admin, data percakapan pengguna lain, dan route sensitif diuji ulang aksesnya. |
+
+### 3. File yang berubah
+
+**File baru**
+
+| File | Isi |
+|---|---|
+| `app/Services/StudentLearningContext.php` | Penyusun konteks belajar aman per pengguna untuk prompt AI. |
+| `app/Http/Middleware/RequireVerifiedEmail.php` | Middleware verifikasi email untuk fitur sensitif dengan respons JSON/redirect Bahasa Indonesia. |
+| `app/Support/MailConfiguration.php` | Deteksi kesiapan pengiriman email tanpa menampilkan rahasia. |
+| `database/migrations/2026_12_25_000003_add_explanation_style_to_user_preferences_table.php` | Menambah kolom `explanation_style` dengan default `langkah`. |
+| `database/migrations/2026_12_25_000004_add_material_category_id_to_learning_materials_table.php` | Menambah FK nullable `material_category_id`, backfill dari kolom `category`, membuat kategori yang belum ada, tanpa menghapus materi. |
+| `tests/Feature/AiPersonalizationTest.php` | Test prompt AI memakai preferensi/riwayat sendiri, isolasi antar akun, tanpa data sensitif/API key, dan integrasi AI Tutor + ringkasan materi. |
+| `tests/Feature/MaterialSystemUnificationTest.php` | Test backfill seeder, filter/pencarian materi resmi+AI+lama, CRUD admin dengan kategori, sinkron rename, larangan hapus kategori, dan keamanan FK. |
+| `tests/Feature/SensitiveFeatureVerificationTest.php` | Test 403/redirect fitur AI untuk email belum terverifikasi, fitur inti tetap terbuka, tautan kedaluwarsa/tidak valid, dan akses pengguna terverifikasi. |
+| `tests/Feature/MailAndSchedulerReadinessTest.php` | Test deteksi mailer, pesan jujur saat `log`, SMTP terkonfigurasi tanpa membocorkan password, perubahan email, dan jadwal `study-reminders:dispatch`. |
+| `tests/Feature/RouteSecurityAndPerformanceTest.php` | Test middleware route sensitif/auth/CSRF, proteksi halaman admin dan data percakapan, serta jumlah query katalog/admin tidak naik per materi. |
+
+**File diubah**
+
+| File | Perubahan |
+|---|---|
+| `app/Models/UserPreference.php` | Konstanta gaya penjelasan, fillable, default, dan output `toSettingsArray()`. |
+| `app/Models/LearningMaterial.php` | Fillable `material_category_id` dan relasi `materialCategory()`. |
+| `app/Models/MaterialCategory.php` | Relasi `learningMaterials()`. |
+| `app/Http/Controllers/SettingsController.php` | Validasi/allowlist `explanation_style` dan status konfigurasi email ke view. |
+| `resources/views/settings.blade.php` | Pilihan gaya penjelasan AI Assistant, peringatan SMTP belum siap, pesan error verifikasi. |
+| `app/Services/AiAssistantService.php` | Memasukkan konteks belajar pengguna ke system prompt; pertahanan tambahan agar AI tidak meminta password/token/API key. |
+| `app/Services/LibraryTutorService.php` | Memasukkan konteks belajar pengguna ke prompt AI Tutor. |
+| `app/Services/MaterialAiService.php` | Konteks belajar pengguna untuk generator, ringkasan, dan tanya materi. |
+| `app/Services/AiSummaryGenerator.php` | Parameter pengguna opsional dan konteks belajar pada prompt rangkuman. |
+| `app/Http/Controllers/AiAssistantController.php` | Mengirim ringkasan personalisasi ke halaman AI Assistant. |
+| `app/Http/Controllers/MaterialActionController.php` | Meneruskan pengguna login ke ringkasan/tanya materi. |
+| `app/Http/Controllers/AiSummaryController.php` | Meneruskan pengguna login ke generator rangkuman. |
+| `app/Http/Controllers/Admin/MaterialController.php` | Filter kategori, eager load relasi kategori, pemilihan/pembuatan kategori konsisten saat simpan/ubah. |
+| `app/Http/Controllers/Admin/MaterialCategoryController.php` | Hitungan materi gabungan, sinkron rename ke materi lama, larangan hapus bila dipakai materi AI/lama. |
+| `app/Http/Controllers/MaterialController.php` | Pencarian/filter/hitungan kategori lintas materi resmi, AI, dan lama; eager load kategori. |
+| `app/Http/Requests/Admin/MaterialRequest.php` | Validasi `material_category_id` nullable. |
+| `app/Http/Controllers/Auth/RegisteredUserController.php` | Status registrasi jujur saat email belum dikonfigurasi/gagal serta penanganan exception. |
+| `app/Http/Controllers/Auth/EmailVerificationController.php` | Status konfigurasi mail ke halaman verifikasi, pesan kirim ulang jujur, penanganan exception. |
+| `app/Http/Controllers/ProfileController.php` | Peringatan jelas saat email berubah tetapi pengiriman verifikasi belum siap/gagal; status utama tetap dipertahankan. |
+| `app/Support/MaterialDocument.php`, `app/Services/MaterialResolver.php`, `database/seeders/MaterialSeeder.php` | Kategori materi lama memakai relasi bersama dan fallback data lama. |
+| `bootstrap/app.php` | Alias middleware `email.verified`. |
+| `routes/web.php` | Middleware `email.verified` pada route AI/sensitif. |
+| `resources/views/auth/verify-email.blade.php` | Peringatan SMTP belum siap dan tidak mengklaim email terkirim. |
+| `resources/views/components/auth/alert.blade.php` | Menampilkan pesan `warning` dari session. |
+| `resources/views/ai-assistant/index.blade.php` | Ringkasan personalisasi dan perbaikan layout sambutan mobile. |
+| `resources/views/profile.blade.php` | Dibersihkan dari kolom/teks placeholder; hanya data tersimpan, status verifikasi, dan tautan preferensi belajar. |
+| `resources/views/admin/categories/index.blade.php` | Kolom jumlah materi gabungan, perbaikan overflow tabel di HP. |
+| `resources/views/admin/dashboard.blade.php` | `min-w-0` pada kartu grid dan wrapper tabel agar tidak melebar di HP. |
+| `resources/views/admin/materials/{form,index,show}.blade.php` | Pilihan kategori, filter kategori, dan tampilan nama kategori. |
+| `resources/js/ai-assistant.js` | Tidak auto-scroll ke bawah saat percakapan kosong agar sambutan tidak terpotong di HP. |
+| `README.md` | Dokumentasi fitur sensitif, SMTP hosting, pesan jujur, queue, cron pengingat, dan pengujian. |
+| `tests/Feature/AccountSettingsTest.php` | Menambah cakupan `explanation_style` valid dan tidak valid. |
+
+### 4. Migration baru
+
+| Migration | Isi | Status lokal |
+|---|---|---|
+| `2026_12_25_000003_add_explanation_style_to_user_preferences_table.php` | Kolom `explanation_style` string default `langkah` pada `user_preferences`. | Ran (`php artisan migrate --force`). |
+| `2026_12_25_000004_add_material_category_id_to_learning_materials_table.php` | FK nullable `material_category_id` ke `material_categories` (`nullOnDelete`), backfill dari `category`, buat kategori yang belum ada. Tidak menghapus materi. | Ran; seluruh 8 materi lama di database lokal terhubung (`linked=8`). |
+
+Tidak ada `migrate:fresh`, `db:wipe`, atau penghapusan data pengguna yang dijalankan pada database lokal. Database QA terpisah (`edumindai_qa`) dipakai untuk audit visual dan dihapus setelah audit.
+
+### 5. Hasil pengujian
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Test terfokus regresi awal setelah integrasi | 93 lulus, 0 gagal, 2543 assertion |
+| Test Tahap 3 baru + `AccountSettingsTest` | Seluruh file baru lulus bersama suite; tidak ada assertion yang dilemahkan |
+| **Seluruh suite `php artisan test --compact`** | **348 lulus, 0 gagal, 4289 assertion, 308,72 detik** |
+| `npm run build` | Berhasil (Vite 8.3.8, aset produksi dibuat ulang) |
+| `php artisan route:list --except-vendor` | 193 baris route; route `email.verified` terpasang pada route sensitif; route auth/admin terdaftar |
+| `php artisan migrate:status` | Seluruh migration termasuk dua migration Tahap 3 berstatus Ran |
+| `php artisan schedule:list` | `* * * * * php artisan study-reminders:dispatch` terjadwal tiap menit |
+| Kondisi database lokal setelah pekerjaan | `users=4`, `material_categories=13`, `learning_materials=8`, `linked=8`; tidak ada data yang hilang |
+| Browser audit (Chrome headless via CDP, database QA terpisah) | 8 area × 3 viewport = 24 tampilan, 27 screenshot; 0 halaman overflow horizontal, 0 teks dummy terdeteksi, 0 tombol tanpa nama aksesibel, 0 error runtime/jaringan |
+| Interaksi browser | Drawer mobile siswa dan admin buka/tutup berhasil; modal konfirmasi hapus kategori terbuka di dalam viewport dan tertutup lewat tombol Batal; form profil/pengaturan memiliki token CSRF dan atribut `required`; empty state AI Assistant tampil |
+| Pengujian dengan Gemini nyata | **Tidak dilakukan** (test memakai HTTP fake; tidak memanggil API berbayar) |
+| Pengiriman email nyata | **Tidak dilakukan** (`.env` lokal `MAIL_MAILER=log`; aplikasi menampilkan peringatan belum dikonfigurasi) |
+
+### 6. Temuan audit visual dan perbaikan
+
+1. **Overflow horizontal dashboard admin di HP (602px pada viewport 390px).** Penyebab: tabel Pengguna Terbaru berada dalam grid item tanpa `min-w-0`. Diperbaiki dengan `min-w-0` pada kartu grid dan `max-w-full` pada wrapper tabel. Diverifikasi ulang: `scrollWidth=390`, tabel tetap bisa di-scroll di dalam kartu.
+2. **Overflow horizontal manajemen kategori di HP (754px pada viewport 390px).** Penyebab: konten tabel `min-w-[48rem]` melebarkan area kartu. Diperbaiki dengan `min-w-0 max-w-full overflow-hidden` pada kartu dan `w-full max-w-full` pada wrapper scroll. Diverifikasi ulang: `scrollWidth=390`, tabel tetap bisa di-scroll internal.
+3. **Avatar sambutan AI Assistant terpotong di HP.** Penyebab: `init()` JavaScript selalu memanggil `scrollToBottom()` walau riwayat kosong. Diperbaiki agar auto-scroll hanya berjalan bila ada pesan; diverifikasi avatar terlihat (`scrollTop=0`, posisi avatar di bawah batas atas area gulir).
+4. **Halaman Profil berisi kolom dan teks placeholder yang tidak tersimpan ke database.** Dibersihkan; hanya nama, email, foto, status verifikasi, dan tanggal bergabung yang ditampilkan; preferensi belajar diarahkan ke halaman Pengaturan yang benar-benar tersimpan.
+5. **Kontras/teks dan modal:** modal konfirmasi hapus kategori terbaca dan muat di desktop; drawer mobile berfungsi; tombol ikon memiliki label aksesibel; tidak ditemukan teks dummy seperti lorem ipsum/undefined/NaN.
+
+Catatan: audit visual memakai Chrome headless yang terpasang di mesin ini melalui CDP dan server Laravel dengan database QA terpisah (`edumindai_qa`). Screenshot dan berkas QA sementara sudah dibersihkan setelah audit dan tidak menjadi bagian kode aplikasi.
+
+### 7. Masalah yang belum terselesaikan / keterbatasan
+
+- **SMTP nyata belum diuji.** Pengiriman email verifikasi dan reset password belum terbukti masuk ke kotak masuk karena `.env` lokal memakai `MAIL_MAILER=log`. Aplikasi sudah tidak mengklaim terkirim dan menampilkan pesan jelas, tetapi hosting wajib mengisi SMTP nyata lalu melakukan uji kirim.
+- **Gemini API nyata tidak dipanggil dalam Tahap 3.** Integrasi prompt diuji dengan HTTP fake dan pemeriksaan request; kuota, koneksi, dan biaya API di server produksi belum diverifikasi. Pastikan `GEMINI_API_KEY` hanya ada di `.env` server.
+- **Cron hosting belum dipasang.** Scheduler sudah benar di kode dan test, tetapi pengingat otomatis hanya berjalan bila hosting menjalankan cron `schedule:run` tiap menit. Tanpa cron, dashboard tetap memicu pengingat jatuh tempo saat dibuka.
+- **Queue tidak dipakai untuk email/pengingat saat ini.** `VerifyEmail` bawaan Laravel dikirim sinkron dan pengingat berupa notifikasi in-app. Bila nanti diubah menjadi queued, worker queue wajib dijalankan dan dipantau.
+- **Verifikasi email tidak memblokir seluruh aplikasi.** Ini disengaja: hanya fitur AI sensitif yang dibatasi; fitur belajar inti dan data lokal tetap dapat diakses sesuai permintaan Tahap 3. Akun dengan email belum terverifikasi tetap dapat membaca materi, mengerjakan latihan, dan mengubah profil.
+- **Catatan keamanan yang masih relevan dari Tahap 2:** belum ada 2FA/manajemen sesi perangkat; rate limit khusus ganti password belum ditambahkan; pastikan `APP_DEBUG=false`, HTTPS, `SESSION_SECURE_COOKIE=true`, dan rahasia hanya di `.env` server saat deploy.
+- **Tabel lebar di mobile memakai scroll horizontal internal.** Ini disengaja agar kolom tabel tetap terbaca dan tidak melebarkan halaman; bukan overflow halaman.
+
+### 8. Konfigurasi SMTP dan cron untuk hosting
+
+1. **SMTP** — isi `.env` server (contoh lengkap di `.env.production.example`):
+   ```dotenv
+   MAIL_MAILER=smtp
+   MAIL_SCHEME=smtp
+   MAIL_HOST=smtp.domain-kamu.com
+   MAIL_PORT=587
+   MAIL_USERNAME=alamat@domain-kamu.com
+   MAIL_PASSWORD=password-smtp
+   MAIL_FROM_ADDRESS="noreply@domain-kamu.com"
+   MAIL_FROM_NAME="${APP_NAME}"
+   ```
+   Jangan memakai `MAIL_MAILER=log`/`array` di produksi. Setelah mengubah `.env`, jalankan `php artisan config:clear` atau `php artisan config:cache`. Uji registrasi, kirim ulang verifikasi, dan reset password ke kotak masuk nyata; periksa folder spam. Password SMTP tidak akan pernah ditampilkan aplikasi.
+
+2. **Cron pengingat** — tambahkan cron tiap menit di hosting:
+   ```cron
+   * * * * * cd /path/ke/project && php artisan schedule:run >> /dev/null 2>&1
+   ```
+   Di lokal gunakan `php artisan schedule:work`; verifikasi dengan `php artisan schedule:list` dan pastikan muncul `* * * * * php artisan study-reminders:dispatch`.
+
+3. **Queue** — tidak wajib untuk konfigurasi sekarang. Bila di masa depan email/notifikasi diubah menjadi queued, atur `QUEUE_CONNECTION=database` (atau Redis), jalankan `php artisan queue:work` sebagai proses latar yang dipantau, dan pastikan tabel `jobs` ada melalui `php artisan migrate --force`.
+
+4. **Verifikasi fitur sensitif di hosting** — daftar akun siswa baru tanpa verifikasi lalu pastikan: dashboard/materi/perpustakaan tetap bisa dibuka; `/ai-assistant` mengirim pesan menghasilkan 403/redirect ke verifikasi; setelah tautan diverifikasi, fitur AI terbuka; mengganti email di Profil menutup fitur AI kembali sampai verifikasi ulang.
+
+### 9. Status kesiapan produksi
+
+**Belum dinyatakan siap produksi operasional sampai langkah berikut selesai di server: (1) SMTP hosting diisi dan diuji kirim nyata, (2) cron `schedule:run` aktif dan terpantau, (3) uji Gemini nyata dengan API key server, serta (4) backup database sebelum `php artisan migrate --force`.**
+
+Tidak ditemukan masalah kritis pada kode Tahap 3: seluruh 348 test lulus, build aset berhasil, route/migration/scheduler terverifikasi, overflow visual yang ditemukan sudah diperbaiki, dan data lokal tetap utuh. Dengan syarat operasional di atas terpenuhi dan checklist keamanan produksi di README dijalankan, aplikasi siap dilanjutkan ke deployment.

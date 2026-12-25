@@ -7,9 +7,11 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\NotificationService;
+use App\Support\MailConfiguration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Throwable;
 
 class RegisteredUserController extends Controller
 {
@@ -33,7 +35,14 @@ class RegisteredUserController extends Controller
         $request->session()->regenerate();
 
         // Kirim tautan verifikasi email melalui konfigurasi mail aplikasi.
-        $user->sendEmailVerificationNotification();
+        $mailFailed = false;
+
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (Throwable $exception) {
+            report($exception);
+            $mailFailed = true;
+        }
 
         $notifications->sendTo(
             $user,
@@ -43,8 +52,14 @@ class RegisteredUserController extends Controller
             route('library.index', [], false),
         );
 
+        $status = match (true) {
+            $mailFailed => 'Akun berhasil dibuat. Email verifikasi gagal dikirim; buka halaman verifikasi untuk mencoba lagi.',
+            ! MailConfiguration::isDeliveryConfigured() => 'Akun berhasil dibuat. Pengiriman email belum dikonfigurasi di server, jadi tautan verifikasi belum dikirim ke kotak masuk. Buka halaman verifikasi untuk detail.',
+            default => 'Akun berhasil dibuat. Tautan verifikasi email sudah dikirim. Selamat datang, '.$user->name.'!',
+        };
+
         return redirect()
             ->route('dashboard')
-            ->with('status', 'Akun berhasil dibuat. Tautan verifikasi email sudah dikirim. Selamat datang, '.$user->name.'!');
+            ->with('status', $status);
     }
 }

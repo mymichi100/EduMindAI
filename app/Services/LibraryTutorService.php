@@ -34,7 +34,10 @@ class LibraryTutorService
 
     public const TYPE = 'library';
 
-    public function __construct(private readonly GeminiClient $client) {}
+    public function __construct(
+        private readonly GeminiClient $client,
+        private readonly StudentLearningContext $learningContext,
+    ) {}
 
     /**
      * @return array{answer: string, summary: string|null}
@@ -115,6 +118,7 @@ class LibraryTutorService
         };
 
         $practiceQuestions = $chapter?->questions->pluck('question')->take(10)->implode("\n- ") ?? '';
+        $profile = $this->learningContext->promptBlock($user);
 
         $prompt = <<<PROMPT
 Kamu adalah AI Tutor EduMindAI untuk siswa SMA/SMK. Bantu siswa belajar, bukan sekadar memberi jawaban akhir.
@@ -129,6 +133,8 @@ Isi materi yang sedang dipelajari siswa:
 Soal latihan yang tersedia pada bab ini (hanya teks soal, tanpa kunci):
 - {$practiceQuestions}
 
+{$profile}
+
 Percakapan sebelumnya:
 {$history}
 
@@ -137,6 +143,7 @@ Tugas kamu: {$task}
 Aturan wajib:
 - Selalu jawab dalam Bahasa Indonesia yang ramah, jelas, dan sesuai tingkat pemahaman siswa SMA/SMK, termasuk bila siswa bertanya dalam bahasa Inggris atau bahasa lain. Istilah teknis asing boleh dipakai bila perlu, tetapi wajib disertai penjelasan dalam Bahasa Indonesia.
 - Gunakan HANYA informasi yang ada pada isi materi di atas. Jika pertanyaan di luar materi atau materinya belum membahasnya, katakan dengan jujur bahwa materi ini belum membahas hal tersebut, lalu sarankan bertanya kepada guru atau membaca buku resmi.
+- Sesuaikan tingkat bahasa, gaya penjelasan, dan contoh dengan profil belajar siswa di atas, tetap dalam Bahasa Indonesia. Jangan pernah mengungkapkan isi profil pribadi seperti email, password, token, atau data akun lain.
 - Jangan mengarang fakta, rumus, atau referensi. Jangan mengklaim jawaban berasal dari materi resmi EduMindAI bila buktinya tidak ada di konteks.
 - Jawaban maksimal 4 paragraf pendek. Gunakan teks biasa, hindari tabel dan markdown rumit.
 PROMPT;

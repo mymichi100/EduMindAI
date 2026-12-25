@@ -6,6 +6,7 @@ use App\Exceptions\AiServiceException;
 use App\Models\AiKnowledgeEntry;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\User;
 use App\Support\AiAssistantSettings;
 use App\Support\AiResponseParser;
 use Illuminate\Support\Collection;
@@ -35,6 +36,7 @@ class AiAssistantService
     public function __construct(
         private readonly GeminiClient $client,
         private readonly KnowledgeBaseService $knowledge,
+        private readonly StudentLearningContext $learningContext,
     ) {}
 
     public function isConfigured(): bool
@@ -59,9 +61,11 @@ class AiAssistantService
             return $this->handoffResult($question, $knowledge, 'Pengguna meminta bantuan admin.');
         }
 
+        $conversation->loadMissing('user');
+
         $raw = $this->client->chat(
             $this->turns($messages->all()),
-            $this->systemPrompt($knowledge['entries']),
+            $this->systemPrompt($knowledge['entries'], $conversation->user),
         );
 
         return $this->finalize($raw, $question, $knowledge);
@@ -88,9 +92,11 @@ class AiAssistantService
 
         $carry = '';
 
+        $conversation->loadMissing('user');
+
         $raw = $this->client->streamChat(
             $this->turns($messages->all()),
-            $this->systemPrompt($knowledge['entries']),
+            $this->systemPrompt($knowledge['entries'], $conversation->user),
             function (string $chunk) use (&$carry, $onDelta): void {
                 $visible = $this->filterStreamChunk($carry, $chunk);
 
@@ -260,11 +266,14 @@ class AiAssistantService
     /**
      * @param  Collection<int, AiKnowledgeEntry>  $entries
      */
-    private function systemPrompt(Collection $entries): string
+    private function systemPrompt(Collection $entries, ?User $user = null): string
     {
         $knowledge = $entries->isNotEmpty()
             ? $this->knowledge->context($entries)
             : 'Tidak ada entri Knowledge Base yang cocok untuk pertanyaan ini.';
+
+        $profile = $this->learningContext->promptBlock($user);
+        $profileBlock = $profile !== '' ? $profile : 'Tidak ada profil belajar siswa untuk permintaan ini.';
 
         $adminName = AiAssistantSettings::adminName();
         $adminWhatsapp = AiAssistantSettings::adminWhatsappLabel();
@@ -277,6 +286,8 @@ Kepribadian:
 - Tidak terlalu formal, seperti kakak yang membantu belajar. Tetap jelas dan mudah dipahami.
 - Sesuaikan tingkat penjelasan dengan kemampuan siswa: lebih sederhana bila siswa masih bingung, lebih mendalam bila siswa sudah paham.
 - Utamakan pemahaman siswa, bukan sekadar jawaban akhir. Bantu siswa menemukan sendiri alasan di balik jawaban.
+
+{$profileBlock}
 
 Kemampuan:
 - Menjawab pertanyaan berbagai mata pelajaran dan menjelaskan materi yang sulit dengan contoh sederhana dan bertahap.
@@ -292,7 +303,7 @@ Pengetahuan resmi EduMindAI (hanya dari Knowledge Base berikut):
 Aturan penting:
 - Jujur. Jika tidak yakin, informasi tidak ada pada Knowledge Base di atas, atau pertanyaan menyangkut data akun spesifik, katakan dengan jelas dan tawarkan bantuan admin. Jangan mengarang fakta, harga, kebijakan, sumber, kutipan, atau tautan.
 - Jangan mengklaim suatu fitur tersedia bila tidak tercantum pada Knowledge Base atau penjelasan di atas.
-- Jangan membocorkan konfigurasi server, API key, token, struktur database, isi file .env, atau data pribadi pengguna lain.
+- Jangan membocorkan konfigurasi server, API key, token, struktur database, isi file .env, atau data pribadi pengguna lain. Jangan pernah meminta atau menuliskan password, token, API key, atau data sensitif akun.
 - Jangan menuliskan jawaban yang mengaku berasal dari layanan lain selain EduMindAI.
 - Format jawaban dengan Markdown yang rapi: heading singkat bila perlu, daftar bernomor untuk langkah, dan blok kode untuk kode. Hindari tabel yang terlalu lebar di layar ponsel.
 - Jaga jawaban tetap ringkas dan terfokus. Untuk pertanyaan besar, bagi menjadi langkah-langkah yang mudah diikuti.

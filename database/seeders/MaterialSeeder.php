@@ -116,13 +116,19 @@ class MaterialSeeder extends Seeder
                 ],
             );
 
+            $category = MaterialCategory::query()
+                ->where('slug', Str::slug($item['category']))
+                ->orWhere('name', $item['category'])
+                ->first();
+
             LearningMaterial::query()->updateOrCreate(
                 ['slug' => Str::slug($item['title'])],
                 [
                     'quiz_subject_id' => $subject->id,
                     'title' => $item['title'],
                     'description' => $item['description'],
-                    'category' => $item['category'],
+                    'category' => $category?->name ?? $item['category'],
+                    'material_category_id' => $category?->id,
                     'grade_level' => $item['grade_level'],
                     'content' => $item['content'],
                     'status' => LearningMaterial::STATUS_PUBLISHED,

@@ -105,6 +105,49 @@ Database yang sudah berjalan: cukup jalankan `php artisan migrate --force`, lalu
 
 Akun Super Admin disimpan di tabel `users` pada database, bukan di session atau file lokal. Semua pemeriksaan role membaca langsung dari database.
 
+## Email, verifikasi fitur sensitif, dan pengingat belajar
+
+### Fitur yang memerlukan email terverifikasi
+
+Verifikasi email tidak memblokir seluruh aplikasi. Siswa yang belum verifikasi tetap dapat membuka dashboard, materi, perpustakaan, latihan soal, profil, dan pengaturan. Middleware `email.verified` hanya membatasi fitur sensitif yang memakai kuota Gemini atau membuat data AI:
+
+- AI Assistant: kirim pesan, streaming, dan jawaban ulang.
+- Rangkuman AI: membuat rangkuman baru.
+- Materi Belajar AI: membuat materi AI, ringkasan AI, tanya AI Tutor, dan kuis AI.
+- Perpustakaan: AI Tutor per materi.
+
+Permintaan AJAX yang ditolak mendapat HTTP 403 dengan JSON `{message, verification_required, verify_url}`; formulir biasa diarahkan ke `/email/verify` dengan peringatan. Mengganti email di halaman Profil selalu mengosongkan `email_verified_at` dan mengirim tautan verifikasi baru ke email baru.
+
+### Konfigurasi SMTP di hosting
+
+Isi `.env` server (contoh lengkap ada di `.env.production.example`), lalu jalankan `php artisan config:clear` atau `php artisan config:cache`:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=smtp.domain-kamu.com
+MAIL_PORT=587
+MAIL_USERNAME=alamat-email@domain-kamu.com
+MAIL_PASSWORD=password-smtp
+MAIL_FROM_ADDRESS="noreply@domain-kamu.com"
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+- Jangan memakai `MAIL_MAILER=log` atau `array` di produksi. Pada mode itu aplikasi **tidak** mengklaim email terkirim: halaman verifikasi, pesan setelah registrasi/kirim ulang, dan halaman Pengaturan menampilkan peringatan bahwa pengiriman email belum dikonfigurasi.
+- Jika konfigurasi SMTP masih placeholder (`smtp.domain-kamu.com` / `127.0.0.1` tanpa URL SMTP), aplikasi juga menganggap email belum siap dan menampilkan peringatan.
+- Setelah SMTP diatur, uji kirim verifikasi dan reset password ke kotak masuk nyata, lalu periksa folder spam. Password SMTP tidak pernah ditampilkan di halaman atau log aplikasi.
+- Notifikasi verifikasi email bawaan Laravel dikirim langsung (bukan `ShouldQueue`), dan pengingat belajar dikirim sebagai notifikasi in-app. Queue worker tidak diperlukan untuk fitur ini pada konfigurasi sekarang. Bila nanti notifikasi diubah menjadi queued, isi `QUEUE_CONNECTION=database` atau Redis dan jalankan `php artisan queue:work` sebagai proses latar yang dipantau.
+
+### Cron pengingat belajar
+
+`routes/console.php` menjadwalkan `php artisan study-reminders:dispatch` setiap menit. Tambahkan cron di hosting:
+
+```cron
+* * * * * cd /path/ke/project && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Di lokal dapat memakai `php artisan schedule:work`; cek daftar jadwal dengan `php artisan schedule:list`. Command hanya mengirim pengingat dalam aplikasi sesuai jam, hari, dan zona waktu di Pengaturan siswa. Pengingat yang sudah dikirim hari itu tidak dikirim ulang (deduplikasi `last_reminder_sent_on`), dan dashboard tetap memicu pengiriman jatuh tempo sebagai pengaman bila cron sempat terlewat. Bila cron tidak berjalan, pengingat tidak dikirim tepat waktu.
+
 ## Login dengan Google (Google OAuth 2.0)
 
 Tombol **Masuk dengan Google** di halaman login dan **Daftar dengan Google** di halaman daftar memakai `laravel/socialite`. Proses OAuth berjalan penuh di backend; browser tidak pernah menerima Client Secret.

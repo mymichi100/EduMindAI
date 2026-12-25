@@ -16,7 +16,7 @@ class MaterialResolver
     {
         if ($type === 'materi') {
             $found = LearningMaterial::query()
-                ->with('subject')
+                ->with(['subject', 'materialCategory'])
                 ->where('status', LearningMaterial::STATUS_PUBLISHED)
                 ->where(function ($query) use ($material): void {
                     $query->where('slug', $material);

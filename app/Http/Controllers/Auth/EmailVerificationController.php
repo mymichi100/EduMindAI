@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\MailConfiguration;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Throwable;
 
 class EmailVerificationController extends Controller
 {
@@ -20,7 +22,10 @@ class EmailVerificationController extends Controller
                 ->with('status', 'Email kamu sudah terverifikasi.');
         }
 
-        return view('auth.verify-email', ['email' => $user->email]);
+        return view('auth.verify-email', [
+            'email' => $user->email,
+            'mailConfigured' => MailConfiguration::isDeliveryConfigured(),
+        ]);
     }
 
     public function send(Request $request): RedirectResponse
@@ -33,9 +38,21 @@ class EmailVerificationController extends Controller
                 ->with('status', 'Email kamu sudah terverifikasi.');
         }
 
-        $user->sendEmailVerificationNotification();
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (Throwable $exception) {
+            report($exception);
 
-        return back()->with('status', 'Tautan verifikasi baru sudah dikirim ke email kamu.');
+            return back()->withErrors([
+                'verification' => 'Email verifikasi gagal dikirim. Periksa konfigurasi SMTP server lalu coba lagi.',
+            ]);
+        }
+
+        if (! MailConfiguration::isDeliveryConfigured()) {
+            return back()->with('status', MailConfiguration::unavailableMessage());
+        }
+
+        return back()->with('status', MailConfiguration::sentMessage());
     }
 
     public function verify(Request $request, string $id, string $hash): RedirectResponse

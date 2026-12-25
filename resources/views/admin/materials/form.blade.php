@@ -54,7 +54,19 @@
                     @enderror
                 </div>
 
-                <x-app.input name="category" label="{{ __('Kategori') }}" :value="$material->category" maxlength="80" hint="{{ __('Contoh: Aljabar, Grammar, Ekosistem.') }}" />
+                <div>
+                    <label for="material_category_id" class="mb-1.5 block text-xs font-medium text-muted">{{ __('Kategori') }}</label>
+                    <select id="material_category_id" name="material_category_id" class="{{ $input }} @error('material_category_id') border-rose-400/60 @enderror">
+                        <option value="">{{ __('Tanpa kategori') }}</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected((int) old('material_category_id', $material->material_category_id) === $category->id)>{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('material_category_id')
+                        <p class="mt-1 text-[0.7rem] text-rose-300">{{ $message }}</p>
+                    @enderror
+                    <p class="mt-1 text-[0.7rem] leading-relaxed text-muted/60">{{ __('Kategori yang sama dipakai materi AI dan pengelompokan materi belajar.') }}</p>
+                </div>
 
                 <div>
                     <label for="grade_level" class="mb-1.5 block text-xs font-medium text-muted">{{ __('Tingkat kelas') }}</label>

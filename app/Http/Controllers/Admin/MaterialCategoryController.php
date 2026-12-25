@@ -15,7 +15,7 @@ class MaterialCategoryController extends Controller
     public function index(): View
     {
         $categories = MaterialCategory::query()
-            ->withCount('studyMaterials')
+            ->withCount(['studyMaterials', 'learningMaterials'])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
@@ -64,11 +64,18 @@ class MaterialCategoryController extends Controller
     {
         $data = $this->validated($request);
 
-        if ($category->name !== $data['name']) {
+        $renamed = $category->name !== $data['name'];
+
+        if ($renamed) {
             $data['slug'] = $this->uniqueSlug($data['name'], $category->id);
         }
 
         $category->update($data);
+
+        if ($renamed) {
+            // Jaga nama kategori pada materi lama tetap sama dengan kategori terpilih.
+            $category->learningMaterials()->update(['category' => $category->name]);
+        }
 
         ActivityLog::record('category.updated', 'Memperbarui kategori materi "'.$category->name.'"', $category);
 
@@ -79,11 +86,13 @@ class MaterialCategoryController extends Controller
 
     public function destroy(MaterialCategory $category): RedirectResponse
     {
-        $materialCount = $category->studyMaterials()->count();
+        $studyCount = $category->studyMaterials()->count();
+        $legacyCount = $category->learningMaterials()->count();
+        $materialCount = $studyCount + $legacyCount;
 
         if ($materialCount > 0) {
             return back()->withErrors([
-                'category' => 'Kategori "'.$category->name.'" masih dipakai oleh '.$materialCount.' materi. Pindahkan materi ke kategori lain sebelum menghapus kategori.',
+                'category' => 'Kategori "'.$category->name.'" masih dipakai oleh '.$materialCount.' materi ('.$studyCount.' materi AI, '.$legacyCount.' materi lama). Pindahkan materi ke kategori lain sebelum menghapus kategori.',
             ]);
         }
 

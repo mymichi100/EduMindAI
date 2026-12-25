@@ -24,6 +24,7 @@ class AccountSettingsTest extends TestCase
             'learning_subjects' => ['Matematika', 'Fisika'],
             'learning_level' => 'sma',
             'learning_difficulty' => 'sulit',
+            'explanation_style' => 'analogi',
             'reminder_enabled' => '1',
             'reminder_time' => '19:30',
             'reminder_days' => [1, 3, 5],
@@ -71,6 +72,7 @@ class AccountSettingsTest extends TestCase
         $this->assertSame(['Matematika', 'Fisika'], $preference->learning_subjects);
         $this->assertSame('sma', $preference->learning_level);
         $this->assertSame('sulit', $preference->learning_difficulty);
+        $this->assertSame('analogi', $preference->explanation_style);
         $this->assertTrue($preference->reminder_enabled);
         $this->assertSame('19:30:00', $preference->reminder_time);
         $this->assertSame([1, 3, 5], $preference->reminder_days);
@@ -198,6 +200,7 @@ class AccountSettingsTest extends TestCase
             'learning_subjects' => ['Matematika', 'Pelanggaran'],
             'learning_level' => 'doktor',
             'learning_difficulty' => 'ekstrem',
+            'explanation_style' => 'acak',
             'reminder_enabled' => '1',
             'reminder_time' => '99:99',
             'reminder_days' => [0, 9],
@@ -207,6 +210,7 @@ class AccountSettingsTest extends TestCase
             'learning_subjects.1',
             'learning_level',
             'learning_difficulty',
+            'explanation_style',
             'reminder_time',
             'reminder_days.0',
             'reminder_days.1',

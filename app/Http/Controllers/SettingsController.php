@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\UserPreference;
 use App\Services\AppSettings;
+use App\Support\MailConfiguration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -32,6 +33,7 @@ class SettingsController extends Controller
                 'sedang' => 'Sedang',
                 'sulit' => 'Sulit',
             ],
+            'explanationStyles' => UserPreference::EXPLANATION_STYLES,
             'timezones' => [
                 'Asia/Jakarta' => 'WIB — Asia/Jakarta',
                 'Asia/Makassar' => 'WITA — Asia/Makassar',
@@ -40,6 +42,7 @@ class SettingsController extends Controller
             ],
             'appVersion' => \App\Support\AppVersion::label(),
             'supportEmail' => (string) app(AppSettings::class)->get('support_email'),
+            'mailConfigured' => MailConfiguration::isDeliveryConfigured(),
         ]);
     }
 
@@ -56,6 +59,7 @@ class SettingsController extends Controller
             'learning_subjects.*' => ['string', Rule::in(UserPreference::SUBJECTS)],
             'learning_level' => ['nullable', Rule::in(array_merge([''], UserPreference::LEVELS))],
             'learning_difficulty' => ['required', Rule::in(UserPreference::DIFFICULTIES)],
+            'explanation_style' => ['sometimes', Rule::in(array_keys(UserPreference::EXPLANATION_STYLES))],
             'reminder_enabled' => ['sometimes', 'boolean'],
             'reminder_time' => ['nullable', 'required_if:reminder_enabled,1', 'date_format:H:i'],
             'reminder_days' => ['nullable', 'array', 'required_if:reminder_enabled,1'],
@@ -89,6 +93,7 @@ class SettingsController extends Controller
             'learning_subjects' => array_values(array_intersect($data['learning_subjects'] ?? [], UserPreference::SUBJECTS)),
             'learning_level' => ($data['learning_level'] ?? '') !== '' ? $data['learning_level'] : null,
             'learning_difficulty' => $data['learning_difficulty'],
+            'explanation_style' => $data['explanation_style'] ?? $preference->explanation_style ?? UserPreference::DEFAULT_EXPLANATION_STYLE,
             'reminder_enabled' => $reminderEnabled,
             'reminder_time' => $time,
             'reminder_days' => $reminderEnabled ? $days : [],

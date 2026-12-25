@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'learning_subjects',
     'learning_level',
     'learning_difficulty',
+    'explanation_style',
     'reminder_enabled',
     'reminder_time',
     'reminder_days',
@@ -42,6 +43,20 @@ class UserPreference extends Model
     public const DIFFICULTIES = ['mudah', 'sedang', 'sulit'];
 
     /**
+     * Preferensi gaya penjelasan AI Assistant.
+     *
+     * @var array<string, string>
+     */
+    public const EXPLANATION_STYLES = [
+        'langkah' => 'Langkah demi langkah',
+        'ringkas' => 'Ringkas dan langsung ke inti',
+        'analogi' => 'Analogi dan contoh sehari-hari',
+        'mendalam' => 'Mendalam dan rinci',
+    ];
+
+    public const DEFAULT_EXPLANATION_STYLE = 'langkah';
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
@@ -62,6 +77,7 @@ class UserPreference extends Model
             'learning_subjects' => [],
             'learning_level' => '',
             'learning_difficulty' => 'sedang',
+            'explanation_style' => self::DEFAULT_EXPLANATION_STYLE,
             'reminder_enabled' => false,
             'reminder_time' => null,
             'reminder_days' => [],
@@ -83,6 +99,9 @@ class UserPreference extends Model
             'learning_subjects' => array_values(array_intersect((array) ($this->learning_subjects ?? []), self::SUBJECTS)),
             'learning_level' => in_array($this->learning_level, self::LEVELS, true) ? $this->learning_level : '',
             'learning_difficulty' => in_array($this->learning_difficulty, self::DIFFICULTIES, true) ? $this->learning_difficulty : 'sedang',
+            'explanation_style' => array_key_exists((string) $this->explanation_style, self::EXPLANATION_STYLES)
+                ? $this->explanation_style
+                : self::DEFAULT_EXPLANATION_STYLE,
             'reminder_enabled' => (bool) $this->reminder_enabled,
             'reminder_time' => $this->reminder_time ? substr((string) $this->reminder_time, 0, 5) : null,
             'reminder_days' => array_values(array_map('intval', array_intersect((array) ($this->reminder_days ?? []), [1, 2, 3, 4, 5, 6, 7]))),

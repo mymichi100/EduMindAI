@@ -15,10 +15,21 @@
             </span>
             <h1 class="mt-5 text-2xl font-semibold tracking-tight text-ink">{{ __('Verifikasi Email') }}</h1>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-                {{ __('Kami telah mengirim tautan verifikasi ke alamat email akunmu. Buka tautan tersebut untuk memverifikasi email.') }}
+                @if ($mailConfigured)
+                    {{ __('Tautan verifikasi dikirim ke alamat email akunmu melalui konfigurasi mail aplikasi. Tekan tombol di bawah untuk mengirim atau mengirim ulang tautan verifikasi.') }}
+                @else
+                    {{ __('Pengiriman email ke kotak masuk belum dikonfigurasi di server. Kamu tetap bisa meminta tautan verifikasi; untuk sementara tautan hanya tercatat di log server sampai admin mengatur SMTP.') }}
+                @endif
             </p>
             <p class="mt-1 break-all text-sm font-medium text-brand-200">{{ $email }}</p>
         </div>
+
+        @if (! $mailConfigured)
+            <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-300/25 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-amber-100">
+                <i data-lucide="triangle-alert" class="mt-0.5 size-4 shrink-0"></i>
+                <span>{{ __('Email belum akan masuk ke kotak masuk sampai admin mengatur MAIL_MAILER=smtp beserta data SMTP di .env server. Fitur belajar inti tetap dapat dipakai; fitur AI memerlukan email terverifikasi.') }}</span>
+            </div>
+        @endif
 
         <x-auth.alert />
 
