@@ -26,7 +26,6 @@
 
     --animate-float: float 16s ease-in-out infinite;
     --animate-float-reverse: float 20s ease-in-out infinite reverse;
-    --animate-pulse-slow: pulse-slow 9s ease-in-out infinite;
     --animate-fade-up: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -38,17 +37,6 @@
 
     50% {
         transform: translate3d(1.5rem, -2rem, 0) scale(1.05);
-    }
-}
-
-@keyframes pulse-slow {
-    0%,
-    100% {
-        opacity: 0.55;
-    }
-
-    50% {
-        opacity: 0.9;
     }
 }
 

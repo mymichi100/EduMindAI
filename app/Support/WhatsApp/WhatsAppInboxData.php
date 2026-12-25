@@ -10,12 +10,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Repository baca untuk halaman WhatsApp CS (frontend Agent 2).
+ * Repository baca untuk halaman WhatsApp CS.
  *
- * Data diambil dari tabel `whatsapp_*` milik backend Agent 1 dan dipetakan ke
- * bentuk array yang dipakai view/partial. Halaman memakai model langsung untuk
- * render awal; pembaruan berkala dan aksi tulis memakai API JSON Agent 1
- * (`/admin/whatsapp/api/*`).
+ * Data diambil dari tabel `whatsapp_*` dan dipetakan ke bentuk array yang
+ * dipakai view/partial. Halaman memakai model langsung untuk render awal;
+ * pembaruan berkala dan aksi tulis memakai API JSON (`/admin/whatsapp/api/*`).
  */
 final class WhatsAppInboxData
 {

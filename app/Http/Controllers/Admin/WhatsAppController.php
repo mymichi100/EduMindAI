@@ -9,11 +9,11 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Halaman WhatsApp CS (frontend Agent 2).
+ * Halaman WhatsApp CS.
  *
  * Render awal memakai repository baca WhatsAppInboxData. Pembaruan berkala
  * (polling) memuat ulang halaman ini, sedangkan balas/ambil alih/selesaikan
- * memakai API JSON Agent 1 di `/admin/whatsapp/api/*`.
+ * memakai API JSON di `/admin/whatsapp/api/*`.
  */
 class WhatsAppController extends Controller
 {

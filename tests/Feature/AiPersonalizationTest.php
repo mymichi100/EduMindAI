@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\LearningMaterial;
 use App\Models\LibraryChapter;
 use App\Models\LibraryMaterial;
 use App\Models\LibrarySubject;

@@ -23,7 +23,7 @@ class WhatsappConversationResource extends JsonResource
             'contact' => $this->whenLoaded('contact', fn (): array => [
                 'id' => $this->contact->id,
                 'wa_id' => $this->contact->wa_id,
-                // Alias agar cocok dengan data demo frontend Agent 2.
+                // Alias agar cocok dengan data demo frontend.
                 'name' => $this->contact->displayName(),
                 'profile_name' => $this->contact->profile_name,
                 'display_name' => $this->contact->displayName(),

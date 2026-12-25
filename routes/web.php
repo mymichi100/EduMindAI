@@ -365,7 +365,7 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
         ->middleware('throttle:6,1')
         ->name('account.password');
 
-    // WhatsApp CS — API JSON untuk inbox admin (dipakai frontend Agent 2).
+    // WhatsApp CS — API JSON untuk inbox admin.
     // Otorisasi admin sudah dijamin middleware grup ini (auth + active + admin).
     Route::prefix('whatsapp/api')->name('whatsapp.api.')->middleware('throttle:whatsapp-admin')->group(function () {
         Route::get('/stats', WhatsAppStatsController::class)->name('stats');

@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\LearningMaterial;
 use App\Models\MaterialCategory;
 use App\Models\QuizSubject;
-use App\Models\StudyMaterial;
 use App\Models\User;
 use Database\Seeders\MaterialSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

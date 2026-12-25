@@ -21,7 +21,7 @@ class WhatsappMessageResource extends JsonResource
             'conversation_id' => $this->conversation_id,
             'direction' => $this->direction,
             'sender_type' => $this->sender_type,
-            // Alias agar cocok dengan data demo frontend Agent 2.
+            // Alias agar cocok dengan data demo frontend.
             'from' => $this->sender_type,
             'at' => $this->created_at?->toIso8601String(),
             'admin_id' => $this->admin_id,

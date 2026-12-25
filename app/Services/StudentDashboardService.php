@@ -12,8 +12,6 @@ use App\Models\StudySession;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 
 /**
  * Menyusun data Dashboard Siswa hanya dari aktivitas milik pengguna yang

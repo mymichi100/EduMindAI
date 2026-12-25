@@ -2,8 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\LibraryMaterial;
-
 /**
  * Mengubah isi materi terstruktur menjadi teks form admin yang mudah diedit,
  * lalu mengubahnya kembali menjadi JSON konten yang tersimpan di database.

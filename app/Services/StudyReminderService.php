@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\UserPreference;
 use DateTimeZone;
-use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**

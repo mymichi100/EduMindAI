@@ -32,7 +32,7 @@ class WhatsAppStatsController extends Controller
             'data' => [
                 'total_contacts' => WhatsappContact::query()->count(),
                 'total_conversations' => $totalConversations,
-                // Alias yang dipakai data demo frontend Agent 2.
+                // Alias yang dipakai data demo frontend.
                 'total' => $totalConversations,
                 'active' => $openConversations,
                 'waiting' => (int) ($byStatus[WhatsappConversation::STATUS_WAITING] ?? 0),

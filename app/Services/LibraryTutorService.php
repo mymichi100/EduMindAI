@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Exceptions\AiServiceException;
-use App\Models\LibraryChapter;
 use App\Models\LibraryMaterial;
 use App\Models\MaterialSummary;
 use App\Models\MaterialTutorMessage;
