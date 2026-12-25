@@ -39,3 +39,6 @@ Thumbs.db
 /.tmp-chrome-profile/
 # Tunnel lokal untuk uji webhook WhatsApp (binary besar, tidak di-commit)
 /tools/
+
+# Abaikan seluruh file Markdown
+*.md
