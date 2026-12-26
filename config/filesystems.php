@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Upload Filesystem Disk
+    |--------------------------------------------------------------------------
+    |
+    | Disk untuk avatar, gambar materi, dan dokumen. Default lokal memakai disk
+    | "public" (storage/app/public). Di produksi, isi UPLOADS_DISK=s3 dan arahkan
+    | disk s3 ke Cloudflare R2 atau object storage S3-compatible lain.
+    |
+    */
+
+    'uploads_disk' => env('UPLOADS_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

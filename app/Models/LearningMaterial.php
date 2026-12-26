@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use App\Support\UploadDisk;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -80,6 +81,6 @@ class LearningMaterial extends Model
 
     public function documentUrl(): ?string
     {
-        return $this->document_path ? asset('storage/'.$this->document_path) : null;
+        return $this->document_path ? UploadDisk::disk()->url($this->document_path) : null;
     }
 }

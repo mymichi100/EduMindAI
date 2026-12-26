@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\UploadDisk;
 use GdImage;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 class ProfilePhotoController extends Controller
 {
@@ -17,21 +19,29 @@ class ProfilePhotoController extends Controller
      */
     private const PREVIEW_SIZE = 320;
 
-    public function show(User $user): BinaryFileResponse
+    public function show(User $user): Response
     {
-        $disk = Storage::disk('public');
+        $disk = UploadDisk::disk();
         $path = $user->avatar_path;
 
         abort_unless($path && $disk->exists($path), 404);
 
-        $absolute = $disk->path($path);
-        $file = $this->previewFor($path, $absolute) ?? $absolute;
+        $headers = [
+            'Content-Type' => $this->mimeType($path),
+            'Cache-Control' => 'public, max-age=86400',
+        ];
+
+        $preview = $this->previewFor($disk, $path);
+
+        if ($preview !== null) {
+            return response()->file($preview, $headers);
+        }
+
+        $contents = $disk->get($path);
+        abort_if($contents === null, 404);
 
         // Content-Type diset eksplisit agar tidak bergantung pada ekstensi php_fileinfo.
-        return response()->file($file, [
-            'Content-Type' => $this->mimeType($file),
-            'Cache-Control' => 'public, max-age=86400',
-        ]);
+        return response($contents, 200, $headers);
     }
 
     public function update(Request $request): RedirectResponse
@@ -49,13 +59,13 @@ class ProfilePhotoController extends Controller
         $user = $request->user();
         $previousPath = $user->avatar_path;
 
-        $path = $request->file('avatar')->store('avatars', 'public');
+        $path = $request->file('avatar')->store('avatars', UploadDisk::name());
 
         $user->update(['avatar_path' => $path]);
 
         if ($previousPath) {
             $this->forgetPreview($previousPath);
-            Storage::disk('public')->delete($previousPath);
+            UploadDisk::disk()->delete($previousPath);
         }
 
         return back()->with('status', 'Foto profil berhasil diperbarui.');
@@ -67,7 +77,7 @@ class ProfilePhotoController extends Controller
 
         if ($user->avatar_path) {
             $this->forgetPreview($user->avatar_path);
-            Storage::disk('public')->delete($user->avatar_path);
+            UploadDisk::disk()->delete($user->avatar_path);
             $user->update(['avatar_path' => null]);
         }
 
@@ -76,11 +86,12 @@ class ProfilePhotoController extends Controller
 
     /**
      * Buat (sekali) dan kembalikan path thumbnail persegi yang tajam untuk avatar.
+     * Membaca isi file lewat disk agar bekerja untuk disk lokal maupun R2/S3.
      * Mengembalikan null bila gambar tidak bisa diproses, sehingga file asli dipakai.
      */
-    private function previewFor(string $path, string $absolute): ?string
+    private function previewFor(Filesystem $disk, string $path): ?string
     {
-        $extension = strtolower(pathinfo($absolute, PATHINFO_EXTENSION));
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         $extension = $extension === 'jpeg' ? 'jpg' : $extension;
 
         if (! in_array($extension, ['jpg', 'png', 'webp'], true) || ! function_exists('imagecreatefromstring')) {
@@ -90,12 +101,23 @@ class ProfilePhotoController extends Controller
         $directory = $this->previewDirectory();
         $preview = $directory.'/'.md5($path).'.'.$extension;
 
-        if (is_file($preview) && filemtime($preview) >= filemtime($absolute)) {
+        try {
+            $lastModified = (int) $disk->lastModified($path);
+        } catch (Throwable) {
+            $lastModified = 0;
+        }
+
+        if (is_file($preview) && $lastModified > 0 && filemtime($preview) >= $lastModified) {
             return $preview;
         }
 
-        $contents = @file_get_contents($absolute);
-        $source = $contents === false ? false : @imagecreatefromstring($contents);
+        $contents = $disk->get($path);
+
+        if (! is_string($contents) || $contents === '') {
+            return null;
+        }
+
+        $source = @imagecreatefromstring($contents);
 
         if (! $source instanceof GdImage) {
             return null;

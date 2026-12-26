@@ -9,8 +9,8 @@ use App\Models\LearningMaterial;
 use App\Models\MaterialCategory;
 use App\Models\QuizSubject;
 use Illuminate\Http\RedirectResponse;
+use App\Support\UploadDisk;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -81,7 +81,7 @@ class MaterialController extends Controller
         $data['slug'] = $this->uniqueSlug($data['title']);
         $data['created_by'] = $request->user()->id;
         $data['document_path'] = $request->hasFile('document')
-            ? $request->file('document')->store('materials', 'public')
+            ? $request->file('document')->store('materials', UploadDisk::name())
             : null;
         unset($data['document']);
 
@@ -124,10 +124,10 @@ class MaterialController extends Controller
 
         if ($request->hasFile('document')) {
             if ($material->document_path) {
-                Storage::disk('public')->delete($material->document_path);
+                UploadDisk::disk()->delete($material->document_path);
             }
 
-            $data['document_path'] = $request->file('document')->store('materials', 'public');
+            $data['document_path'] = $request->file('document')->store('materials', UploadDisk::name());
         }
 
         unset($data['document']);
@@ -145,7 +145,7 @@ class MaterialController extends Controller
         $title = $material->title;
 
         if ($material->document_path) {
-            Storage::disk('public')->delete($material->document_path);
+            UploadDisk::disk()->delete($material->document_path);
         }
 
         ActivityLog::record('material.deleted', 'Menghapus materi "'.$title.'"', $material);

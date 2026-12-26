@@ -101,6 +101,10 @@ class SecurityController extends Controller
     {
         $sessionDriver = (string) config('session.driver');
         $mailer = (string) config('mail.default');
+        $uploadsDisk = (string) config('filesystems.uploads_disk', 'public');
+        $uploadsDriver = (string) config('filesystems.disks.'.$uploadsDisk.'.driver', 'local');
+        $localUploadStorage = $uploadsDriver === 'local';
+        $localStorageReady = is_link(public_path('storage'));
 
         return [
             [
@@ -151,10 +155,12 @@ class SecurityController extends Controller
             ],
             [
                 'label' => 'Penyimpanan dokumen materi',
-                'status' => is_link(public_path('storage')) ? 'ok' : 'warning',
-                'detail' => is_link(public_path('storage'))
-                    ? 'Symlink storage publik tersedia untuk mengunduh dokumen materi.'
-                    : 'Jalankan php artisan storage:link agar dokumen materi dapat diunduh.',
+                'status' => ! $localUploadStorage || $localStorageReady ? 'ok' : 'warning',
+                'detail' => match (true) {
+                    ! $localUploadStorage => 'Upload memakai disk "'.$uploadsDisk.'" (driver '.$uploadsDriver.'), tidak membutuhkan symlink storage lokal.',
+                    $localStorageReady => 'Symlink storage publik tersedia untuk mengunduh dokumen materi.',
+                    default => 'Jalankan php artisan storage:link agar dokumen materi dapat diunduh.',
+                },
             ],
         ];
     }

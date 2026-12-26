@@ -16,6 +16,13 @@ set -e
 
 cd /var/www/html
 
+# Perintah eksternal (mis. Render Cron Job: `php artisan schedule:run`) cukup
+# dijalankan lalu container keluar. Tanpa argumen, entrypoint menjalankan
+# Web Service seperti biasa (PHP-FPM + Nginx).
+if [ "$#" -gt 0 ]; then
+    exec "$@"
+fi
+
 PORT="${PORT:-8080}"
 
 # Direktori runtime Laravel (aman bila Persistent Disk dipasang terpisah).

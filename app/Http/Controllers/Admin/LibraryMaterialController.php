@@ -8,8 +8,8 @@ use App\Models\ActivityLog;
 use App\Models\LibraryChapter;
 use App\Models\LibraryMaterial;
 use App\Support\LibraryContentForm;
+use App\Support\UploadDisk;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -37,7 +37,7 @@ class LibraryMaterialController extends Controller
             'slug' => $this->uniqueSlug($data['title'], $chapter),
             'description' => $data['description'] ?? null,
             'content' => LibraryContentForm::fromRequest($data),
-            'image_path' => $request->hasFile('image') ? $request->file('image')->store('library', 'public') : null,
+            'image_path' => $request->hasFile('image') ? $request->file('image')->store('library', UploadDisk::name()) : null,
             'sort_order' => (int) ($data['sort_order'] ?? ((int) $chapter->materials()->max('sort_order') + 1)),
             'is_published' => $request->boolean('is_published'),
             'source_key' => null,
@@ -82,10 +82,10 @@ class LibraryMaterialController extends Controller
 
         if ($request->hasFile('image')) {
             if ($material->image_path) {
-                Storage::disk('public')->delete($material->image_path);
+                UploadDisk::disk()->delete($material->image_path);
             }
 
-            $attributes['image_path'] = $request->file('image')->store('library', 'public');
+            $attributes['image_path'] = $request->file('image')->store('library', UploadDisk::name());
         }
 
         $material->update($attributes);
@@ -103,7 +103,7 @@ class LibraryMaterialController extends Controller
         $title = $material->title;
 
         if ($material->image_path) {
-            Storage::disk('public')->delete($material->image_path);
+            UploadDisk::disk()->delete($material->image_path);
         }
 
         ActivityLog::record('library.material.deleted', 'Menghapus materi perpustakaan "'.$title.'"', $material);
