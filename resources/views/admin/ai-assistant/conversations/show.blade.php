@@ -95,16 +95,6 @@
                     @endif
                 </div>
             @endif
-
-            <div class="{{ $card }}">
-                <p class="text-[0.7rem] leading-relaxed text-muted/70">
-                    Percakapan WhatsApp pelanggan dikelola terpisah di Inbox WhatsApp CS. Admin dapat mengambil alih dan membalas langsung dari sana.
-                </p>
-                <a href="{{ route('admin.whatsapp.inbox') }}" class="mt-3 inline-flex items-center gap-2 text-xs font-medium text-brand-200 transition hover:text-brand-100">
-                    Buka Inbox WhatsApp
-                    <i data-lucide="arrow-up-right" class="size-3.5"></i>
-                </a>
-            </div>
         </aside>
     </div>
 @endsection

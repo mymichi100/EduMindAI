@@ -220,16 +220,6 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Percakapan WhatsApp CS yang sedang ditangani admin ini.
-     *
-     * @return HasMany<WhatsappConversation, $this>
-     */
-    public function whatsappConversations(): HasMany
-    {
-        return $this->hasMany(WhatsappConversation::class, 'assigned_admin_id');
-    }
-
-    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

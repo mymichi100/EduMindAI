@@ -17,10 +17,6 @@ use App\Http\Controllers\Admin\QuizController as AdminQuizController;
 use App\Http\Controllers\Admin\SecurityController as AdminSecurityController;
 use App\Http\Controllers\Admin\SystemSettingController as AdminSystemSettingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
-use App\Http\Controllers\Admin\WhatsAppController as AdminWhatsAppController;
-use App\Http\Controllers\Admin\WhatsAppInboxApiController;
-use App\Http\Controllers\Admin\WhatsAppSettingsController;
-use App\Http\Controllers\Admin\WhatsAppStatsController;
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AiSummaryController;
 use App\Http\Controllers\AppVersionController;
@@ -303,14 +299,6 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::get('/keamanan', [AdminSecurityController::class, 'index'])->name('security.index');
     Route::delete('/keamanan/pengguna/{user}/sesi', [AdminSecurityController::class, 'destroySessions'])->name('security.sessions.destroy');
 
-    // WhatsApp AI Customer Service — dashboard CS, inbox, panel chat, pengaturan.
-    Route::prefix('whatsapp')->name('whatsapp.')->group(function () {
-        Route::get('/', [AdminWhatsAppController::class, 'dashboard'])->name('dashboard');
-        Route::get('/inbox', [AdminWhatsAppController::class, 'inbox'])->name('inbox');
-        Route::get('/inbox/{conversation}', [AdminWhatsAppController::class, 'conversation'])->name('conversation');
-        Route::get('/pengaturan', [AdminWhatsAppController::class, 'settings'])->name('settings');
-    });
-
     // AI Assistant — Knowledge Base, pengaturan, dan riwayat percakapan.
     Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
         Route::get('/pengetahuan', [AdminKnowledgeBaseController::class, 'index'])->name('knowledge.index');
@@ -364,20 +352,4 @@ Route::middleware(['auth', 'active', 'admin'])->prefix('admin')->name('admin.')-
     Route::put('/akun/password', [AdminAccountController::class, 'updatePassword'])
         ->middleware('throttle:6,1')
         ->name('account.password');
-
-    // WhatsApp CS — API JSON untuk inbox admin.
-    // Otorisasi admin sudah dijamin middleware grup ini (auth + active + admin).
-    Route::prefix('whatsapp/api')->name('whatsapp.api.')->middleware('throttle:whatsapp-admin')->group(function () {
-        Route::get('/stats', WhatsAppStatsController::class)->name('stats');
-        Route::get('/settings', WhatsAppSettingsController::class)->name('settings');
-
-        Route::get('/conversations', [WhatsAppInboxApiController::class, 'index'])->name('conversations.index');
-        Route::get('/conversations/{conversation}', [WhatsAppInboxApiController::class, 'show'])->name('conversations.show');
-        Route::get('/conversations/{conversation}/messages', [WhatsAppInboxApiController::class, 'messages'])->name('conversations.messages');
-        Route::post('/conversations/{conversation}/messages', [WhatsAppInboxApiController::class, 'reply'])
-            ->middleware('throttle:whatsapp-reply')
-            ->name('conversations.reply');
-        Route::patch('/conversations/{conversation}/mode', [WhatsAppInboxApiController::class, 'updateMode'])->name('conversations.mode');
-        Route::patch('/conversations/{conversation}/status', [WhatsAppInboxApiController::class, 'updateStatus'])->name('conversations.status');
-    });
 });

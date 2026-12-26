@@ -24,7 +24,6 @@ use App\Models\StudySubject;
 use App\Models\StudyTask;
 use App\Models\User;
 use App\Models\UserNotification;
-use App\Models\WhatsappConversation;
 use App\Services\DummyDataService;
 use Database\Seeders\AdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -91,14 +90,13 @@ class DummyDataTest extends TestCase
         $this->assertSame(75, StudyTask::query()->where('is_dummy', true)->count());
         $this->assertSame(50, StudyGoal::query()->where('is_dummy', true)->count());
 
-        // AI, WhatsApp, keamanan, dan log aktivitas.
+        // AI, keamanan, dan log aktivitas.
         $this->assertSame(8, AiSummary::query()->where('is_dummy', true)->count());
         $this->assertSame(6, Conversation::query()->where('is_dummy', true)->count());
         $this->assertSame(6, AiKnowledgeEntry::query()->where('is_dummy', true)->count());
-        $this->assertSame(4, WhatsappConversation::query()->where('is_dummy', true)->count());
         $this->assertSame(8, LoginAttempt::query()->where('is_dummy', true)->where('successful', false)->count());
         $this->assertSame(6, LoginAttempt::query()->where('is_dummy', true)->where('successful', true)->count());
-        $this->assertSame(14, ActivityLog::query()->where('is_dummy', true)->count());
+        $this->assertSame(13, ActivityLog::query()->where('is_dummy', true)->count());
         $this->assertSame(79, UserNotification::query()->where('is_dummy', true)->count());
         $this->assertGreaterThan(0, UserNotification::query()->where('is_dummy', true)->whereNull('read_at')->count());
 
@@ -214,7 +212,6 @@ class DummyDataTest extends TestCase
         $this->assertSame(0, AiSummary::query()->where('is_dummy', true)->count());
         $this->assertSame(0, Conversation::query()->where('is_dummy', true)->count());
         $this->assertSame(0, AiKnowledgeEntry::query()->where('is_dummy', true)->count());
-        $this->assertSame(0, WhatsappConversation::query()->where('is_dummy', true)->count());
         $this->assertSame(0, LoginAttempt::query()->where('is_dummy', true)->count());
         $this->assertSame(0, ActivityLog::query()->where('is_dummy', true)->count());
 
@@ -406,8 +403,6 @@ class DummyDataTest extends TestCase
         $this->actingAs($admin)->get(route('admin.materials.index', ['search' => 'Persamaan Linear']))->assertOk()->assertSee('Panduan Persamaan Linear Satu Variabel');
         $this->actingAs($admin)->get(route('admin.ai-assistant.knowledge.index'))->assertOk()->assertSee('Membuat Jadwal Belajar di Study Planner');
         $this->actingAs($admin)->get(route('admin.ai-assistant.conversations.index'))->assertOk()->assertSee('Cara memahami persamaan linear');
-        $this->actingAs($admin)->get(route('admin.whatsapp.dashboard'))->assertOk();
-        $this->actingAs($admin)->get(route('admin.whatsapp.inbox'))->assertOk();
         $this->actingAs($admin)->get(route('admin.library.subjects.index'))->assertOk();
 
         // Dashboard siswa: halaman utama, materi terbaru dari database, materi terbit terlihat, draf tersembunyi.

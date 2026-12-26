@@ -59,7 +59,7 @@ final class AiResponseParser
             'komplain', 'keluhan', 'refund', 'pengembalian dana',
         ];
 
-        // Sapaan bawaan tombol WhatsApp bukan permintaan bantuan manusia.
+        // Sapaan bawaan admin bukan permintaan bantuan manusia.
         $text = preg_replace('/Admin\s+EduMindAI/iu', '', $text) ?? $text;
 
         foreach ($keywords as $keyword) {

@@ -14,17 +14,12 @@
             <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Riwayat AI Assistant</h2>
             <p class="mt-1 text-sm text-muted">Percakapan Mindy di aplikasi siswa, termasuk yang dialihkan ke admin.</p>
         </div>
-        <a href="{{ route('admin.whatsapp.inbox') }}" class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink">
-            <i data-lucide="headset" class="size-4"></i>
-            Percakapan WhatsApp ({{ $stats['whatsapp_waiting'] }})
-        </a>
     </div>
 
-    <section class="mt-5 grid gap-3 sm:grid-cols-3" aria-label="Ringkasan percakapan">
+    <section class="mt-5 grid gap-3 sm:grid-cols-2" aria-label="Ringkasan percakapan">
         @foreach ([
             ['Total percakapan', $stats['total'], 'messages-square', 'text-brand-200'],
             ['Dialihkan ke admin', $stats['escalated'], 'triangle-alert', 'text-amber-200'],
-            ['Antrean WhatsApp', $stats['whatsapp_waiting'], 'headset', 'text-emerald-200'],
         ] as [$label, $value, $icon, $tone])
             <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">

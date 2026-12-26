@@ -82,10 +82,6 @@ final class AiAssistantSettings
     {
         $number = self::get(self::ADMIN_WHATSAPP);
 
-        if ($number === '') {
-            $number = (string) config('services.whatsapp.cs_number', '');
-        }
-
         $digits = preg_replace('/\D+/', '', $number) ?? '';
 
         if (str_starts_with($digits, '0')) {

@@ -250,8 +250,6 @@
             </main>
         </div>
 
-        <x-app.whatsapp-button />
-
         {{-- Toast --}}
         <div
             x-show="toastVisible"
@@ -262,7 +260,6 @@
             x-transition:leave="transition duration-200 ease-in"
             x-transition:leave-start="translate-y-0 opacity-100"
             x-transition:leave-end="translate-y-4 opacity-0"
-            {{-- Digeser ke atas agar tidak menutupi tombol WhatsApp di pojok kanan bawah. --}}
             class="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center sm:inset-x-auto sm:right-6 sm:justify-end"
         >
             <div

@@ -18,7 +18,7 @@
     <div class="mt-5 flex items-start gap-3 rounded-2xl border border-amber-300/20 bg-amber-400/[0.06] px-4 py-3.5">
         <i data-lucide="shield-check" class="mt-0.5 size-4.5 shrink-0 text-amber-300"></i>
         <p class="text-xs leading-relaxed text-amber-100/80">
-            {{ __('Nilai rahasia seperti APP_KEY, GEMINI_API_KEY, WHATSAPP_TOKEN, GOOGLE_CLIENT_SECRET, dan password database tetap dikelola di file .env server, bukan di halaman ini. Perubahan di sini tidak mengubah konfigurasi environment.') }}
+            {{ __('Nilai rahasia seperti APP_KEY, GEMINI_API_KEY, GOOGLE_CLIENT_SECRET, dan password database tetap dikelola di file .env server, bukan di halaman ini. Perubahan di sini tidak mengubah konfigurasi environment.') }}
         </p>
     </div>
 

@@ -2,7 +2,6 @@ import Alpine from 'alpinejs';
 import { aiAssistant } from './ai-assistant';
 import { activityPlanner } from './activity-planner';
 import { guestAssistant } from './guest-assistant';
-import { whatsappInbox } from './whatsapp-inbox';
 import { initNavigation } from './navigation';
 import { initMaterialTimer, stopMaterialTimer } from './material-timer';
 import { studyPlanner } from './study-planner';
@@ -155,7 +154,6 @@ Alpine.data('aiAssistant', aiAssistant);
 Alpine.data('activityPlanner', activityPlanner);
 Alpine.data('guestAssistant', guestAssistant);
 Alpine.data('studyPlanner', studyPlanner);
-Alpine.data('whatsappInbox', whatsappInbox);
 
 const themeKey = 'edumind-theme';
 const prefersLight = window.matchMedia('(prefers-color-scheme: light)');

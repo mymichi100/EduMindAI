@@ -8,7 +8,6 @@ use App\Models\ActivityLog;
 use App\Models\AiKnowledgeEntry;
 use App\Models\AiKnowledgeSearch;
 use App\Models\Conversation;
-use App\Models\WhatsappConversation;
 use App\Services\GeminiClient;
 use App\Support\AiAssistantSettings;
 use Illuminate\Http\RedirectResponse;
@@ -28,9 +27,6 @@ class AiAssistantSettingsController extends Controller
                 'knowledge_active' => AiKnowledgeEntry::query()->usable()->count(),
                 'searches_30' => AiKnowledgeSearch::query()->where('created_at', '>=', now()->subDays(30))->count(),
                 'escalated_web' => Conversation::query()->whereNotNull('escalated_at')->count(),
-                'waiting_whatsapp' => WhatsappConversation::query()
-                    ->whereIn('status', [WhatsappConversation::STATUS_WAITING, WhatsappConversation::STATUS_BOT])
-                    ->count(),
             ],
         ]);
     }

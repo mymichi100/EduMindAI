@@ -15,18 +15,13 @@
             <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Pengaturan AI Assistant</h2>
             <p class="mt-1 text-sm text-muted">Status AI, kontak admin untuk eskalasi, dan ambang keyakinan jawaban.</p>
         </div>
-        <a href="{{ route('admin.whatsapp.inbox') }}" class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink">
-            <i data-lucide="inbox" class="size-4"></i>
-            Inbox WhatsApp CS
-        </a>
     </div>
 
-    <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Statistik AI">
+    <section class="mt-5 grid gap-3 sm:grid-cols-3" aria-label="Statistik AI">
         @foreach ([
             ['Pengetahuan aktif', $stats['knowledge_active'].' / '.$stats['knowledge_total'], 'database', 'text-brand-200'],
             ['Pencarian 30 hari', $stats['searches_30'], 'search', 'text-sky-200'],
             ['Eskalasi web', $stats['escalated_web'], 'triangle-alert', 'text-amber-200'],
-            ['Antrean WhatsApp', $stats['waiting_whatsapp'], 'headset', 'text-emerald-200'],
         ] as [$label, $value, $icon, $tone])
             <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
@@ -51,7 +46,7 @@
                 <input type="checkbox" name="ai_enabled" value="1" @checked($settings['ai_enabled'] === '1') class="{{ $checkbox }}">
                 <span>
                     <span class="block text-sm font-medium text-ink">AI Assistant aktif</span>
-                    <span class="mt-0.5 block text-[0.7rem] leading-relaxed text-muted/70">Berlaku untuk AI Assistant web, chatbot Login/Register, dan balasan WhatsApp. Bila dimatikan, pesan WhatsApp tetap masuk ke antrean admin.</span>
+                    <span class="mt-0.5 block text-[0.7rem] leading-relaxed text-muted/70">Berlaku untuk AI Assistant web dan chatbot Login/Register.</span>
                 </span>
             </label>
 

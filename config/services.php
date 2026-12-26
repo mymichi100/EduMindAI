@@ -48,48 +48,6 @@ return [
         'cooldown' => (int) env('GEMINI_MODEL_COOLDOWN', 120),
     ],
 
-    /*
-    | WhatsApp Cloud API (Meta). Token hanya dibaca dari .env dan tidak pernah
-    | dikembalikan ke frontend. Bila token belum diisi, pengiriman ditandai gagal
-    | dengan kode "not_configured" (bukan error 500).
-    */
-    'whatsapp' => [
-        'token' => env('WHATSAPP_TOKEN'),
-        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
-        'business_id' => env('WHATSAPP_BUSINESS_ACCOUNT_ID'),
-        'verify_token' => env('WHATSAPP_VERIFY_TOKEN'),
-        'app_secret' => env('WHATSAPP_APP_SECRET'),
-        'graph_version' => env('WHATSAPP_GRAPH_VERSION', 'v26.0'),
-        'base_url' => env('WHATSAPP_BASE_URL', 'https://graph.facebook.com'),
-        'timeout' => (int) env('WHATSAPP_TIMEOUT', 20),
-
-        // Pemeriksaan ringan token ke Graph API sebelum admin membalas.
-        // Bisa dimatikan (mis. di lingkungan test) agar bebas panggilan jaringan.
-        'health_check' => filter_var(env('WHATSAPP_HEALTH_CHECK', true), FILTER_VALIDATE_BOOL),
-
-        // Balasan Gemini untuk WhatsApp dinonaktifkan sementara. Nilai ini
-        // dipertahankan agar integrasi AI lain dan konfigurasi lama tetap aman.
-        'ai_enabled' => filter_var(env('WHATSAPP_AI_ENABLED', false), FILTER_VALIDATE_BOOL),
-        'ai_daily_limit' => (int) env('WHATSAPP_AI_DAILY_LIMIT', 100),
-
-        // Auto-reply sederhana: dikirim satu kali per sesi percakapan.
-        'auto_reply_enabled' => filter_var(env('WHATSAPP_AUTO_REPLY_ENABLED', true), FILTER_VALIDATE_BOOL),
-        'auto_reply_message' => env('WHATSAPP_AUTO_REPLY_MESSAGE', "Terima kasih telah menghubungi Customer Service EduMindAI! 👋\n\nPesan Anda telah berhasil kami terima.\n\nMohon menunggu sebentar. Admin kami akan segera menghubungi Anda untuk membantu menjawab pertanyaan atau kebutuhan Anda.\n\nTerima kasih atas kesabaran dan kepercayaannya kepada EduMindAI. 😊"),
-        'ai_hourly_limit_per_contact' => (int) env('WHATSAPP_AI_HOURLY_LIMIT', 20),
-
-        // Nomor Customer Service publik untuk tombol WhatsApp di halaman
-        // Customer. Berbeda dari phone_number_id (ID Cloud API). Bila kosong,
-        // tombol tidak ditampilkan. Pesan pembuka diisi otomatis di tautan.
-        'cs_number' => env('WHATSAPP_CS_NUMBER'),
-        'cs_message' => env('WHATSAPP_CS_MESSAGE', 'Halo EduMindAI, saya ingin bertanya mengenai layanan EduMindAI.'),
-
-        'max_text_length' => 4096,
-        'handoff_keywords' => [
-            'admin', 'manusia', 'operator', 'customer service', 'cs',
-            'komplain', 'keluhan', 'refund', 'pengembalian dana', 'batal',
-        ],
-    ],
-
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

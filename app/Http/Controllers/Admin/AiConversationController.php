@@ -4,13 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
-use App\Models\WhatsappConversation;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
  * Riwayat percakapan AI Assistant pribadi siswa (tabel conversations/messages).
- * Percakapan WhatsApp CS tetap dikelola pada Inbox WhatsApp.
  */
 class AiConversationController extends Controller
 {
@@ -46,9 +44,6 @@ class AiConversationController extends Controller
             'stats' => [
                 'total' => Conversation::query()->count(),
                 'escalated' => Conversation::query()->whereNotNull('escalated_at')->count(),
-                'whatsapp_waiting' => WhatsappConversation::query()
-                    ->whereIn('status', [WhatsappConversation::STATUS_WAITING, WhatsappConversation::STATUS_BOT])
-                    ->count(),
             ],
         ]);
     }

@@ -35,9 +35,6 @@ use App\Models\StudySubject;
 use App\Models\StudyTask;
 use App\Models\User;
 use App\Models\UserNotification;
-use App\Models\WhatsappContact;
-use App\Models\WhatsappConversation;
-use App\Models\WhatsappMessage;
 use App\Support\DummyDataCatalog;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -69,9 +66,6 @@ class DummyDataService
     {
         return [
             'user_notifications',
-            'whatsapp_messages',
-            'whatsapp_conversations',
-            'whatsapp_contacts',
             'messages',
             'conversations',
             'ai_summaries',
@@ -296,7 +290,6 @@ class DummyDataService
         $counts += $this->createQuizAttempts($now, $students, $admin);
         $counts += $this->createLegacyLearningMaterials($now, $admin, $library['catalog']);
         $counts += $this->createAiContent($now, $students, $superAdmin, $library['published_materials'], $library['catalog']);
-        $counts += $this->createWhatsappData($now, $students, $admin);
         $counts += $this->createSecurityAndActivityLogs($now, $students, $admin, $superAdmin);
         $counts += $this->createNotifications($now, $students, $admin, $superAdmin, $library['published_materials']);
 
@@ -1500,7 +1493,7 @@ class DummyDataService
             $createdAt = $now->copy()->subDays($index * 2 + 1)->setTime(10 + ($index % 6), 25);
 
             AiKnowledgeSearch::query()->create([
-                'channel' => $index % 2 === 0 ? 'web' : 'whatsapp',
+                'channel' => 'web',
                 'query' => $query,
                 'matched_entry_ids' => [$entries[$index % count($entries)]->id],
                 'top_score' => 60 + (($index * 4) % 35),
@@ -1519,156 +1512,6 @@ class DummyDataService
             'pesan_ai' => $messageCount,
             'pengetahuan_ai' => $knowledgeCount,
             'pencarian_ai' => $knowledgeSearchCount,
-        ];
-    }
-
-    /**
-     * @param  EloquentCollection<int, User>  $students
-     * @return array<string, int>
-     */
-    private function createWhatsappData(CarbonInterface $now, EloquentCollection $students, User $admin): array
-    {
-        $contactDefs = [
-            ['wa_id' => '6281200000001', 'profile_name' => 'Siswa Dummy Satu', 'user_index' => 0],
-            ['wa_id' => '6281200000002', 'profile_name' => 'Siswa Dummy Dua', 'user_index' => 1],
-            ['wa_id' => '6281200000003', 'profile_name' => 'Orang Tua Dummy', 'user_index' => null],
-            ['wa_id' => '6281200000004', 'profile_name' => 'Pengguna Dummy Empat', 'user_index' => 2],
-        ];
-        $contacts = [];
-
-        foreach ($contactDefs as $index => $def) {
-            $contacts[] = WhatsappContact::query()->create([
-                'wa_id' => $def['wa_id'],
-                'bsuid' => null,
-                'profile_name' => $def['profile_name'],
-                'user_id' => $def['user_index'] !== null ? $students[$def['user_index']]->id : null,
-                'last_inbound_at' => $now->copy()->subMinutes(15 + $index * 35),
-                'opted_in_at' => $now->copy()->subDays(7),
-                'blocked_at' => null,
-                'created_at' => $now->copy()->subDays(7),
-                'updated_at' => $now->copy()->subMinutes(15 + $index * 35),
-                'is_dummy' => true,
-            ]);
-        }
-
-        $conversationDefs = [
-            [
-                'contact' => $contacts[0],
-                'status' => WhatsappConversation::STATUS_WAITING,
-                'assigned_admin_id' => null,
-                'handoff_at' => $now->copy()->subHours(2),
-                'handoff_reason' => 'Butuh bantuan admin untuk materi.',
-                'last_message_at' => $now->copy()->subMinutes(20),
-                'last_message_preview' => 'Bagaimana cara membuka materi yang belum muncul?',
-                'auto_replied_at' => $now->copy()->subHours(2)->addMinute(),
-                'unread_for_admin' => 2,
-                'messages' => [
-                    ['in', 'contact', 'Halo, saya ingin bertanya tentang materi belajar.', $now->copy()->subHours(3)],
-                    ['out', 'bot', 'Halo! Silakan tulis pertanyaanmu, tim kami akan membantu.', $now->copy()->subHours(3)->addMinute()],
-                    ['in', 'contact', 'Bagaimana cara membuka materi yang belum muncul?', $now->copy()->subMinutes(20)],
-                ],
-            ],
-            [
-                'contact' => $contacts[1],
-                'status' => WhatsappConversation::STATUS_HANDLED,
-                'assigned_admin_id' => $admin->id,
-                'handoff_at' => $now->copy()->subDay(),
-                'handoff_reason' => 'Pertanyaan seputar akun siswa.',
-                'last_message_at' => $now->copy()->subMinutes(30),
-                'last_message_preview' => 'Baik, terima kasih atas bantuannya.',
-                'auto_replied_at' => $now->copy()->subDay()->addMinute(),
-                'unread_for_admin' => 0,
-                'messages' => [
-                    ['in', 'contact', 'Akun saya tidak bisa login, apa yang harus saya lakukan?', $now->copy()->subHours(4)],
-                    ['out', 'admin', 'Silakan coba atur ulang kata sandi melalui menu lupa kata sandi.', $now->copy()->subMinutes(30)],
-                ],
-            ],
-            [
-                'contact' => $contacts[2],
-                'status' => WhatsappConversation::STATUS_CLOSED,
-                'assigned_admin_id' => $admin->id,
-                'handoff_at' => $now->copy()->subDays(3),
-                'handoff_reason' => 'Pertanyaan jadwal belajar.',
-                'last_message_at' => $now->copy()->subDays(2),
-                'last_message_preview' => 'Baik, semuanya sudah jelas. Terima kasih.',
-                'auto_replied_at' => null,
-                'unread_for_admin' => 0,
-                'messages' => [
-                    ['in', 'contact', 'Bagaimana cara mengatur jadwal belajar mingguan?', $now->copy()->subDays(3)->subMinutes(10)],
-                    ['out', 'admin', 'Buka menu Study Planner lalu tambahkan jadwal pada tab jadwal.', $now->copy()->subDays(3)],
-                    ['in', 'contact', 'Baik, semuanya sudah jelas. Terima kasih.', $now->copy()->subDays(2)],
-                ],
-            ],
-            [
-                'contact' => $contacts[3],
-                'status' => WhatsappConversation::STATUS_WAITING,
-                'assigned_admin_id' => null,
-                'handoff_at' => $now->copy()->subMinutes(45),
-                'handoff_reason' => 'Kendala login akun.',
-                'last_message_at' => $now->copy()->subMinutes(10),
-                'last_message_preview' => 'Saya lupa kata sandi akun saya.',
-                'auto_replied_at' => null,
-                'unread_for_admin' => 1,
-                'messages' => [
-                    ['in', 'contact', 'Saya lupa kata sandi akun saya.', $now->copy()->subMinutes(10)],
-                ],
-            ],
-        ];
-
-        $conversationCount = 0;
-        $messageCount = 0;
-        $wamidCounter = 1;
-
-        foreach ($conversationDefs as $def) {
-            $conversation = WhatsappConversation::query()->create([
-                'contact_id' => $def['contact']->id,
-                'status' => $def['status'],
-                'assigned_admin_id' => $def['assigned_admin_id'],
-                'handoff_at' => $def['handoff_at'],
-                'handoff_reason' => $def['handoff_reason'],
-                'last_message_at' => $def['last_message_at'],
-                'window_expires_at' => $now->copy()->addHours(20),
-                'last_message_preview' => $def['last_message_preview'],
-                'auto_replied_at' => $def['auto_replied_at'],
-                'unread_for_admin' => $def['unread_for_admin'],
-                'created_at' => $def['handoff_at'] ?? $now->copy()->subDays(3),
-                'updated_at' => $def['last_message_at'],
-                'is_dummy' => true,
-            ]);
-            $conversationCount++;
-
-            foreach ($def['messages'] as [$direction, $senderType, $body, $timestamp]) {
-                $isInbound = $direction === WhatsappMessage::DIRECTION_IN;
-
-                WhatsappMessage::query()->create([
-                    'conversation_id' => $conversation->id,
-                    'wamid' => 'dummy-wamid-'.$wamidCounter++,
-                    'direction' => $direction,
-                    'sender_type' => $senderType,
-                    'admin_id' => $senderType === WhatsappMessage::SENDER_ADMIN ? $admin->id : null,
-                    'type' => 'text',
-                    'body' => $body,
-                    'payload' => null,
-                    'status' => $isInbound
-                        ? WhatsappMessage::STATUS_RECEIVED
-                        : ($senderType === WhatsappMessage::SENDER_ADMIN ? WhatsappMessage::STATUS_READ : WhatsappMessage::STATUS_DELIVERED),
-                    'error_code' => null,
-                    'ai_tokens' => $senderType === WhatsappMessage::SENDER_BOT ? 64 : null,
-                    'sent_at' => $isInbound ? null : $timestamp,
-                    'delivered_at' => $isInbound ? null : $timestamp->copy()->addSeconds(3),
-                    'read_at' => $senderType === WhatsappMessage::SENDER_ADMIN ? $timestamp->copy()->addSeconds(8) : null,
-                    'created_at' => $timestamp,
-                    'updated_at' => $timestamp,
-                    'is_dummy' => true,
-                ]);
-                $messageCount++;
-            }
-        }
-
-        return [
-            'kontak_whatsapp' => count($contacts),
-            'percakapan_whatsapp' => $conversationCount,
-            'pesan_whatsapp' => $messageCount,
         ];
     }
 
@@ -1741,7 +1584,6 @@ class DummyDataService
             ['user.status', 'Mengubah status '.$students[4]->email.' menjadi nonaktif (data dummy)', $admin, User::class, $students[4]->id, $now->copy()->subDays(2)->setTime(13, 20)],
             ['ai.knowledge.created', 'Menambah pengetahuan AI "Membuat Jadwal Belajar di Study Planner" (data dummy)', $superAdmin, AiKnowledgeEntry::class, null, $now->copy()->subDays(3)->setTime(10, 5)],
             ['ai.settings.updated', 'Memperbarui pengaturan AI Assistant (data dummy)', $superAdmin, null, null, $now->copy()->subDays(4)->setTime(11, 0)],
-            ['whatsapp.replied', 'Membalas percakapan WhatsApp 6281200000002 (data dummy)', $admin, WhatsappConversation::class, null, $now->copy()->subHours(8)],
             ['password.changed', 'Mengganti password akun dummy', $admin, null, null, $now->copy()->subDays(5)->setTime(8, 30)],
             ['login', 'Login ke Admin Panel (data dummy)', $admin, null, null, $now->copy()->subHours(2)],
             ['login', 'Login ke Admin Panel (data dummy)', $superAdmin, null, null, $now->copy()->subHour()],

@@ -46,9 +46,6 @@ return new class extends Migration
         'ai_knowledge_categories',
         'ai_knowledge_entries',
         'ai_knowledge_searches',
-        'whatsapp_contacts',
-        'whatsapp_conversations',
-        'whatsapp_messages',
     ];
 
     public function up(): void

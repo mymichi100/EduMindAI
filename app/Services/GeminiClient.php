@@ -32,7 +32,6 @@ class GeminiClient
 
     /**
      * Pemeriksaan ringan kunci + ketersediaan model tanpa menghasilkan konten.
-     * Dipakai `php artisan whatsapp:diagnose` agar tidak hanya mengecek env.
      *
      * @return array{ok: bool, status: int|null, message: string|null, models: array<int, string>}
      */

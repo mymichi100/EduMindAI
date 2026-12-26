@@ -197,7 +197,6 @@ class SuperAdminSeederTest extends TestCase
         $this->get(route('admin.materials.index'))->assertOk();
         $this->get(route('admin.quizzes.index'))->assertOk();
         $this->get(route('admin.security.index'))->assertOk();
-        $this->get(route('admin.whatsapp.dashboard'))->assertOk();
         $this->get(route('admin.ai-assistant.knowledge.index'))->assertOk();
         $this->get(route('admin.account.edit'))->assertOk();
     }

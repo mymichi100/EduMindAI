@@ -113,13 +113,11 @@ class AdminSystemSettingTest extends TestCase
             'announcement_message' => 'Hanya pengumuman.',
             'support_email' => 'bantuan@edumindai.test',
             'gemini_api_key' => 'fake-gemini-secret',
-            'whatsapp_token' => 'fake-whatsapp-secret',
             'google_client_secret' => 'fake-google-secret',
             'app_key' => 'base64:fake',
         ])->assertRedirect(route('admin.settings.edit'));
 
         $this->assertDatabaseMissing('app_settings', ['key' => 'gemini_api_key']);
-        $this->assertDatabaseMissing('app_settings', ['key' => 'whatsapp_token']);
         $this->assertDatabaseMissing('app_settings', ['key' => 'google_client_secret']);
         $this->assertDatabaseMissing('app_settings', ['key' => 'app_key']);
 
@@ -134,7 +132,6 @@ class AdminSystemSettingTest extends TestCase
         ], $stored);
 
         $this->assertDatabaseMissing('app_settings', ['value' => 'fake-gemini-secret']);
-        $this->assertDatabaseMissing('app_settings', ['value' => 'fake-whatsapp-secret']);
         $this->assertDatabaseMissing('app_settings', ['value' => 'fake-google-secret']);
     }
 
