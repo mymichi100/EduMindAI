@@ -65,11 +65,11 @@
                 </p>
 
                 <a
-                    href="mailto:halo@edumindai.id"
+                    href="mailto:mochfahmi070@gmail.com"
                     class="mt-4 inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-ink outline-none transition hover:border-brand-400/40 hover:bg-brand-500/10 focus-visible:ring-2 focus-visible:ring-brand-400/60"
                 >
                     <i data-lucide="mail" class="size-4 text-brand-300"></i>
-                    halo@edumindai.id
+                    mochfahmi070@gmail.com
                 </a>
 
                 <div class="mt-5 flex flex-wrap items-center gap-3">
