@@ -1,0 +1,27 @@
+# EduMindAI - .htaccess untuk root htdocs InfinityFree.
+# Folder proyek ini diunggah ke htdocs. Document root publik tetap public/.
+
+Options -Indexes
+DirectoryIndex index.php
+
+# Lapisan kedua: tolak file sensitif di root bila mod_rewrite tidak aktif.
+<FilesMatch "^(\.env.*|composer\.(json|lock)|artisan|package(-lock)?\.json|vite\.config\.js|phpunit\.xml|.*\.(md|log|sql|bak|sh))$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Tolak akses ke dotfile (mis. .env, .git) kecuali .well-known untuk SSL.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Tolak file konfigurasi, dokumentasi, dan skrip di root.
+    RewriteRule ^(composer\.(json|lock)|artisan|package(-lock)?\.json|vite\.config\.js|phpunit\.xml|.*\.(md|log|sql|bak|sh))$ - [F,L]
+
+    # URL /storage/... dipetakan ke storage/app/public/... tanpa symlink.
+    # Aturan ini harus sebelum aturan catch-all.
+    RewriteRule ^storage/(.*)$ /storage/app/public/$1 [END]
+
+    # Arahkan semua request lain ke front controller di folder public.
+    RewriteRule (.*) /public/$1 [L]
+</IfModule>

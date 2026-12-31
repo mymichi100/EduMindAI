@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Conversation;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Riwayat percakapan AI Assistant pribadi siswa (tabel conversations/messages).
+ */
+class AiConversationController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $filters = [
+            'search' => trim((string) $request->query('search', '')),
+            'status' => (string) $request->query('status', ''),
+        ];
+
+        $conversations = Conversation::query()
+            ->with('user')
+            ->withCount('messages')
+            ->when($filters['search'] !== '', function ($query) use ($filters): void {
+                $term = '%'.addcslashes(mb_substr($filters['search'], 0, 80), '%_\\').'%';
+
+                $query->where(function ($query) use ($term): void {
+                    $query->whereLike('title', $term)
+                        ->orWhereHas('user', function ($user) use ($term): void {
+                            $user->whereLike('name', $term)->orWhereLike('email', $term);
+                        });
+                });
+            })
+            ->when($filters['status'] === 'eskalasi', fn ($query) => $query->whereNotNull('escalated_at'))
+            ->when($filters['status'] === 'normal', fn ($query) => $query->whereNull('escalated_at'))
+            ->latest('updated_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.ai-assistant.conversations.index', [
+            'conversations' => $conversations,
+            'filters' => $filters,
+            'stats' => [
+                'total' => Conversation::query()->count(),
+                'escalated' => Conversation::query()->whereNotNull('escalated_at')->count(),
+            ],
+        ]);
+    }
+
+    public function show(Conversation $conversation): View
+    {
+        $conversation->load(['user', 'messages' => fn ($query) => $query->orderBy('id')]);
+
+        return view('admin.ai-assistant.conversations.show', [
+            'conversation' => $conversation,
+        ]);
+    }
+}

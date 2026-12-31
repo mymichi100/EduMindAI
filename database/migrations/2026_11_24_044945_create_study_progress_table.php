@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('study_progress', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('study_subject_id')->constrained()->cascadeOnDelete();
+            $table->date('recorded_on');
+            $table->unsignedInteger('minutes_studied')->default(0);
+            $table->unsignedSmallInteger('tasks_completed')->default(0);
+            $table->unsignedSmallInteger('sessions_completed')->default(0);
+            $table->timestamps();
+
+            $table->unique(['user_id', 'study_subject_id', 'recorded_on']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('study_progress');
+    }
+};

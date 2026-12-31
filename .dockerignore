@@ -1,0 +1,47 @@
+# Rahasia: jangan pernah masuk ke image.
+.env
+.env.*
+*.pem
+*.key
+auth.json
+
+# Versi, editor, dan alat lokal.
+.git
+.gitattributes
+.github
+.idea
+.vscode
+.cursor
+.claude
+.freebuff
+.tools
+.tmp-chrome-profile
+.phpunit.cache
+.phpunit.result.cache
+*.log
+*.md
+
+# Dependensi lokal (dipasang ulang di dalam image).
+node_modules
+vendor
+public/hot
+public/storage
+public/build
+public/fonts-manifest.dev.json
+
+# Isi storage yang bersifat sementara atau lokal.
+storage/app/public
+storage/app/private
+storage/app/avatar-previews
+storage/framework/cache
+storage/framework/sessions
+storage/framework/testing
+storage/framework/views
+storage/logs
+storage/pail
+bootstrap/cache
+
+# Tidak dibutuhkan saat runtime produksi.
+tests
+tools
+phpunit.xml
