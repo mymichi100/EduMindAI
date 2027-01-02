@@ -3,21 +3,21 @@
 @section('title', __('Materi Belajar'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
     $hasFilters = $search !== '' || $categorySlug !== '';
 @endphp
 
 @section('content')
-    <header class="border-b border-white/[0.06] pb-6">
-        <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">{{ __('Materi Belajar') }}</h1>
-        <p class="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-muted">
+    <div>
+        <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ __('Materi Belajar') }}</h2>
+        <p class="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
             {{ __('Pilih materi yang ingin dipelajari. Setiap materi berisi penjelasan lengkap, contoh penerapan, dan pendamping belajar AI.') }}
         </p>
-    </header>
+    </div>
 
-    <section class="mt-6 {{ $card }} p-4 sm:p-5" aria-label="{{ __('Pencarian materi') }}">
+    <section class="mt-5 {{ $card }} p-4 sm:p-5" aria-label="{{ __('Pencarian materi') }}">
         <form method="GET" action="{{ route('library.index') }}" class="flex flex-col gap-3 sm:flex-row">
             @if ($categorySlug !== '')
                 <input type="hidden" name="kategori" value="{{ $categorySlug }}">
@@ -44,25 +44,23 @@
 
         <div class="mt-4 flex flex-wrap gap-2" role="navigation" aria-label="{{ __('Kategori materi') }}">
             <a href="{{ route('library.index', array_filter(['q' => $search])) }}"
-                @if ($categorySlug === '') aria-current="true" @endif
-                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 {{ $categorySlug === '' ? 'border-brand-400/40 bg-brand-500/12 text-brand-100' : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink' }}">
+                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition {{ $categorySlug === '' ? 'border-brand-400/50 bg-brand-500/15 text-brand-100' : 'border-white/10 bg-white/5 text-muted hover:border-white/20 hover:text-ink' }}">
                 Semua
             </a>
             @foreach ($categories as $item)
                 <a href="{{ route('library.index', array_filter(['q' => $search, 'kategori' => $item['model']->slug])) }}"
-                    @if ($categorySlug === $item['model']->slug) aria-current="true" @endif
-                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 {{ $categorySlug === $item['model']->slug ? 'border-brand-400/40 bg-brand-500/12 text-brand-100' : 'border-white/10 bg-white/[0.03] text-muted hover:border-white/20 hover:text-ink' }}">
+                    class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition {{ $categorySlug === $item['model']->slug ? 'border-brand-400/50 bg-brand-500/15 text-brand-100' : 'border-white/10 bg-white/5 text-muted hover:border-white/20 hover:text-ink' }}">
                     {{ $item['model']->name }}
-                    <span class="text-[0.7rem] text-muted/70 tabular-nums">{{ $item['total'] }}</span>
+                    <span class="text-[0.65rem] text-muted/70">{{ $item['total'] }}</span>
                 </a>
             @endforeach
         </div>
     </section>
 
     @if ($search !== '')
-        <div class="mt-8" role="status">
-            <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Hasil pencarian') }}</h2>
-            <p class="mt-1 text-sm text-muted">&ldquo;{{ $search }}&rdquo; &middot; {{ $materials->total() }} materi cocok</p>
+        <div class="mt-6">
+            <h3 class="text-base font-semibold tracking-tight text-ink">{{ __('Hasil pencarian') }}</h3>
+            <p class="mt-1 text-sm text-muted">"{{ $search }}" &middot; {{ $materials->total() }} materi cocok</p>
         </div>
     @endif
 
@@ -71,16 +69,16 @@
             <x-app.empty-state icon="book-open" title="{{ $search !== '' ? __('Materi tidak ditemukan') : __('Belum ada materi yang dipublikasikan') }}" description="{{ $search !== '' ? __('Coba gunakan kata kunci lain atau pilih kategori yang tersedia.') : __('Materi akan tampil di sini setelah ditambahkan dan dipublikasikan oleh admin.') }}" />
         </div>
     @else
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($materials as $material)
-                <article class="{{ $card }} flex flex-col p-5 transition duration-200 hover:border-white/20">
+                <article class="{{ $card }} flex flex-col p-5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-brand-200">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-brand-200">
                             <i data-lucide="book-open" class="size-3"></i>
                             {{ $material->chapter?->subject?->name }}
                         </span>
                         @if (in_array($material->id, $completedIds, true))
-                            <span class="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
+                            <span class="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
                                 <i data-lucide="circle-check" class="size-3"></i>
                                 Selesai
                             </span>
@@ -95,7 +93,7 @@
                         {{ \Illuminate\Support\Str::limit($material->description ?: ($material->summaryText() ?: $material->introduction()), 160) }}
                     </p>
 
-                    <a href="{{ route('library.material', $material) }}" class="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
+                    <a href="{{ route('library.material', $material) }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100">
                         {{ __('Pelajari') }}
                         <i data-lucide="arrow-right" class="size-4"></i>
                     </a>
@@ -103,7 +101,7 @@
             @endforeach
         </div>
 
-        <div class="mt-8">
+        <div class="mt-6">
             {{ $materials->links() }}
         </div>
     @endif

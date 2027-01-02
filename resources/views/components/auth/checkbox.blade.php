@@ -16,7 +16,7 @@
             {{ $attributes->merge(['class' => 'peer sr-only']) }}
         >
 
-        <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border bg-night-950/60 transition duration-200 group-hover:border-white/30 peer-checked:border-brand-400 peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/60 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-night-900 peer-checked:[&>svg]:opacity-100 {{ $hasError ? 'border-rose-400/70' : 'border-white/15' }}">
+        <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border bg-night-950/60 transition duration-200 group-hover:border-white/30 peer-checked:border-brand-400 peer-checked:bg-linear-to-br peer-checked:from-brand-500 peer-checked:to-brand-700 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/60 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-night-900 peer-checked:[&>svg]:opacity-100 {{ $hasError ? 'border-rose-400/70' : 'border-white/15' }}">
             <svg class="size-3.5 text-white opacity-0 transition duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m5 12 5 5L20 7" />
             </svg>

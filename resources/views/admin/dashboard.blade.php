@@ -3,7 +3,7 @@
 @section('title', __('Dashboard'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
     $date = fn ($value) => $value?->copy()->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? '—';
     $initial = fn ($name) => mb_strtoupper(mb_substr((string) $name, 0, 1));
 @endphp
@@ -14,7 +14,7 @@
             <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ __('Ringkasan Platform') }}</h2>
             <p class="mt-1 text-sm text-muted">{{ __('Semua angka diambil langsung dari database EduMindAI.') }}</p>
         </div>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
             <span class="size-1.5 rounded-full bg-emerald-400"></span>
             Diperbarui {{ $date($lastUpdated) }}
         </span>
@@ -38,7 +38,7 @@
                     </h2>
                     <p class="mt-1 text-xs text-muted">{{ __('Total pengguna terdaftar kumulatif, 14 hari terakhir.') }}</p>
                 </div>
-                <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
+                <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
                     {{ $stats['users'] }} akun
                 </span>
             </div>
@@ -57,7 +57,7 @@
                     </h2>
                     <p class="mt-1 text-xs text-muted">{{ __('Kuis selesai dan sesi belajar, 7 hari terakhir.') }}</p>
                 </div>
-                <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
+                <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
                     {{ __('Waktu Nyata') }}
                 </span>
             </div>
@@ -85,7 +85,7 @@
                 <div class="mt-4 w-full max-w-full overflow-x-auto">
                     <table class="w-full min-w-[34rem] text-left text-sm">
                         <thead>
-                            <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                            <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                                 <th class="pb-2.5 pr-3 font-semibold">{{ __('Pengguna') }}</th>
                                 <th class="px-3 pb-2.5 font-semibold">{{ __('Role') }}</th>
                                 <th class="px-3 pb-2.5 font-semibold">{{ __('Status') }}</th>
@@ -97,7 +97,7 @@
                                 <tr class="transition hover:bg-white/[0.03]">
                                     <td class="py-3 pr-3">
                                         <a href="{{ route('admin.users.show', $user) }}" class="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
-                                            <span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-brand-600 text-xs font-semibold text-white ring-1 ring-white/20">
+                                            <span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-xs font-semibold text-white ring-1 ring-white/20">
                                                 {{ $initial($user->name) }}
                                                 @if ($user->avatar_path)
                                                     <img src="{{ $user->avatarUrl() }}" alt="" class="size-full object-cover" loading="lazy" decoding="async" onerror="this.remove()">
@@ -110,7 +110,7 @@
                                         </a>
                                     </td>
                                     <td class="px-3 py-3">
-                                        <span class="inline-flex rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] {{ $user->isAdmin() ? 'border-brand-400/25 bg-brand-500/10 text-brand-200' : 'border-white/10 bg-white/5 text-muted' }}">
+                                        <span class="inline-flex rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] {{ $user->isAdmin() ? 'border-brand-400/25 bg-brand-500/10 text-brand-200' : 'border-white/10 bg-white/5 text-muted' }}">
                                             {{ $user->roleLabel() }}
                                         </span>
                                     </td>
@@ -150,7 +150,7 @@
                                     <span class="font-medium">{{ $activity->actionLabel() }}</span>
                                     <span class="text-muted">— {{ $activity->description }}</span>
                                 </p>
-                                <p class="mt-0.5 text-[0.7rem] text-muted/60">
+                                <p class="mt-0.5 text-[0.65rem] text-muted/60">
                                     {{ $activity->user?->name ?? 'Sistem' }} &middot; {{ $activity->created_at?->locale(app()->getLocale())->diffForHumans() }}
                                 </p>
                             </div>

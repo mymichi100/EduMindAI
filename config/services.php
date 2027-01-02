@@ -43,10 +43,7 @@ return [
         // dan tetap memakai kunci serta base URL yang sama.
         'guest_model' => env('GEMINI_GUEST_MODEL', 'gemini-3.5-flash-lite'),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com'),
-        // Batas eksekusi PHP di InfinityFree 60 detik. Satu request dapat mencoba
-        // model utama lalu model cadangan (2 x timeout). 25 detik x 2 = 50 detik,
-        // masih menyisakan waktu untuk boot, database, dan render.
-        'timeout' => (int) env('GEMINI_TIMEOUT', 25),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 45),
         // Lama model sibuk dilewati sebelum dicoba lagi (detik).
         'cooldown' => (int) env('GEMINI_MODEL_COOLDOWN', 120),
     ],

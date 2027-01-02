@@ -3,9 +3,9 @@
 @section('title', 'Latihan: '.$chapter->title)
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-wait disabled:opacity-70';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-wait disabled:opacity-70';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
 @endphp
 
 @section('content')
@@ -17,10 +17,10 @@
         <span class="truncate text-brand-200">Latihan {{ $chapter->title }}</span>
     </nav>
 
-    <header class="relative mt-3 overflow-hidden rounded-3xl border border-white/10 bg-night-800/80 p-5 shadow-panel backdrop-blur-xl sm:p-7">
+    <header class="relative mt-3 overflow-hidden rounded-3xl border border-white/10 bg-night-800/60 p-5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-7">
         <div class="relative flex flex-wrap items-start justify-between gap-4">
             <div class="min-w-0">
-                <p class="text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-brand-200/80">{{ $subject->name }} · Latihan bab</p>
+                <p class="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-brand-200/80">{{ $subject->name }} · Latihan bab</p>
                 <h1 class="mt-1 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">{{ $chapter->title }}</h1>
                 <p class="mt-2 max-w-2xl text-sm leading-relaxed text-brand-100/75">
                     Kerjakan {{ $questions->count() }} soal berikut. Urutan soal diacak. Jawaban dinilai setelah kamu menekan tombol kumpulkan, lalu pembahasan setiap soal akan ditampilkan.
@@ -45,7 +45,7 @@
                 <div class="flex items-start gap-3">
                     <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-brand-400/20 bg-brand-500/10 text-xs font-semibold text-brand-200">{{ $index + 1 }}</span>
                     <div class="min-w-0 flex-1">
-                        <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted">
+                        <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted">
                             {{ $questionTypes[$question->type] ?? $question->type }}
                         </span>
                         <h2 id="soal-{{ $question->id }}" class="mt-2 whitespace-pre-line text-sm font-medium leading-relaxed text-ink">{{ $question->question }}</h2>
@@ -71,7 +71,7 @@
                             @else
                                 <label for="jawaban-{{ $question->id }}" class="sr-only">Jawaban uraian</label>
                                 <textarea id="jawaban-{{ $question->id }}" name="{{ $fieldName }}" rows="4" placeholder="{{ __('Tulis jawabanmu lengkap dengan langkah atau alasan...') }}" class="{{ $input }}">{{ $selected }}</textarea>
-                                <p class="text-[0.7rem] leading-relaxed text-muted/70">Jawaban terbuka: tulis jawabanmu sendiri. Setelah dikumpulkan, bandingkan dengan contoh jawaban dan pembahasan.</p>
+                                <p class="text-[0.68rem] leading-relaxed text-muted/70">Jawaban terbuka: tulis jawabanmu sendiri. Setelah dikumpulkan, bandingkan dengan contoh jawaban dan pembahasan.</p>
                             @endif
                         </div>
                     </div>

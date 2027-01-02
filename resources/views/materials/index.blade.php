@@ -3,10 +3,10 @@
 @section('title', __('Materi Belajar AI'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
     $activeFilters = array_filter($filters);
     $tabQuery = array_filter($filters, fn ($value) => $value !== null && $value !== '' && $value !== 'semua');
     unset($tabQuery['tab']);
@@ -40,12 +40,12 @@
             ['Sedang dipelajari', $stats['inProgress'], 'clock', 'text-amber-200'],
             ['Selesai dipelajari', $stats['completed'], 'circle-check', 'text-emerald-200'],
         ] as [$label, $value, $icon, $tone])
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/80 px-4 py-3.5">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                     <i data-lucide="{{ $icon }}" class="size-4"></i>
                 </span>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted/70">{{ $label }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
                     <p class="text-lg font-semibold text-ink">{{ number_format($value, 0, ',', '.') }}</p>
                 </div>
             </div>
@@ -53,14 +53,14 @@
     </section>
 
     @if ($continueLearning)
-        <section class="mt-5 overflow-hidden rounded-2xl border border-brand-400/25 bg-brand-500/[0.08] p-5" aria-label="{{ __('Lanjutkan belajar') }}">
+        <section class="mt-5 overflow-hidden rounded-2xl border border-brand-400/25 bg-linear-to-r from-brand-500/15 via-brand-500/5 to-transparent p-5 backdrop-blur-xl" aria-label="{{ __('Lanjutkan belajar') }}">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex min-w-0 items-start gap-3">
                     <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-brand-400/30 bg-brand-500/15 text-brand-200">
                         <i data-lucide="play" class="size-5"></i>
                     </span>
                     <div class="min-w-0">
-                        <p class="text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-brand-200/80">{{ __('Lanjutkan belajar') }}</p>
+                        <p class="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-brand-200/80">{{ __('Lanjutkan belajar') }}</p>
                         <p class="truncate text-sm font-semibold text-ink">{{ $continueLearning['document']->title }}</p>
                         <p class="mt-0.5 text-xs text-muted">
                             {{ $continueLearning['document']->category }} · {{ $continueLearning['document']->gradeLabel() }}
@@ -142,7 +142,7 @@
                 >
                     {{ $label }}
                     @if ($value === 'favorit')
-                        <span class="rounded-full bg-white/10 px-1.5 text-[0.7rem]">{{ $stats['favorites'] }}</span>
+                        <span class="rounded-full bg-white/10 px-1.5 text-[0.6rem]">{{ $stats['favorites'] }}</span>
                     @endif
                 </a>
             @endforeach
@@ -168,7 +168,7 @@
                             <i data-lucide="{{ $item['model']->icon }}" class="size-3.5"></i>
                         </span>
                         {{ $item['model']->name }}
-                        <span class="rounded-full bg-white/10 px-1.5 py-0.5 text-[0.7rem] text-muted/80">{{ $item['total'] }}</span>
+                        <span class="rounded-full bg-white/10 px-1.5 py-0.5 text-[0.6rem] text-muted/80">{{ $item['total'] }}</span>
                     </a>
                 @endforeach
             </div>
@@ -181,7 +181,7 @@
                 <h2 id="materi-pilihan" class="text-lg font-semibold tracking-tight text-ink">{{ __('Materi pilihan') }}</h2>
                 <p class="mt-1 text-sm text-muted">{{ __('Materi resmi yang sudah disusun untuk menemanimu belajar.') }}</p>
             </div>
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted/70">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
                 {{ $official->total() }} materi
             </span>
         </div>

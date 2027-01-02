@@ -24,7 +24,7 @@
             x-show="open"
             x-cloak
             x-transition.opacity
-            class="fixed inset-0 z-[70] flex items-end justify-center overflow-y-auto bg-night-950/80 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:items-center"
+            class="fixed inset-0 z-[70] flex items-end justify-center bg-night-950/80 p-4 backdrop-blur-sm sm:items-center"
             role="dialog"
             aria-modal="true"
             aria-label="{{ $title }}"
@@ -37,7 +37,7 @@
                 x-transition:enter-start="translate-y-3 opacity-0 sm:scale-95"
                 x-transition:enter-end="translate-y-0 opacity-100 sm:scale-100"
                 x-on:keydown.escape.window="open = false"
-                class="relative max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-night-800 p-5 shadow-overlay sm:p-6"
+                class="relative w-full max-w-md rounded-2xl border border-white/10 bg-night-800 p-5 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)] sm:p-6"
             >
                 <div class="flex items-start gap-3">
                     <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-rose-400/20 bg-rose-400/10 text-rose-300">
@@ -50,14 +50,14 @@
                 </div>
 
                 <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                    <button type="button" x-on:click="open = false" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:w-auto">
+                    <button type="button" x-on:click="open = false" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
                         {{ __('Batal') }}
                     </button>
 
-                    <form method="POST" action="{{ $action }}" class="w-full sm:w-auto">
+                    <form method="POST" action="{{ $action }}">
                         @csrf
                         @method($method)
-                        <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 sm:w-auto">
+                        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-rose-500 to-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-rose-900/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 sm:w-auto">
                             <i data-lucide="{{ $icon }}" class="size-4"></i>
                             {{ $label }}
                         </button>

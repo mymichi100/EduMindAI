@@ -22,9 +22,7 @@ class GuestAssistantService
      * Chatbot publik harus cepat; model ringan dipakai agar tidak menunggu
      * model utama yang sedang sibuk.
      */
-    // Batas eksekusi PHP di InfinityFree 60 detik. Request chatbot publik bisa
-    // mencoba dua kali (2 x 25 = 50 detik) saat Gemini membalas 429/5xx.
-    private const GUEST_TIMEOUT_SECONDS = 25;
+    private const GUEST_TIMEOUT_SECONDS = 30;
 
     /**
      * Gemini kadang membalas 503 "high demand" hanya sesaat. Satu percobaan

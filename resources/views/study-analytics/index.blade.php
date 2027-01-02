@@ -71,7 +71,7 @@
         x-on:page-loading.window="loading = true"
     >
         <div x-show="loading" x-cloak aria-hidden="true" class="fixed inset-x-0 top-0 z-[70] h-0.5 overflow-hidden bg-brand-500/20">
-            <div class="h-full w-full animate-pulse bg-brand-500/70"></div>
+            <div class="h-full w-full animate-pulse bg-linear-to-r from-brand-400 via-brand-300 to-brand-400"></div>
         </div>
 
         <nav aria-label="{{ __('Breadcrumb') }}" class="flex items-center gap-1.5 text-xs text-muted/70">
@@ -91,20 +91,20 @@
                     {{ $windowLabel }} · {{ $rangeDescription }}
                 </p>
                 @if ($demoMode ?? false)
-                    <p class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand-400/25 bg-brand-500/10 px-3 py-1 text-[0.7rem] font-medium text-brand-200">
+                    <p class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand-400/25 bg-brand-500/10 px-3 py-1 text-[0.68rem] font-medium text-brand-200">
                         <i data-lucide="sparkles" class="size-3.5"></i>
                         {{ __('Mode demo Super Admin: data contoh tidak disimpan ke database.') }}
                     </p>
                 @endif
             </div>
 
-            <nav aria-label="{{ __('Filter waktu statistik') }}" class="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border border-white/10 bg-night-800/80 p-1">
+            <nav aria-label="{{ __('Filter waktu statistik') }}" class="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border border-white/10 bg-night-800/60 p-1 backdrop-blur-xl">
                 @foreach ($rangeNavigations as $navigation)
                     <a
                         href="{{ route('study-analytics', ['range' => $navigation['value']]) }}"
                         x-on:click="$dispatch('page-loading')"
                         @if ($navigation['active']) aria-current="true" @endif
-                        class="rounded-xl px-3.5 py-2 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:text-[0.8rem] {{ $navigation['active'] ? 'bg-brand-500/15 text-ink ring-1 ring-inset ring-brand-400/25' : 'text-muted hover:bg-white/5 hover:text-ink' }}"
+                        class="rounded-xl px-3.5 py-2 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:text-[0.8rem] {{ $navigation['active'] ? 'bg-linear-to-r from-brand-500/25 via-brand-500/15 to-brand-500/5 text-ink ring-1 ring-brand-400/25' : 'text-muted hover:bg-white/5 hover:text-ink' }}"
                     >
                         {{ $navigation['label'] }}
                     </a>
@@ -142,7 +142,7 @@
 
         {{-- Grafik utama --}}
         <section aria-labelledby="grafik-statistik" class="mt-6">
-            <div class="rounded-3xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6">
+            <div class="rounded-3xl border border-white/10 bg-night-800/50 p-5 shadow-[0_25px_70px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="flex items-start gap-3">
                         <span class="grid size-11 shrink-0 place-items-center rounded-xl border border-brand-400/20 bg-brand-500/10 text-brand-200">
@@ -154,7 +154,7 @@
                         </div>
                     </div>
 
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">
                         <i data-lucide="filter" class="size-3.5"></i>
                         {{ count($indicators) }} indikator
                     </span>
@@ -210,7 +210,7 @@
                             <dl class="mt-5 grid gap-3 border-t border-white/5 pt-4 sm:grid-cols-2">
                                 @foreach ($indicator['stats'] as $stat)
                                     <div class="flex items-baseline justify-between gap-3">
-                                        <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">{{ $stat['label'] }}</dt>
+                                        <dt class="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted/60">{{ $stat['label'] }}</dt>
                                         <dd class="text-sm font-semibold text-ink tabular-nums">{{ $stat['value'] }}</dd>
                                     </div>
                                 @endforeach
@@ -246,7 +246,7 @@
         @endif
 
         {{-- Progres Materi Belajar --}}
-        <section class="mt-6 rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel" aria-labelledby="progres-materi">
+        <section class="mt-6 rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl" aria-labelledby="progres-materi">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 id="progres-materi" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
@@ -273,7 +273,7 @@
                             <i data-lucide="{{ $icon }}" class="size-4"></i>
                         </span>
                         <div class="min-w-0">
-                            <p class="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted/60">{{ $label }}</p>
+                            <p class="text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted/60">{{ $label }}</p>
                             <p class="text-base font-semibold text-ink">{{ number_format($value, 0, ',', '.') }}</p>
                         </div>
                     </div>
@@ -291,7 +291,7 @@
                     </div>
                 </div>
 
-                <div class="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-night-800/80 shadow-panel">
+                <div class="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl">
                     <ul class="divide-y divide-white/5">
                         @foreach ($recentActivities as $activity)
                             <li>
@@ -307,7 +307,7 @@
                                         <span class="block text-sm font-medium text-ink">{{ $activity['title'] }}</span>
                                         <span class="mt-0.5 block truncate text-xs text-muted">{{ $activity['description'] }}</span>
                                     </span>
-                                    <span class="shrink-0 text-[0.7rem] text-muted/60">{{ $activity['at']->locale(app()->getLocale())->diffForHumans() }}</span>
+                                    <span class="shrink-0 text-[0.68rem] text-muted/60">{{ $activity['at']->locale(app()->getLocale())->diffForHumans() }}</span>
                                 @if ($activity['url'])
                                     </a>
                                 @else

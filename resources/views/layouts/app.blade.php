@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B1120">
     <meta name="description" content="Dashboard belajar {{ config('app.name') }}.">
@@ -38,7 +38,10 @@
         x-on:keydown.escape.window="sidebarOpen = false; profileOpen = false; notificationsOpen = false"
         class="relative min-h-screen"
     >
-        <a href="#main-content" class="skip-link">{{ __('Lewati ke konten utama') }}</a>
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+            <div class="absolute -top-40 right-[-10%] size-[34rem] rounded-full glow-brand-700"></div>
+            <div class="absolute bottom-[-20%] left-[-10%] size-[28rem] rounded-full glow-brand-500"></div>
+        </div>
 
         {{-- Mobile drawer backdrop --}}
         <div
@@ -53,22 +56,22 @@
         <x-app.sidebar />
 
         <div class="relative lg:pl-72">
-            <header id="app-topbar" class="sticky top-0 z-30 flex h-topbar items-center border-b border-white/[0.06] bg-night-950/90 backdrop-blur-xl">
+            <header id="app-topbar" class="sticky top-0 z-30 flex h-topbar items-center border-b border-white/5 bg-night-950/80 backdrop-blur-xl">
                 <div class="flex h-full w-full flex-wrap items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
                     <button
                         type="button"
                         x-on:click="sidebarOpen = true"
                         aria-label="{{ __('Buka menu navigasi') }}"
-                        class="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:hidden"
+                        class="grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:hidden"
                     >
                         <i data-lucide="menu" class="size-5"></i>
                     </button>
 
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-[0.7rem] font-medium text-muted/80">
+                        <p class="text-[0.62rem] font-medium uppercase tracking-[0.08em] text-muted/70 sm:text-[0.7rem] sm:tracking-[0.16em]">
                             {{ __('Selamat Datang Kembali!') }}
                         </p>
-                        <p class="truncate text-[0.95rem] font-semibold tracking-tight text-ink sm:text-base">
+                        <p class="truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
                             {{ auth()->user()->name }}
                         </p>
                     </div>
@@ -82,11 +85,11 @@
                                 aria-haspopup="menu"
                                 aria-controls="notification-menu"
                                 aria-label="{{ __('Notifikasi') }}"
-                                class="relative grid size-11 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                                class="relative grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                             >
                                 <i data-lucide="bell" class="size-4.5"></i>
                                 @if ($unreadNotificationsCount > 0)
-                                    <span class="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-500 px-1 text-[0.7rem] font-bold leading-none text-white ring-2 ring-night-950">
+                                    <span class="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-500 px-1 text-[0.62rem] font-bold leading-none text-white ring-2 ring-night-950">
                                         {{ $unreadNotificationsCount > 9 ? '9+' : $unreadNotificationsCount }}
                                     </span>
                                 @endif
@@ -98,39 +101,37 @@
                                 x-transition.origin.top.right
                                 id="notification-menu"
                                 role="menu"
-                                aria-label="{{ __('Notifikasi') }}"
-                                data-notification-panel
-                                class="fixed right-3 top-[calc(var(--spacing-topbar)+0.5rem)] z-40 flex max-h-[calc(100dvh-var(--spacing-topbar)-0.75rem-env(safe-area-inset-bottom))] w-[22rem] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-night-800/95 pb-[env(safe-area-inset-bottom)] shadow-panel backdrop-blur-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-[min(32rem,calc(100dvh-var(--spacing-topbar)-1rem))] sm:max-w-[calc(100vw-2rem)] sm:pb-0"
+                                class="absolute right-0 top-full z-40 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-white/10 bg-night-800/95 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl"
                             >
-                                <div class="flex shrink-0 items-center justify-between gap-2 border-b border-white/5 px-4 py-3">
-                                    <p class="min-w-0 text-sm font-semibold text-ink">{{ __('Notifikasi') }}</p>
+                                <div class="flex items-center justify-between gap-2 border-b border-white/5 px-4 py-3">
+                                    <p class="text-sm font-semibold text-ink">{{ __('Notifikasi') }}</p>
                                     @if ($unreadNotificationsCount > 0)
-                                        <span class="shrink-0 whitespace-nowrap rounded-full bg-brand-500/15 px-2 py-0.5 text-xs font-medium text-brand-200">
+                                        <span class="rounded-full bg-brand-500/15 px-2 py-0.5 text-[0.65rem] font-medium text-brand-200">
                                             {{ $unreadNotificationsCount }} {{ __('belum dibaca') }}
                                         </span>
                                     @endif
                                 </div>
 
-                                <div class="notification-scroll min-h-0 flex-1 overflow-y-auto">
+                                <div class="max-h-96 overflow-y-auto">
                                     @forelse ($navbarNotifications as $notification)
                                         <a
                                             href="{{ route('notifications.open', $notification) }}"
                                             data-turbo-prefetch="false"
                                             role="menuitem"
-                                            class="flex gap-3 border-b border-white/5 px-3.5 py-3 transition hover:bg-white/5 focus:outline-none focus-visible:bg-white/5 sm:px-4 {{ $notification->isUnread() ? 'bg-brand-500/[0.07]' : '' }}"
+                                            class="flex gap-3 border-b border-white/5 px-4 py-3 transition hover:bg-white/5 focus:outline-none focus-visible:bg-white/5 {{ $notification->isUnread() ? 'bg-brand-500/[0.07]' : '' }}"
                                         >
                                             <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-brand-200">
                                                 <i data-lucide="{{ $notification->icon() }}" class="size-4"></i>
                                             </span>
                                             <span class="min-w-0 flex-1">
                                                 <span class="flex items-start justify-between gap-2">
-                                                    <span class="min-w-0 break-words text-sm font-medium leading-snug text-ink">{{ $notification->title }}</span>
+                                                    <span class="text-sm font-medium leading-snug text-ink">{{ $notification->title }}</span>
                                                     @if ($notification->isUnread())
                                                         <span class="mt-1.5 size-2 shrink-0 rounded-full bg-brand-400" aria-label="{{ __('Belum dibaca') }}"></span>
                                                     @endif
                                                 </span>
-                                                <span class="mt-0.5 block break-words text-xs leading-relaxed text-muted">{{ $notification->message }}</span>
-                                                <span class="mt-1.5 block text-xs leading-snug text-muted/80">{{ $notification->created_at?->locale(app()->getLocale())->diffForHumans() }}</span>
+                                                <span class="mt-0.5 block text-xs leading-relaxed text-muted">{{ $notification->message }}</span>
+                                                <span class="mt-1.5 block text-[0.68rem] text-muted/60">{{ $notification->created_at?->locale(app()->getLocale())->diffForHumans() }}</span>
                                             </span>
                                         </a>
                                     @empty
@@ -145,7 +146,7 @@
                                 </div>
 
                                 @if ($unreadNotificationsCount > 0)
-                                    <form method="POST" action="{{ route('notifications.read-all') }}" class="shrink-0 p-2">
+                                    <form method="POST" action="{{ route('notifications.read-all') }}" class="p-2">
                                         @csrf
                                         <button
                                             type="submit"
@@ -165,9 +166,9 @@
                                 x-on:click="profileOpen = ! profileOpen"
                                 x-bind:aria-expanded="profileOpen ? 'true' : 'false'"
                                 aria-haspopup="menu"
-                                class="flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1 pr-2.5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                                class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1 pr-2.5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                             >
-                                <span class="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-brand-600 text-sm font-semibold text-white ring-1 ring-white/20">
+                                <span class="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-sm font-semibold text-white ring-1 ring-white/20">
                                     {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                                     @if (auth()->user()->avatar_path)
                                         <img src="{{ auth()->user()->avatarUrl() }}" alt="Foto profil {{ auth()->user()->name }}" class="absolute inset-0 size-full object-cover" onerror="this.remove()">
@@ -182,7 +183,7 @@
                                 x-cloak
                                 x-transition.origin.top.right
                                 role="menu"
-                                class="absolute right-0 top-full z-40 mt-2 max-h-[calc(100dvh-var(--spacing-topbar)-1rem)] w-60 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-night-800/95 p-1.5 shadow-panel backdrop-blur-xl"
+                                class="absolute right-0 top-full z-40 mt-2 w-60 overflow-hidden rounded-2xl border border-white/10 bg-night-800/95 p-1.5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl"
                             >
                                 <div class="border-b border-white/5 px-3 py-2.5">
                                     <p class="truncate text-sm font-medium text-ink">{{ auth()->user()->name }}</p>
@@ -192,7 +193,7 @@
                                 <a
                                     href="{{ route('profile') }}"
                                     role="menuitem"
-                                    class="mt-1 flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:bg-white/5 focus-visible:text-ink"
+                                    class="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:bg-white/5 focus-visible:text-ink"
                                 >
                                     <i data-lucide="user-round" class="size-4"></i>
                                     {{ __('Profil Saya') }}
@@ -201,7 +202,7 @@
                                 <a
                                     href="{{ route('settings') }}"
                                     role="menuitem"
-                                    class="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:bg-white/5 focus-visible:text-ink"
+                                    class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:bg-white/5 focus-visible:text-ink"
                                 >
                                     <i data-lucide="settings" class="size-4"></i>
                                     {{ __('Pengaturan') }}
@@ -212,7 +213,7 @@
                                     <button
                                         type="submit"
                                         role="menuitem"
-                                        class="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-rose-300 transition hover:bg-rose-400/10 focus:outline-none focus-visible:bg-rose-400/10"
+                                        class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-rose-300 transition hover:bg-rose-400/10 focus:outline-none focus-visible:bg-rose-400/10"
                                     >
                                         <i data-lucide="log-out" class="size-4"></i>
                                         {{ __('Keluar') }}
@@ -224,7 +225,7 @@
                 </div>
             </header>
 
-            <main id="main-content" tabindex="-1" class="relative px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+            <main class="relative px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
                 <div class="mx-auto w-full max-w-[85rem]">
                     <x-auth.alert />
 
@@ -259,15 +260,15 @@
             x-transition:leave="transition duration-200 ease-in"
             x-transition:leave-start="translate-y-0 opacity-100"
             x-transition:leave-end="translate-y-4 opacity-0"
-            class="pointer-events-none fixed inset-x-4 bottom-[max(6rem,calc(5rem+env(safe-area-inset-bottom)))] z-50 flex justify-center sm:inset-x-auto sm:bottom-6 sm:right-6 sm:justify-end"
+            class="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center sm:inset-x-auto sm:right-6 sm:justify-end"
         >
             <div
                 role="status"
                 aria-live="polite"
-                class="pointer-events-auto flex max-w-full min-w-0 items-center gap-2.5 rounded-xl border border-white/10 bg-night-800/95 px-4 py-3 text-sm text-ink shadow-overlay backdrop-blur-xl"
+                class="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-brand-400/25 bg-night-800/95 px-4 py-3 text-sm text-brand-100 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
             >
                 <i data-lucide="sparkles" class="size-4 shrink-0 text-brand-300"></i>
-                <span class="min-w-0 break-words" x-text="toastMessage">{{ __('Fitur sedang dalam pengembangan') }}</span>
+                <span x-text="toastMessage">{{ __('Fitur sedang dalam pengembangan') }}</span>
             </div>
         </div>
     </div>

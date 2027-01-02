@@ -3,10 +3,10 @@
 @section('title', $mode === 'create' ? 'Tambah Soal' : 'Edit Soal')
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
     $options = array_values((array) ($question->options ?? ['', '', '', '']));
     $currentType = old('type', $question->type);
     $currentAnswer = (string) old('correct_answer', $question->correct_answer);
@@ -88,13 +88,13 @@
             <div x-show="type === 'isian_singkat'" class="mt-2">
                 <label for="answer-short" class="sr-only">Kunci isian singkat</label>
                 <input id="answer-short" type="text" name="correct_answer" value="{{ $currentType === 'isian_singkat' ? $currentAnswer : '' }}" maxlength="255" placeholder="Jawaban yang diterima" class="{{ $input }}" x-bind:disabled="type !== 'isian_singkat'">
-                <p class="mt-1 text-[0.7rem] text-muted/60">Bila ada beberapa bentuk jawaban yang benar, pisahkan dengan tanda |. Contoh: 4|empat.</p>
+                <p class="mt-1 text-[0.68rem] text-muted/60">Bila ada beberapa bentuk jawaban yang benar, pisahkan dengan tanda |. Contoh: 4|empat.</p>
             </div>
 
             <div x-show="{{ \Illuminate\Support\Js::from($openTypes) }}.includes(type)" class="mt-2">
                 <label for="answer-open" class="sr-only">Contoh jawaban</label>
                 <textarea id="answer-open" name="correct_answer" rows="5" placeholder="Tulis contoh jawaban lengkap yang menjadi pembanding." class="{{ $input }}" x-bind:disabled="! {{ \Illuminate\Support\Js::from($openTypes) }}.includes(type)">{{ in_array($currentType, $openTypes, true) ? $currentAnswer : '' }}</textarea>
-                <p class="mt-1 text-[0.7rem] text-muted/60">Untuk uraian, studi kasus, dan penerapan: tulis contoh jawaban yang benar. Jawaban siswa dinilai terjawab bila ia menulis jawaban, lalu dibandingkan dengan contoh ini.</p>
+                <p class="mt-1 text-[0.68rem] text-muted/60">Untuk uraian, studi kasus, dan penerapan: tulis contoh jawaban yang benar. Jawaban siswa dinilai terjawab bila ia menulis jawaban, lalu dibandingkan dengan contoh ini.</p>
             </div>
 
             @error('correct_answer')

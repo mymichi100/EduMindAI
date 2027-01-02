@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B1120">
     <meta name="description" content="AI Assistant {{ config('app.name') }} — asisten belajar untuk bertanya, memahami soal, dan meringkas materi.">
@@ -36,6 +36,11 @@
         x-on:keydown.escape.window="sidebarOpen = false"
         class="relative flex h-dvh flex-col"
     >
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+            <div class="absolute -top-40 right-[-10%] size-[34rem] rounded-full glow-brand-700"></div>
+            <div class="absolute bottom-[-20%] left-[-10%] size-[28rem] rounded-full glow-brand-500"></div>
+        </div>
+
         {{-- Mobile drawer backdrop --}}
         <div
             x-show="sidebarOpen"
@@ -49,23 +54,23 @@
         <x-app.sidebar />
 
         <div class="relative flex min-h-0 flex-1 flex-col lg:pl-72">
-            <header id="app-topbar" class="flex h-topbar shrink-0 items-center border-b border-white/[0.06] bg-night-950/90 backdrop-blur-xl">
+            <header id="app-topbar" class="flex h-topbar shrink-0 items-center border-b border-white/5 bg-night-950/80 backdrop-blur-xl">
                 <div class="flex h-full w-full items-center gap-3 px-3 sm:px-5">
                     <button
                         type="button"
                         x-on:click="sidebarOpen = true"
                         aria-label="{{ __('Buka menu navigasi') }}"
-                        class="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:hidden"
+                        class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:hidden"
                     >
                         <i data-lucide="menu" class="size-4.5"></i>
                     </button>
 
                     <div class="flex min-w-0 items-center gap-2.5">
-                        <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
-                            <i data-lucide="sparkles" class="size-4"></i>
+                        <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-white ring-1 ring-white/20">
+                            <i data-lucide="sparkles" class="size-4.5"></i>
                         </span>
                         <div class="min-w-0 leading-tight">
-                            <p class="text-[0.7rem] font-medium text-muted/80">{{ __('EduMindAI') }}</p>
+                            <p class="text-[0.6rem] font-medium uppercase tracking-[0.16em] text-muted/70">{{ __('EduMindAI') }}</p>
                             <p class="truncate text-sm font-semibold tracking-tight text-ink">{{ __('AI Assistant') }}</p>
                         </div>
                     </div>
@@ -73,7 +78,7 @@
                     <div class="ml-auto flex items-center gap-2">
                         <a
                             href="{{ route('dashboard') }}"
-                            class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:px-3"
+                            class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:px-3"
                         >
                             <i data-lucide="arrow-left" class="size-4"></i>
                             <span class="hidden sm:inline">{{ __('Dashboard') }}</span>
@@ -82,7 +87,7 @@
                         <a
                             href="{{ route('profile') }}"
                             aria-label="Buka profil {{ auth()->user()->name }}"
-                            class="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-600 text-sm font-semibold text-white ring-1 ring-white/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                            class="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
                         >
                             {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
                             @if (auth()->user()->avatar_path)
@@ -108,15 +113,15 @@
             x-transition:leave="transition duration-200 ease-in"
             x-transition:leave-start="translate-y-0 opacity-100"
             x-transition:leave-end="translate-y-4 opacity-0"
-            class="pointer-events-none fixed inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 flex justify-center sm:inset-x-auto sm:bottom-6 sm:right-6 sm:justify-end"
+            class="pointer-events-none fixed inset-x-4 bottom-5 z-50 flex justify-center sm:inset-x-auto sm:bottom-6 sm:right-6 sm:justify-end"
         >
             <div
                 role="status"
                 aria-live="polite"
-                class="pointer-events-auto flex max-w-full min-w-0 items-center gap-2.5 rounded-xl border border-white/10 bg-night-800/95 px-4 py-3 text-sm text-ink shadow-overlay backdrop-blur-xl"
+                class="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-brand-400/25 bg-night-800/95 px-4 py-3 text-sm text-brand-100 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
             >
                 <i data-lucide="sparkles" class="size-4 shrink-0 text-brand-300"></i>
-                <span class="min-w-0 break-words" x-text="toastMessage">{{ __('Fitur sedang dalam pengembangan') }}</span>
+                <span x-text="toastMessage">{{ __('Fitur sedang dalam pengembangan') }}</span>
             </div>
         </div>
     </div>

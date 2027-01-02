@@ -2,9 +2,9 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark scroll-smooth overflow-x-clip">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#080D17">
+    <meta name="theme-color" content="#0B1120">
     <meta
         name="description"
         content="EduMind AI adalah platform belajar berbasis kecerdasan buatan yang membantu pelajar memahami materi, merangkum, berlatih soal, dan mengatur jadwal belajar."
@@ -21,12 +21,15 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-night-950 font-sans text-ink">
-    <a href="#konten-utama" class="skip-link">{{ __('Lewati ke konten utama') }}</a>
-
     <div class="relative">
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+            <div class="absolute -top-48 left-1/2 size-[42rem] -translate-x-1/2 rounded-full glow-brand-700-strong"></div>
+            <div class="absolute bottom-[-20%] left-[-10%] size-[30rem] rounded-full glow-sky-500"></div>
+        </div>
+
         <x-landing.navbar />
 
-        <main id="konten-utama" tabindex="-1" class="relative outline-none">
+        <main class="relative">
             @yield('content')
         </main>
 

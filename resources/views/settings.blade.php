@@ -5,14 +5,14 @@
 @php
     $user = auth()->user();
 
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
     $iconBox = 'grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-brand-200';
-    $badge = 'inline-flex shrink-0 items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted';
-    $badgeOk = 'inline-flex shrink-0 items-center rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-emerald-200';
-    $badgeWarn = 'inline-flex shrink-0 items-center rounded-full border border-amber-300/20 bg-amber-400/[0.06] px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-amber-300';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 outline-none transition duration-300 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $badge = 'inline-flex shrink-0 items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted';
+    $badgeOk = 'inline-flex shrink-0 items-center rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-emerald-200';
+    $badgeWarn = 'inline-flex shrink-0 items-center rounded-full border border-amber-300/20 bg-amber-400/[0.06] px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-amber-300';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
 
     $themes = [
         ['value' => 'dark', 'label' => 'Mode Gelap', 'icon' => 'moon', 'description' => 'Nuansa gelap yang nyaman untuk belajar di malam hari.'],
@@ -344,10 +344,10 @@
                     </div>
 
                     <div class="mt-4 flex items-center gap-2.5 rounded-xl border border-brand-400/60 bg-brand-500/10 p-3.5">
-                        <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-[0.7rem] font-semibold text-brand-200">ID</span>
+                        <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-[0.65rem] font-semibold text-brand-200">ID</span>
                         <span class="min-w-0">
                             <span class="block text-sm font-medium text-ink">{{ __('Bahasa Indonesia') }}</span>
-                            <span class="mt-0.5 block text-[0.7rem] text-muted">{{ __('Aktif saat ini') }}</span>
+                            <span class="mt-0.5 block text-[0.68rem] text-muted">{{ __('Aktif saat ini') }}</span>
                         </span>
                     </div>
                 </section>
@@ -365,12 +365,12 @@
                     </div>
 
                     <div class="mt-4 flex items-center gap-3">
-                        <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white  ring-1 ring-white/20">
+                        <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/20">
                             <i data-lucide="sparkles" class="size-5"></i>
                         </span>
                         <div class="min-w-0">
                             <p class="text-base font-semibold tracking-tight text-ink">{{ config('app.name') }}</p>
-                            <p class="text-[0.7rem] font-medium uppercase tracking-[0.1em] text-muted">{{ __('Platform Belajar Berbasis AI') }}</p>
+                            <p class="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-muted">{{ __('Platform Belajar Berbasis AI') }}</p>
                         </div>
                     </div>
 
@@ -408,7 +408,7 @@
             </div>
         </div>
 
-        <div class="mt-5 flex flex-col gap-4 rounded-2xl border border-white/10 bg-night-800/80 p-4 shadow-panel sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div class="mt-5 flex flex-col gap-4 rounded-2xl border border-white/10 bg-night-800/50 p-4 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div class="flex items-start gap-2.5">
                 <i data-lucide="info" class="mt-0.5 size-4 shrink-0 text-brand-300"></i>
                 <p class="text-xs leading-relaxed text-muted">

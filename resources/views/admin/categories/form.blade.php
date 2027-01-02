@@ -3,9 +3,9 @@
 @section('title', $mode === 'create' ? 'Tambah Kategori' : 'Edit Kategori')
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
 @endphp
 
 @section('content')
@@ -36,7 +36,7 @@
             <x-app.input name="sort_order" label="{{ __('Urutan') }}" type="number" :value="$category->sort_order" min="0" max="255" />
             <div>
                 <label for="is_active" class="mb-1.5 block text-xs font-medium text-muted">{{ __('Status') }}</label>
-                <select id="is_active" name="is_active" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition hover:border-white/20 sm:text-sm focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30">
+                <select id="is_active" name="is_active" class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30">
                     <option value="1" @selected((string) old('is_active', (int) $category->is_active) === '1')>{{ __('Aktif') }}</option>
                     <option value="0" @selected((string) old('is_active', (int) $category->is_active) === '0')>{{ __('Nonaktif') }}</option>
                 </select>

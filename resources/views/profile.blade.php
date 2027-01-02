@@ -8,9 +8,9 @@
     $initials = collect($parts)->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('') ?: 'U';
     $joinedAt = $user->created_at?->copy()->locale(app()->getLocale())->translatedFormat('d F Y');
 
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 sm:text-sm disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 outline-none transition duration-300 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30 disabled:cursor-default disabled:border-white/5 disabled:bg-white/[0.03] disabled:placeholder:text-muted/40';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
 @endphp
 
 @section('content')
@@ -65,7 +65,7 @@
     >
         {{-- Identity --}}
         <aside aria-labelledby="identitas-pengguna" class="lg:sticky lg:top-24 lg:col-span-5 xl:col-span-4">
-            <div class="overflow-hidden rounded-3xl border border-white/10 bg-night-800/80 shadow-panel">
+            <div class="overflow-hidden rounded-3xl border border-white/10 bg-night-800/60 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.85)] backdrop-blur-xl">
                 <div aria-hidden="true" class="relative h-24 overflow-hidden bg-linear-to-r from-brand-700/50 via-brand-600/20 to-night-800/10">
                     <div class="absolute -right-10 -top-16 size-44 rounded-full border border-white/10"></div>
                     <div class="absolute -right-4 -top-10 size-32 rounded-full border border-dashed border-white/10"></div>
@@ -75,7 +75,7 @@
                 <div class="relative px-5 pb-6 sm:px-6">
                     <div class="-mt-11 flex items-end justify-between gap-3">
                         <div class="relative shrink-0">
-                            <div class="relative grid size-20 place-items-center overflow-hidden rounded-3xl bg-brand-600 text-2xl font-semibold text-white shadow-xl shadow-brand-900/40 ring-4 ring-night-800">
+                            <div class="relative grid size-20 place-items-center overflow-hidden rounded-3xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-2xl font-semibold text-white shadow-xl shadow-brand-900/40 ring-4 ring-night-800">
                                 <span id="profile-avatar-initials" x-text="initials()">{{ $initials }}</span>
                                 @if ($user->avatar_path)
                                     <img src="{{ $user->avatarUrl() }}" alt="Foto profil {{ $user->name }}" class="absolute inset-0 size-full object-cover" onerror="this.remove()">
@@ -87,7 +87,7 @@
                             </span>
                         </div>
 
-                        <span class="mb-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
+                        <span class="mb-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
                             <span class="size-1.5 rounded-full bg-emerald-300"></span>
                             {{ __('Aktif') }}
                         </span>
@@ -146,7 +146,7 @@
                         </form>
                     @endif
 
-                    <p class="mt-3 text-center text-[0.7rem] leading-relaxed text-muted/50">
+                    <p class="mt-3 text-center text-[0.68rem] leading-relaxed text-muted/50">
                         {{ __('JPG, PNG, atau WebP. Maksimal 2 MB.') }}
                     </p>
                 </div>
@@ -159,7 +159,7 @@
             @method('PUT')
 
             {{-- Personal information --}}
-            <section aria-labelledby="informasi-pribadi" class="rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6">
+            <section aria-labelledby="informasi-pribadi" class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
                 <div class="flex items-start gap-3 border-b border-white/5 pb-4">
                     <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-brand-400/20 bg-brand-500/10 text-brand-200">
                         <i data-lucide="user-round" class="size-4.5"></i>
@@ -202,7 +202,7 @@
             </section>
 
             {{-- Learning preferences link --}}
-            <section aria-labelledby="informasi-pembelajaran" class="rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6">
+            <section aria-labelledby="informasi-pembelajaran" class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-start gap-3">
                         <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-brand-400/20 bg-brand-500/10 text-brand-200">
@@ -223,7 +223,7 @@
             </section>
 
             {{-- Actions --}}
-            <div class="flex flex-col gap-3 rounded-2xl border border-white/10 bg-night-800/80 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div class="flex flex-col gap-3 rounded-2xl border border-white/10 bg-night-800/50 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <p class="text-xs leading-relaxed text-muted/60 sm:max-w-xs">
                     {{ __('Perubahan nama dan email disimpan ke database akunmu setelah kamu menekan Simpan Perubahan.') }}
                 </p>

@@ -3,9 +3,9 @@
 @section('title', 'Pengaturan AI Assistant')
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
     $checkbox = 'mt-0.5 size-4 rounded border-white/20 bg-night-900 text-brand-500';
 @endphp
 
@@ -23,12 +23,12 @@
             ['Pencarian 30 hari', $stats['searches_30'], 'search', 'text-sky-200'],
             ['Eskalasi web', $stats['escalated_web'], 'triangle-alert', 'text-amber-200'],
         ] as [$label, $value, $icon, $tone])
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/80 px-4 py-3.5">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                     <i data-lucide="{{ $icon }}" class="size-4"></i>
                 </span>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
                     <p class="text-lg font-semibold text-ink">{{ $value }}</p>
                 </div>
             </div>
@@ -117,7 +117,7 @@
                         <dd class="text-right font-mono text-[0.7rem] text-brand-200">{{ $geminiModel }}</dd>
                     </div>
                 </dl>
-                <p class="mt-3 text-[0.7rem] leading-relaxed text-muted/70">
+                <p class="mt-3 text-[0.68rem] leading-relaxed text-muted/70">
                     Kunci API hanya dibaca dari <code class="font-mono">GEMINI_API_KEY</code> di <code class="font-mono">.env</code> server, tidak disimpan di database maupun ditampilkan ke pengguna.
                 </p>
             </div>
@@ -129,11 +129,11 @@
                 </h3>
                 <p class="mt-2 text-[0.7rem] leading-relaxed text-muted/70">Perbarui pengetahuan saat ada fitur baru atau dokumentasi berubah. Nonaktifkan entri lama agar tidak dipakai lagi.</p>
                 <div class="mt-3 flex flex-col gap-2">
-                    <a href="{{ route('admin.ai-assistant.knowledge.index') }}" class="inline-flex min-h-11 items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink">
+                    <a href="{{ route('admin.ai-assistant.knowledge.index') }}" class="inline-flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink">
                         Kelola Knowledge Base
                         <i data-lucide="chevron-right" class="size-3.5"></i>
                     </a>
-                    <a href="{{ route('admin.ai-assistant.conversations.index') }}" class="inline-flex min-h-11 items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink">
+                    <a href="{{ route('admin.ai-assistant.conversations.index') }}" class="inline-flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink">
                         Riwayat Percakapan AI
                         <i data-lucide="chevron-right" class="size-3.5"></i>
                     </a>

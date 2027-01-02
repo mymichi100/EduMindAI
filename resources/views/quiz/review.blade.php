@@ -3,8 +3,8 @@
 @section('title', __('Pembahasan Latihan'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
 @endphp
 
 @section('content')
@@ -48,28 +48,28 @@
 
             <section class="{{ $card }}" aria-labelledby="review-question-{{ $question->id }}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="text-xs font-semibold uppercase tracking-[0.08em] text-brand-200">Soal {{ $index + 1 }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-brand-200">Soal {{ $index + 1 }}</p>
 
                     <div class="flex items-center gap-2">
                         @if ($answer->marked_for_review)
-                            <span class="inline-flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-400/10 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-amber-200">
+                            <span class="inline-flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-400/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-amber-200">
                                 <i data-lucide="bookmark" class="size-3"></i>
                                 {{ __('Ditandai') }}
                             </span>
                         @endif
 
                         @if ($status === 'benar')
-                            <span class="inline-flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-emerald-200">
+                            <span class="inline-flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-emerald-200">
                                 <i data-lucide="check" class="size-3"></i>
                                 {{ __('Benar') }}
                             </span>
                         @elseif ($status === 'salah')
-                            <span class="inline-flex items-center gap-1 rounded-full border border-rose-300/25 bg-rose-400/10 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-rose-200">
+                            <span class="inline-flex items-center gap-1 rounded-full border border-rose-300/25 bg-rose-400/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-rose-200">
                                 <i data-lucide="x" class="size-3"></i>
                                 {{ __('Salah') }}
                             </span>
                         @else
-                            <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted">
+                            <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted">
                                 <i data-lucide="minus" class="size-3"></i>
                                 {{ __('Tidak dijawab') }}
                             </span>
@@ -95,7 +95,7 @@
                             <span class="grid size-7 shrink-0 place-items-center rounded-lg border border-white/15 bg-white/5 text-xs font-semibold text-muted">{{ $option->label }}</span>
                             <span class="min-w-0 flex-1 text-sm leading-relaxed text-ink">{{ $option->body }}</span>
 
-                            <span class="flex shrink-0 items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.08em]">
+                            <span class="flex shrink-0 items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.08em]">
                                 @if ($isCorrect)
                                     <span class="text-emerald-300">{{ __('Jawaban benar') }}</span>
                                 @endif
@@ -111,7 +111,7 @@
                 </ul>
 
                 <div class="mt-4 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3.5">
-                    <p class="flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                    <p class="flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                         <i data-lucide="lightbulb" class="size-3.5 text-amber-300"></i>
                         {{ __('Pembahasan') }}
                     </p>

@@ -3,9 +3,9 @@
 @section('title', __('Latihan Soal'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
     $difficultyTone = [
         \App\Models\Quiz::DIFFICULTY_EASY => 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200',
         \App\Models\Quiz::DIFFICULTY_MEDIUM => 'border-amber-400/20 bg-amber-400/10 text-amber-200',
@@ -32,12 +32,12 @@
             ['Total soal', $stats['questions'], 'list-checks', 'text-sky-300'],
             ['Soal esai', $stats['essay'], 'file-text', 'text-amber-200'],
         ] as [$label, $value, $icon, $tone])
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/80 px-4 py-3.5">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                     <i data-lucide="{{ $icon }}" class="size-4"></i>
                 </span>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
                     <p class="text-lg font-semibold text-ink">{{ number_format($value, 0, ',', '.') }}</p>
                 </div>
             </div>
@@ -106,7 +106,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[48rem] text-left text-sm">
                     <thead>
-                        <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                        <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                             <th class="px-4 py-3 font-semibold sm:px-5">{{ __('Bank Soal') }}</th>
                             <th class="px-3 py-3 font-semibold">Mapel &amp; Kategori</th>
                             <th class="px-3 py-3 font-semibold">{{ __('Kesulitan') }}</th>
@@ -130,7 +130,7 @@
                                     <p class="max-w-[11rem] truncate text-xs text-muted" title="{{ $quiz->topic?->name }}">{{ $quiz->topic?->name ?? 'Tanpa kategori' }}</p>
                                 </td>
                                 <td class="px-3 py-3.5">
-                                    <span class="inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.08em] {{ $difficultyTone[$quiz->difficulty] ?? 'border-white/10 bg-white/5 text-muted' }}">
+                                    <span class="inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.08em] {{ $difficultyTone[$quiz->difficulty] ?? 'border-white/10 bg-white/5 text-muted' }}">
                                         {{ $quiz->difficultyLabel() }}
                                     </span>
                                 </td>
@@ -143,19 +143,19 @@
                                 <td class="hidden whitespace-nowrap px-3 py-3.5 text-xs text-muted md:table-cell">{{ $quiz->created_at?->locale(app()->getLocale())->translatedFormat('d M Y') }}</td>
                                 <td class="sticky right-0 border-l border-white/5 bg-night-900/95 px-4 py-3.5 transition group-hover:bg-night-800/95 sm:px-5">
                                     <div class="ml-auto flex w-fit items-center gap-0.5 rounded-xl border border-white/10 bg-night-950/40 p-1">
-                                        <a href="{{ route('admin.quizzes.show', $quiz) }}" title="{{ __('Lihat bank soal') }}" aria-label="Lihat bank soal {{ $quiz->title }}" class="grid size-11 place-items-center rounded-lg lg:size-8 text-muted transition hover:bg-white/10 hover:text-ink">
+                                        <a href="{{ route('admin.quizzes.show', $quiz) }}" title="{{ __('Lihat bank soal') }}" aria-label="Lihat bank soal {{ $quiz->title }}" class="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-white/10 hover:text-ink">
                                             <i data-lucide="eye" class="size-3.5"></i>
                                         </a>
-                                        <a href="{{ route('admin.quizzes.edit', $quiz) }}" title="{{ __('Edit bank soal') }}" aria-label="Edit bank soal {{ $quiz->title }}" class="grid size-11 place-items-center rounded-lg lg:size-8 text-muted transition hover:bg-white/10 hover:text-ink">
+                                        <a href="{{ route('admin.quizzes.edit', $quiz) }}" title="{{ __('Edit bank soal') }}" aria-label="Edit bank soal {{ $quiz->title }}" class="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-white/10 hover:text-ink">
                                             <i data-lucide="pencil" class="size-3.5"></i>
                                         </a>
                                         <x-admin.confirm-modal
                                             :action="route('admin.quizzes.destroy', $quiz)"
                                             title="{{ __('Hapus bank soal ini?') }}"
-                                            :description="'Bank soal “'.$quiz->title.'” beserta seluruh soalnya akan dihapus. Bank yang sudah dipakai pengguna akan ditolak oleh sistem.'"
+                                            :description="'Bank soal \"'.$quiz->title.'\" beserta seluruh soalnya akan dihapus. Bank yang sudah dipakai pengguna akan ditolak oleh sistem.'"
                                             label="{{ __('Hapus') }}"
                                             icon-only
-                                            button-class="grid size-11 place-items-center rounded-lg lg:size-8 text-rose-300/90 transition hover:bg-rose-400/10 hover:text-rose-200"
+                                            button-class="grid size-8 place-items-center rounded-lg text-rose-300/90 transition hover:bg-rose-400/10 hover:text-rose-200"
                                         />
                                     </div>
                                 </td>

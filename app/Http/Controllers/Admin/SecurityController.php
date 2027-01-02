@@ -104,11 +104,7 @@ class SecurityController extends Controller
         $uploadsDisk = (string) config('filesystems.uploads_disk', 'public');
         $uploadsDriver = (string) config('filesystems.disks.'.$uploadsDisk.'.driver', 'local');
         $localUploadStorage = $uploadsDriver === 'local';
-        $storageLinkReady = is_link(public_path('storage'));
-        // Shared hosting tanpa symlink (InfinityFree) memetakan /storage lewat
-        // .htaccess root; tandai aktif dengan PUBLIC_STORAGE_REWRITE=true.
-        $storageRewriteReady = (bool) config('filesystems.public_storage_rewrite', false);
-        $localStorageReady = $storageLinkReady || $storageRewriteReady;
+        $localStorageReady = is_link(public_path('storage'));
 
         return [
             [
@@ -162,9 +158,8 @@ class SecurityController extends Controller
                 'status' => ! $localUploadStorage || $localStorageReady ? 'ok' : 'warning',
                 'detail' => match (true) {
                     ! $localUploadStorage => 'Upload memakai disk "'.$uploadsDisk.'" (driver '.$uploadsDriver.'), tidak membutuhkan symlink storage lokal.',
-                    $storageLinkReady => 'Symlink storage publik tersedia untuk mengunduh dokumen materi.',
-                    $storageRewriteReady => 'Folder storage/app/public dipetakan ke URL /storage melalui aturan rewrite (.htaccess). Dokumen materi dapat diunduh tanpa symlink.',
-                    default => 'Jalankan php artisan storage:link, atau petakan /storage ke storage/app/public lewat .htaccess root lalu set PUBLIC_STORAGE_REWRITE=true agar dokumen materi dapat diunduh.',
+                    $localStorageReady => 'Symlink storage publik tersedia untuk mengunduh dokumen materi.',
+                    default => 'Jalankan php artisan storage:link agar dokumen materi dapat diunduh.',
                 },
             ],
         ];

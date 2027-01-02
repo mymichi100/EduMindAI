@@ -3,10 +3,10 @@
 @section('title', __('Buat Materi AI'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
 @endphp
 
 @section('content')
@@ -155,14 +155,14 @@
             role="status"
             aria-live="polite"
         >
-            <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-night-800 p-6 text-center shadow-overlay">
+            <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-night-800 p-6 text-center shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)]">
                 <span class="mx-auto grid size-12 place-items-center rounded-2xl border border-brand-400/30 bg-brand-500/15 text-brand-200">
                     <i data-lucide="sparkles" class="size-6 animate-pulse"></i>
                 </span>
                 <p class="mt-4 text-sm font-semibold text-ink">{{ __('AI sedang menyusun materimu...') }}</p>
                 <p class="mt-1 text-xs leading-relaxed text-muted">{{ __('Proses ini biasanya membutuhkan beberapa detik. Jangan tutup halaman ini.') }}</p>
                 <div class="mx-auto mt-4 h-1.5 w-40 overflow-hidden rounded-full bg-white/10">
-                    <div class="h-full w-1/2 animate-pulse rounded-full bg-brand-500"></div>
+                    <div class="h-full w-1/2 animate-pulse rounded-full bg-linear-to-r from-brand-400 to-brand-600"></div>
                 </div>
             </div>
         </div>

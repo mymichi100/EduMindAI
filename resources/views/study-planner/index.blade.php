@@ -72,9 +72,9 @@
 
     $maxDailyMinutes = max(1, (int) $weeklyDays->max('minutes'));
 
-    $secondaryButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
-    $iconButton = 'grid size-11 shrink-0 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
-    $smallIconButton = 'grid size-11 shrink-0 place-items-center rounded-lg lg:size-7 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $secondaryButton = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $iconButton = 'grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $smallIconButton = 'grid size-7 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
 @endphp
 
 @section('content')
@@ -123,7 +123,7 @@
             @unless ($demoMode ?? false)
                 <a
                     href="{{ route('study-planner.schedules.create', ['date' => $selectedDate->toDateString()]) }}"
-                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-panel transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_18px_40px_-18px_rgba(124,58,237,0.9)] transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
                 >
                     <i data-lucide="plus" class="size-4"></i>
                     {{ __('Tambah Jadwal') }}
@@ -193,16 +193,16 @@
         </section>
 
         {{-- Tab --}}
-        <div role="tablist" aria-label="{{ __('Bagian Study Planner') }}" class="mt-6 flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-night-800/70 p-1.5 backdrop-blur-xl">
+        <div role="tablist" aria-label="{{ __('Bagian Study Planner') }}" class="mt-6 flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-night-800/40 p-1.5 backdrop-blur-xl">
             @foreach ($tabs as $item)
                 @if ($item['key'] === 'aktivitas')
                     <a
                         href="{{ route('study-planner', ['tab' => 'aktivitas']) }}"
-                        class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-transparent px-3 py-2.5 text-xs font-semibold text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:text-sm"
+                        class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-transparent px-3 py-2.5 text-xs font-semibold text-muted transition hover:bg-white/5 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:text-sm"
                     >
                         <i data-lucide="{{ $item['icon'] }}" class="size-4"></i>
                         <span>{{ $item['label'] }}</span>
-                        <span class="rounded-full bg-white/10 px-1.5 py-0.5 text-[0.7rem] font-semibold tabular-nums text-muted">{{ $item['count'] }}</span>
+                        <span class="rounded-full bg-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold tabular-nums text-muted">{{ $item['count'] }}</span>
                     </a>
                 @else
                     <button
@@ -211,11 +211,11 @@
                         x-on:click="setTab('{{ $item['key'] }}')"
                         x-bind:aria-selected="tab === '{{ $item['key'] }}' ? 'true' : 'false'"
                         x-bind:class="tab === '{{ $item['key'] }}' ? 'border-brand-400/30 bg-brand-500/20 text-brand-100' : 'border-transparent text-muted hover:bg-white/5 hover:text-ink'"
-                        class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:text-sm"
+                        class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 sm:text-sm"
                     >
                         <i data-lucide="{{ $item['icon'] }}" class="size-4"></i>
                         <span>{{ $item['label'] }}</span>
-                        <span class="rounded-full bg-white/10 px-1.5 py-0.5 text-[0.7rem] font-semibold tabular-nums text-muted">{{ $item['count'] }}</span>
+                        <span class="rounded-full bg-white/10 px-1.5 py-0.5 text-[0.6rem] font-semibold tabular-nums text-muted">{{ $item['count'] }}</span>
                     </button>
                 @endif
             @endforeach
@@ -230,7 +230,7 @@
             class="mt-5"
         >
             <div class="grid gap-5 lg:grid-cols-5">
-                <section class="min-w-0 rounded-3xl border border-white/10 bg-night-800/80 p-4 shadow-panel sm:p-5 lg:col-span-3">
+                <section class="rounded-3xl border border-white/10 bg-night-800/50 p-4 shadow-[0_25px_70px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-5 lg:col-span-3">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-base font-semibold tracking-tight text-ink">{{ $monthLabel }}</h2>
@@ -243,7 +243,7 @@
                             </a>
                             <a
                                 href="{{ route('study-planner', ['tab' => 'jadwal', 'month' => $today->format('Y-m'), 'date' => $today->toDateString()]) }}"
-                                class="inline-flex min-h-11 items-center rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:min-h-0 lg:px-2.5 lg:py-1.5 lg:text-[0.7rem]"
+                                class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[0.68rem] font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                             >
                                 {{ __('Hari ini') }}
                             </a>
@@ -253,7 +253,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-4 grid grid-cols-7 gap-1 text-center text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted/60">
+                    <div class="mt-4 grid grid-cols-7 gap-1 text-center text-[0.6rem] font-semibold uppercase tracking-[0.08em] text-muted/60">
                         @foreach (['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] as $dayName)
                             <span class="py-1">{{ $dayName }}</span>
                         @endforeach
@@ -293,7 +293,7 @@
                     </div>
                 </section>
 
-                <section class="min-w-0 rounded-3xl border border-white/10 bg-night-800/80 p-5 shadow-panel lg:col-span-2">
+                <section class="rounded-3xl border border-white/10 bg-night-800/50 p-5 shadow-[0_25px_70px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl lg:col-span-2">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Jadwal Tanggal') }}</h2>
@@ -320,14 +320,14 @@
                                     <div class="flex gap-3">
                                         <div class="flex w-[4.25rem] shrink-0 flex-col items-center justify-center rounded-xl border border-white/5 bg-night-950/40 px-2 py-2 text-center">
                                             <span class="text-sm font-semibold tabular-nums text-ink">{{ $schedule->startTimeLabel() }}</span>
-                                            <span class="mt-0.5 text-[0.7rem] tabular-nums text-muted">{{ $schedule->endTimeLabel() }}</span>
-                                            <span class="mt-1 rounded-full bg-white/5 px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums text-muted/80">
+                                            <span class="mt-0.5 text-[0.62rem] tabular-nums text-muted">{{ $schedule->endTimeLabel() }}</span>
+                                            <span class="mt-1 rounded-full bg-white/5 px-1.5 py-0.5 text-[0.56rem] font-medium tabular-nums text-muted/80">
                                                 {{ $schedule->durationMinutes() }}m
                                             </span>
                                         </div>
 
                                         <div class="min-w-0 flex-1">
-                                            <span class="inline-flex max-w-full items-center gap-1 rounded-full border border-brand-400/20 bg-brand-500/10 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-brand-200">
+                                            <span class="inline-flex max-w-full items-center gap-1 rounded-full border border-brand-400/20 bg-brand-500/10 px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-brand-200">
                                                 <i data-lucide="book-open" class="size-2.5 shrink-0"></i>
                                                 <span class="truncate">{{ $schedule->subject?->name ?? 'Umum' }}</span>
                                             </span>
@@ -338,11 +338,11 @@
                                                 <p class="mt-0.5 line-clamp-2 text-[0.7rem] leading-relaxed text-muted">{{ $schedule->description }}</p>
                                             @endif
 
-                                            <div class="mt-2 flex flex-wrap items-center gap-1">
+                                            <div class="mt-2 flex items-center gap-1">
                                                 <button
                                                     type="button"
                                                     x-on:click="detail = {{ json_encode($scheduleDetails[$schedule->id]) }}"
-                                                    class="inline-flex min-h-11 items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:min-h-0 lg:px-2 lg:py-1 lg:text-[0.7rem]"
+                                                    class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[0.65rem] font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                                                 >
                                                     <i data-lucide="eye" class="size-3"></i>
                                                     {{ __('Detail') }}
@@ -374,7 +374,7 @@
                 </section>
             </div>
 
-            <section class="mt-5 grid gap-5 rounded-3xl border border-brand-400/20 bg-night-800/80 p-5 shadow-panel sm:p-6 lg:grid-cols-2 lg:items-center">
+            <section class="mt-5 grid gap-5 rounded-3xl border border-brand-400/20 bg-linear-to-br from-brand-700/20 via-night-800/70 to-night-900/80 p-5 shadow-[0_25px_70px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6 lg:grid-cols-2 lg:items-center">
                 <div>
                     <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                         <i data-lucide="chart-column" class="size-4.5 text-brand-300"></i>
@@ -403,7 +403,7 @@
                         aria-valuemax="100"
                         class="mt-3 h-2 overflow-hidden rounded-full bg-white/10"
                     >
-                        <div class="h-full rounded-full bg-brand-500 transition-[width] duration-500" style="width: {{ $summary['weekly_progress'] }}%"></div>
+                        <div class="h-full rounded-full bg-linear-to-r from-brand-300 via-brand-400 to-brand-600 transition-[width] duration-500" style="width: {{ $summary['weekly_progress'] }}%"></div>
                     </div>
                 </div>
 
@@ -424,7 +424,7 @@
                                         title="{{ $day['label'] }}: {{ $day['minutes'] }} menit"
                                     ></div>
                                 </div>
-                                <span class="text-[0.7rem] font-medium uppercase tracking-[0.08em] {{ $day['is_today'] ? 'text-brand-200' : 'text-muted/60' }}">
+                                <span class="text-[0.6rem] font-medium uppercase tracking-[0.08em] {{ $day['is_today'] ? 'text-brand-200' : 'text-muted/60' }}">
                                     {{ $day['label'] }}
                                 </span>
                             </div>
@@ -453,7 +453,7 @@
                         };
                     @endphp
 
-                    <section class="flex min-w-0 flex-col rounded-3xl border border-white/10 bg-night-800/70 p-4 sm:p-5">
+                    <section class="flex flex-col rounded-3xl border border-white/10 bg-night-800/40 p-4 backdrop-blur-xl sm:p-5">
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex items-center gap-2.5">
                                 <span class="grid size-9 place-items-center rounded-xl border {{ $toneTile }}">
@@ -461,7 +461,7 @@
                                 </span>
                                 <div>
                                     <h2 class="text-sm font-semibold tracking-tight text-ink">{{ $column['label'] }}</h2>
-                                    <p class="text-[0.7rem] text-muted">{{ $columnTasks->count() }} tugas</p>
+                                    <p class="text-[0.65rem] text-muted">{{ $columnTasks->count() }} tugas</p>
                                 </div>
                             </div>
                         </div>
@@ -483,12 +483,12 @@
                                             <h3 class="min-w-0 flex-1 text-sm font-semibold leading-snug text-ink {{ $task->isDone() ? 'line-through decoration-white/30' : '' }}">
                                                 {{ $task->title }}
                                             </h3>
-                                            <span class="shrink-0 rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] {{ $priorityClass }}">
+                                            <span class="shrink-0 rounded-full border px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] {{ $priorityClass }}">
                                                 {{ $task->priorityLabel() }}
                                             </span>
                                         </div>
 
-                                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.7rem] text-muted">
+                                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.66rem] text-muted">
                                             <span class="inline-flex min-w-0 items-center gap-1">
                                                 <i data-lucide="book-open" class="size-3 shrink-0 text-muted/60"></i>
                                                 <span class="truncate">{{ $task->subject?->name ?? 'Umum' }}</span>
@@ -500,13 +500,13 @@
                                         </div>
 
                                         @if ($task->assigned_date)
-                                            <p class="mt-1 text-[0.7rem] text-muted/60">
+                                            <p class="mt-1 text-[0.62rem] text-muted/60">
                                                 Diberikan {{ $task->assigned_date->locale(app()->getLocale())->translatedFormat('d M Y') }}
                                             </p>
                                         @endif
 
                                         @if ($task->description)
-                                            <p class="mt-1.5 line-clamp-2 text-[0.7rem] leading-relaxed text-muted">{{ $task->description }}</p>
+                                            <p class="mt-1.5 line-clamp-2 text-[0.68rem] leading-relaxed text-muted">{{ $task->description }}</p>
                                         @endif
 
                                         <div class="mt-2.5 flex flex-wrap items-center gap-1 border-t border-white/5 pt-2.5">
@@ -518,7 +518,7 @@
                                                     <input type="hidden" name="status" value="{{ \App\Models\StudyTask::STATUS_DONE }}">
                                                     <button
                                                         type="submit"
-                                                        class="inline-flex min-h-11 items-center gap-1 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-xs font-medium text-emerald-300 transition hover:bg-emerald-400/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 lg:min-h-0 lg:px-2 lg:py-1 lg:text-[0.7rem]"
+                                                        class="inline-flex items-center gap-1 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-2 py-1 text-[0.64rem] font-medium text-emerald-300 transition hover:bg-emerald-400/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                                                     >
                                                         <i data-lucide="check" class="size-3"></i>
                                                         {{ __('Tandai Selesai') }}
@@ -531,7 +531,7 @@
                                                     <input type="hidden" name="status" value="{{ \App\Models\StudyTask::STATUS_TODO }}">
                                                     <button
                                                         type="submit"
-                                                        class="inline-flex min-h-11 items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 lg:min-h-0 lg:px-2 lg:py-1 lg:text-[0.7rem]"
+                                                        class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[0.64rem] font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                                                     >
                                                         <i data-lucide="square" class="size-3"></i>
                                                         {{ __('Buka Lagi') }}
@@ -546,7 +546,7 @@
                                                     <input type="hidden" name="status" value="{{ \App\Models\StudyTask::STATUS_IN_PROGRESS }}">
                                                     <button
                                                         type="submit"
-                                                        class="inline-flex min-h-11 items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-amber-300/30 hover:text-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50 lg:min-h-0 lg:px-2 lg:py-1 lg:text-[0.7rem]"
+                                                        class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[0.64rem] font-medium text-muted transition hover:border-amber-300/30 hover:text-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/50"
                                                     >
                                                         <i data-lucide="play" class="size-3"></i>
                                                         {{ __('Mulai') }}
@@ -578,7 +578,7 @@
                         @endif
 
                         @unless ($demoMode ?? false)
-                            <a href="{{ route('study-planner.tasks.create') }}" class="mt-auto inline-flex min-h-11 items-center justify-center gap-1.5 pt-4 text-xs font-medium text-brand-200 lg:min-h-0 lg:pt-4 lg:text-[0.7rem] transition hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
+                            <a href="{{ route('study-planner.tasks.create') }}" class="mt-auto inline-flex items-center justify-center gap-1.5 pt-4 text-[0.7rem] font-medium text-brand-200 transition hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60">
                                 <i data-lucide="plus" class="size-3.5"></i>
                                 {{ __('Tambah tugas') }}
                             </a>
@@ -596,7 +596,7 @@
             @if ($tab !== 'target') x-cloak @endif
             class="mt-5"
         >
-            <div class="flex flex-wrap items-start justify-between gap-3 rounded-3xl border border-white/10 bg-night-800/70 p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 rounded-3xl border border-white/10 bg-night-800/40 p-5 backdrop-blur-xl">
                 <div>
                     <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Target Belajar') }}</h2>
                     <p class="mt-1 max-w-2xl text-xs leading-relaxed text-muted">
@@ -629,12 +629,12 @@
                             $typeClass = $typeStyles[$goal->type] ?? $typeStyles[\App\Models\StudyGoal::TYPE_DURATION];
                         @endphp
 
-                        <article class="flex min-w-0 flex-col rounded-3xl border border-white/10 bg-night-800/80 p-5 shadow-panel">
+                        <article class="flex flex-col rounded-3xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] {{ $typeClass }}">
+                                <span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.1em] {{ $typeClass }}">
                                     {{ $goal->typeLabel() }}
                                 </span>
-                                <span class="rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] {{ $state['class'] }}">
+                                <span class="rounded-full border px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.1em] {{ $state['class'] }}">
                                     {{ $state['label'] }}
                                 </span>
                             </div>
@@ -668,11 +668,11 @@
                                     aria-valuemax="100"
                                     class="mt-2 h-2 overflow-hidden rounded-full bg-white/10"
                                 >
-                                    <div class="h-full rounded-full bg-brand-500 transition-[width] duration-500" style="width: {{ $progress }}%"></div>
+                                    <div class="h-full rounded-full bg-linear-to-r from-brand-300 via-brand-400 to-brand-600 transition-[width] duration-500" style="width: {{ $progress }}%"></div>
                                 </div>
                             </div>
 
-                            <dl class="mt-4 space-y-1.5 border-t border-white/5 pt-3 text-[0.7rem] text-muted">
+                            <dl class="mt-4 space-y-1.5 border-t border-white/5 pt-3 text-[0.68rem] text-muted">
                                 <div class="flex items-center justify-between gap-2">
                                     <dt class="inline-flex items-center gap-1.5">
                                         <i data-lucide="filter" class="size-3.5 text-muted/60"></i>
@@ -721,18 +721,18 @@
             x-show="detail !== null"
             x-cloak
             x-transition.opacity
-            class="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-night-950/80 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:items-center"
+            class="fixed inset-0 z-50 flex items-end justify-center bg-night-950/80 p-4 backdrop-blur-sm sm:items-center"
         >
             <div
                 x-on:click.outside="detail = null"
                 role="dialog"
                 aria-modal="true"
                 aria-label="{{ __('Detail jadwal belajar') }}"
-                class="max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-white/10 bg-night-800 p-5 shadow-panel sm:p-6"
+                class="w-full max-w-lg rounded-3xl border border-white/10 bg-night-800 p-5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.9)] sm:p-6"
             >
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-brand-300">{{ __('Detail Jadwal') }}</p>
+                        <p class="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-brand-300">{{ __('Detail Jadwal') }}</p>
                         <h2 class="mt-1 text-lg font-semibold tracking-tight text-ink" x-text="detail?.title"></h2>
                     </div>
                     <button type="button" x-on:click="detail = null" class="{{ $iconButton }}" aria-label="{{ __('Tutup detail') }}">
@@ -769,14 +769,14 @@
                         <button
                             type="button"
                             x-on:click="confirmDelete(detail.title, detail.delete); detail = null"
-                            class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-3.5 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-400/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
+                            class="inline-flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-3.5 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-400/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50"
                         >
                             <i data-lucide="trash-2" class="size-4"></i>
                             {{ __('Hapus') }}
                         </button>
                         <a
                             x-bind:href="detail?.edit"
-                            class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
+                            class="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
                         >
                             <i data-lucide="pencil" class="size-4"></i>
                             {{ __('Edit Jadwal') }}
@@ -791,14 +791,14 @@
             x-show="deleteTarget !== null"
             x-cloak
             x-transition.opacity
-            class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-night-950/80 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-night-950/80 p-4 backdrop-blur-sm"
         >
             <div
                 x-on:click.outside="deleteTarget = null"
                 role="alertdialog"
                 aria-modal="true"
                 aria-label="{{ __('Konfirmasi hapus') }}"
-                class="max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-sm overflow-y-auto overscroll-contain rounded-3xl border border-white/10 bg-night-800 p-5 shadow-panel sm:p-6"
+                class="w-full max-w-sm rounded-3xl border border-white/10 bg-night-800 p-5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.9)] sm:p-6"
             >
                 <span class="grid size-11 place-items-center rounded-xl border border-rose-400/20 bg-rose-400/10 text-rose-300">
                     <i data-lucide="trash-2" class="size-5"></i>
@@ -813,14 +813,14 @@
                     <button
                         type="button"
                         x-on:click="deleteTarget = null"
-                        class="min-h-11 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                        class="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                     >
                         {{ __('Batal') }}
                     </button>
                     <button
                         type="button"
                         x-on:click="runDelete()"
-                        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/70"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/70"
                     >
                         <i data-lucide="trash-2" class="size-4"></i>
                         {{ __('Ya, Hapus') }}

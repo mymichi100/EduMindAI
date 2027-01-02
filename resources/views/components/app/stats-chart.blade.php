@@ -32,7 +32,7 @@
     </div>
 @else
     <div id="{{ $id }}" class="mt-5">
-        <div class="flex items-center justify-between text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+        <div class="flex items-center justify-between text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
             <span>0</span>
             <span>Maks {{ number_format($scaleMax, 0, ',', '.') }} {{ $unit }}</span>
         </div>
@@ -50,7 +50,7 @@
                     @endphp
 
                     <div class="group relative flex h-full min-w-0 flex-1 items-end justify-center">
-                        <div class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-max max-w-44 -translate-x-1/2 rounded-lg border border-white/10 bg-night-900 px-2.5 py-1.5 text-left text-[0.7rem] shadow-xl group-hover:block">
+                        <div class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-max max-w-44 -translate-x-1/2 rounded-lg border border-white/10 bg-night-900 px-2.5 py-1.5 text-left text-[0.65rem] shadow-xl group-hover:block">
                             <p class="font-medium text-ink">{{ $point['title'] ?? $point['label'] }}</p>
                             <p class="mt-0.5 text-muted">
                                 {{ number_format($value, 0, ',', '.') }} {{ $unit }}@if (! empty($point['meta'])) · {{ $point['meta'] }}@endif
@@ -68,7 +68,7 @@
 
         <div class="mt-2 flex gap-1 sm:gap-1.5">
             @foreach ($series as $index => $point)
-                <span class="min-w-0 flex-1 truncate text-center text-[0.7rem] font-medium text-muted/60">
+                <span class="min-w-0 flex-1 truncate text-center text-[0.6rem] font-medium text-muted/60">
                     {{ $index % $labelStep === 0 || $index === $count - 1 ? $point['label'] : '' }}
                 </span>
             @endforeach

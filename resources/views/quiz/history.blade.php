@@ -3,9 +3,9 @@
 @section('title', __('Riwayat Latihan'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 outline-none transition duration-300 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
-    $pager = 'inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
+    $pager = 'inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
     $pagerOff = 'inline-flex items-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2 text-xs font-medium text-muted/40';
 @endphp
 
@@ -46,7 +46,7 @@
             <div class="mt-4 overflow-x-auto">
                 <table class="w-full min-w-[46rem] border-separate border-spacing-y-2 text-left text-sm">
                     <thead>
-                        <tr class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                        <tr class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                             <th scope="col" class="px-3 pb-1">{{ __('Mata pelajaran') }}</th>
                             <th scope="col" class="px-3 pb-1">{{ __('Materi') }}</th>
                             <th scope="col" class="px-3 pb-1">{{ __('Tanggal') }}</th>

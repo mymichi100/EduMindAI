@@ -3,10 +3,10 @@
 @section('title', 'Bab: '.$subject->name)
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
-    $iconButton = 'grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
+    $iconButton = 'grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink';
 @endphp
 
 @section('content')
@@ -40,7 +40,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[56rem] text-left text-sm">
                     <thead>
-                        <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                        <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                             <th class="px-3 py-3">{{ __('Urutan') }}</th>
                             <th class="px-3 py-3">{{ __('Bab') }}</th>
                             <th class="px-3 py-3">{{ __('Materi') }}</th>
@@ -65,7 +65,7 @@
                                     <form method="POST" action="{{ route('admin.library.chapters.publish', $chapter) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" title="{{ __('Klik untuk mengubah status publikasi') }}" class="inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-[0.7rem] lg:min-h-0 lg:px-2.5 lg:py-1 font-semibold uppercase tracking-[0.1em] transition {{ $chapter->is_published ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'border-amber-400/20 bg-amber-400/10 text-amber-200 hover:bg-amber-400/15' }}">
+                                        <button type="submit" title="{{ __('Klik untuk mengubah status publikasi') }}" class="inline-flex rounded-full border px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.1em] transition {{ $chapter->is_published ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/15' : 'border-amber-400/20 bg-amber-400/10 text-amber-200 hover:bg-amber-400/15' }}">
                                             {{ $chapter->is_published ? 'Terbit' : 'Disembunyikan' }}
                                         </button>
                                     </form>

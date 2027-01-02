@@ -3,10 +3,10 @@
 @section('title', $chapter->title)
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
-    $iconButton = 'grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
+    $iconButton = 'grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink';
 @endphp
 
 @section('content')
@@ -47,12 +47,12 @@
             ['Latihan dikerjakan', $attemptCount, 'clipboard-check', 'text-emerald-200'],
             ['Rata-rata nilai', $averageScore, 'award', 'text-rose-200'],
         ] as [$label, $value, $icon, $tone])
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/80 px-4 py-3.5">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                     <i data-lucide="{{ $icon }}" class="size-4"></i>
                 </span>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
                     <p class="text-lg font-semibold text-ink">{{ number_format((int) $value, 0, ',', '.') }}</p>
                 </div>
             </div>
@@ -78,14 +78,14 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <p class="text-sm font-medium text-ink">{{ $material->title }}</p>
-                                <span class="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.7rem] text-muted">Urutan {{ $material->sort_order }}</span>
+                                <span class="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.6rem] text-muted">Urutan {{ $material->sort_order }}</span>
                                 @if ($material->is_published)
-                                    <span class="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-emerald-200">Terbit</span>
+                                    <span class="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-emerald-200">Terbit</span>
                                 @else
-                                    <span class="rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-amber-200">Draf</span>
+                                    <span class="rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-amber-200">Draf</span>
                                 @endif
                                 @if ($material->is_customized)
-                                    <span class="text-[0.7rem] text-muted/60">diedit admin</span>
+                                    <span class="text-[0.62rem] text-muted/60">diedit admin</span>
                                 @endif
                             </div>
                             <p class="mt-1 line-clamp-2 max-w-3xl text-xs leading-relaxed text-muted">{{ $material->description }}</p>
@@ -100,7 +100,7 @@
                             <form method="POST" action="{{ route('admin.library.materials.publish', $material) }}">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" title="{{ $material->is_published ? 'Sembunyikan dari siswa' : 'Publikasikan ke siswa' }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 lg:h-8 lg:min-h-0 px-2.5 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink">
+                                <button type="submit" title="{{ $material->is_published ? 'Sembunyikan dari siswa' : 'Publikasikan ke siswa' }}" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-xs font-medium text-muted transition hover:border-white/20 hover:text-ink">
                                     <i data-lucide="{{ $material->is_published ? 'eye-off' : 'eye' }}" class="size-3.5"></i>
                                     {{ $material->is_published ? 'Sembunyikan' : 'Publikasikan' }}
                                 </button>
@@ -144,7 +144,7 @@
             <div class="overflow-x-auto">
                 <table class="mt-2 w-full min-w-[52rem] text-left text-sm">
                     <thead>
-                        <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                        <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                             <th class="px-3 py-3">{{ __('No.') }}</th>
                             <th class="px-3 py-3">{{ __('Jenis') }}</th>
                             <th class="px-3 py-3">{{ __('Pertanyaan') }}</th>
@@ -156,7 +156,7 @@
                             <tr class="transition hover:bg-white/[0.03]">
                                 <td class="px-3 py-3.5 text-muted">{{ $index + 1 }}</td>
                                 <td class="px-3 py-3.5">
-                                    <span class="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.7rem] text-muted">{{ $question->typeLabel() }}</span>
+                                    <span class="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.62rem] text-muted">{{ $question->typeLabel() }}</span>
                                 </td>
                                 <td class="px-3 py-3.5">
                                     <p class="max-w-[34rem] truncate text-sm text-ink">{{ $question->question }}</p>

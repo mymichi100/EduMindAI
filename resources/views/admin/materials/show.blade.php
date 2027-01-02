@@ -3,8 +3,8 @@
 @section('title', __('Detail Materi'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
     $fmt = fn ($value) => $value?->copy()->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? '—';
 @endphp
 
@@ -18,10 +18,10 @@
     <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-brand-200">
+                <span class="inline-flex rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-brand-200">
                     {{ $material->subject?->name ?? 'Mata pelajaran dihapus' }}
                 </span>
-                <span class="inline-flex rounded-full border px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] {{ $material->status === \App\Models\LearningMaterial::STATUS_PUBLISHED ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-amber-400/20 bg-amber-400/10 text-amber-200' }}">
+                <span class="inline-flex rounded-full border px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] {{ $material->status === \App\Models\LearningMaterial::STATUS_PUBLISHED ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-amber-400/20 bg-amber-400/10 text-amber-200' }}">
                     {{ $material->statusLabel() }}
                 </span>
             </div>
@@ -40,7 +40,7 @@
                 <i data-lucide="arrow-left" class="size-4"></i>
                 {{ __('Kembali') }}
             </a>
-            <a href="{{ route('admin.materials.edit', $material) }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition">
+            <a href="{{ route('admin.materials.edit', $material) }}" class="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110">
                 <i data-lucide="pencil" class="size-4"></i>
                 {{ __('Edit Materi') }}
             </a>
@@ -118,9 +118,9 @@
                     <x-admin.confirm-modal
                         :action="route('admin.materials.destroy', $material)"
                         title="{{ __('Hapus materi ini?') }}"
-                        :description="'Materi “'.$material->title.'” akan dihapus permanen.'"
+                        :description="'Materi \"'.$material->title.'\" akan dihapus permanen.'"
                         label="{{ __('Hapus materi') }}"
-                        button-class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
+                        button-class="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
                     />
                 </div>
             </div>

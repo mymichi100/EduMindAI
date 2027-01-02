@@ -43,7 +43,7 @@
 @else
     <div>
         <div class="relative">
-            <span class="pointer-events-none absolute right-0 top-0 z-10 rounded-md bg-night-900/70 px-1.5 py-0.5 text-[0.7rem] font-medium text-muted/70">
+            <span class="pointer-events-none absolute right-0 top-0 z-10 rounded-md bg-night-900/70 px-1.5 py-0.5 text-[0.6rem] font-medium text-muted/70">
                 Maks {{ number_format($max, 0, ',', '.') }} {{ $unit }}
             </span>
 
@@ -109,7 +109,7 @@
             @endif
         </div>
 
-        <div class="mt-3 flex justify-between gap-2 overflow-hidden text-[0.7rem] font-medium uppercase tracking-[0.06em] text-muted/60">
+        <div class="mt-3 flex justify-between gap-2 overflow-hidden text-[0.62rem] font-medium uppercase tracking-[0.06em] text-muted/60">
             @foreach ($series as $index => $point)
                 @if ($index % $labelStep === 0 || $index === $count - 1)
                     <span class="truncate">{{ $point['label'] }}</span>

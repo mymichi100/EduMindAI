@@ -3,7 +3,7 @@
 @section('title', 'Detail Percakapan AI')
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
     $adminName = \App\Support\AiAssistantSettings::adminName();
     $adminWhatsapp = \App\Support\AiAssistantSettings::adminWhatsappLabel();
     $whatsappUrl = \App\Support\AiAssistantSettings::whatsappUrl();
@@ -25,7 +25,7 @@
                         {{ $conversation->user?->name ?? 'Pengguna dihapus' }} · {{ $conversation->user?->email ?? '-' }}
                     </p>
                 </div>
-                <span class="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-[0.7rem] text-muted">
+                <span class="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-[0.68rem] text-muted">
                     {{ $conversation->messages->count() }} pesan
                 </span>
             </div>
@@ -34,7 +34,7 @@
                 @foreach ($conversation->messages as $message)
                     <li class="flex {{ $message->role === \App\Models\Message::ROLE_USER ? 'justify-end' : 'justify-start' }}">
                         <div class="max-w-[85%]">
-                            <p class="mb-1 text-[0.7rem] font-semibold uppercase tracking-[0.1em] {{ $message->role === \App\Models\Message::ROLE_USER ? 'text-right text-muted/60' : 'text-brand-300' }}">
+                            <p class="mb-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] {{ $message->role === \App\Models\Message::ROLE_USER ? 'text-right text-muted/60' : 'text-brand-300' }}">
                                 {{ $message->role === \App\Models\Message::ROLE_USER ? 'Pengguna' : 'Mindy' }}
                                 · {{ $message->created_at?->isoFormat('D MMM HH:mm') }}
                             </p>
@@ -74,7 +74,7 @@
                         Dialihkan ke Admin
                     </h3>
                     <p class="mt-2 text-[0.72rem] leading-relaxed text-muted">{{ $conversation->escalation_reason ?? 'AI mengalihkan percakapan ke admin.' }}</p>
-                    <p class="mt-2 text-[0.7rem] text-muted/70">{{ $conversation->escalated_at?->isoFormat('D MMM YYYY HH:mm') }}</p>
+                    <p class="mt-2 text-[0.68rem] text-muted/70">{{ $conversation->escalated_at?->isoFormat('D MMM YYYY HH:mm') }}</p>
 
                     <dl class="mt-3 space-y-1.5 border-t border-white/5 pt-3 text-xs">
                         <div class="flex items-start justify-between gap-3">

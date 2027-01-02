@@ -4,28 +4,67 @@
 
 @section('content')
     {{-- Welcome --}}
-    <section class="flex flex-col gap-6 border-b border-white/[0.06] pb-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-        <div class="max-w-2xl">
-            <h1 class="font-display text-[2.05rem] leading-[1.1] text-ink sm:text-[2.5rem]">
-                {{ __('Selamat Datang di EduMindAI!') }}
-            </h1>
-
-            <p class="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-muted">
-                {{ __('Teman belajar cerdas yang siap membantu kamu memahami materi, meningkatkan kemampuan, dan mencapai tujuan pembelajaran.') }}
-            </p>
+    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-night-800/60 p-6 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-8 lg:p-10">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <div class="absolute inset-0 bg-linear-to-br from-brand-700/30 via-night-900/10 to-transparent"></div>
+            <div class="absolute -right-24 -top-24 size-72 rounded-full bg-brand-500/20 blur-[90px]"></div>
+            <div class="absolute inset-x-16 top-0 h-px bg-linear-to-r from-transparent via-brand-400/70 to-transparent"></div>
+            <div class="absolute -bottom-32 -right-20 size-80 rounded-full border border-white/5"></div>
+            <div class="absolute -bottom-24 -right-12 size-64 rounded-full border border-dashed border-white/10"></div>
         </div>
 
-        <div class="flex shrink-0 flex-col items-start gap-2 lg:items-end">
-            <a
-                href="{{ route('library.index') }}"
-                class="group inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white outline-none transition duration-200 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950"
-            >
-                <i data-lucide="graduation-cap" class="size-4"></i>
-                {{ __('Mulai Belajar') }}
-                <i data-lucide="arrow-right" class="size-4 transition-transform duration-200 group-hover:translate-x-0.5"></i>
-            </a>
+        <div class="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div class="max-w-xl space-y-4">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-brand-200">
+                    <i data-lucide="sparkles" class="size-3.5"></i>
+                    {{ __('EduMindAI') }}
+                </span>
 
-            <span class="text-xs text-muted/70">{{ __('Belajar sesuai ritmemu, kapan saja.') }}</span>
+                <h1 class="text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl lg:text-[2.1rem]">
+                    {{ __('Selamat Datang di EduMindAI!') }}
+                </h1>
+
+                <p class="max-w-lg text-sm leading-relaxed text-brand-100/75 sm:text-[0.95rem]">
+                    {{ __('Teman belajar cerdas yang siap membantu kamu memahami materi, meningkatkan kemampuan, dan mencapai tujuan pembelajaran.') }}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a
+                        href="{{ route('library.index') }}"
+                        class="group inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900"
+                    >
+                        <i data-lucide="graduation-cap" class="size-4"></i>
+                        {{ __('Mulai Belajar') }}
+                        <i data-lucide="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-0.5"></i>
+                    </a>
+
+                    <span class="text-xs text-muted/70">{{ __('Belajar sesuai ritmemu, kapan saja.') }}</span>
+                </div>
+            </div>
+
+            <div aria-hidden="true" class="relative hidden size-44 shrink-0 select-none sm:block lg:size-52">
+                <div class="absolute inset-0 rounded-full bg-brand-500/15 blur-2xl"></div>
+                <div class="absolute inset-4 rounded-full border border-white/10"></div>
+                <div class="absolute inset-10 rounded-full border border-dashed border-white/15"></div>
+
+                <div class="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-3xl border border-white/15 bg-white/[0.08] shadow-2xl shadow-black/40 backdrop-blur-xl">
+                    <svg viewBox="0 0 24 24" fill="none" class="size-9 text-white/90">
+                        <path
+                            d="M12 2.4c.72 4.62 3.26 6.9 7.6 7.6-4.34.7-6.88 2.98-7.6 7.6-.72-4.62-3.26-6.9-7.6-7.6 4.34-.7 6.88-2.98 7.6-7.6Z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                </div>
+
+                <span class="absolute left-[6%] top-[18%] grid size-9 place-items-center rounded-xl border border-white/10 bg-white/[0.07] text-brand-200 backdrop-blur-md">
+                    <i data-lucide="book-open" class="size-4"></i>
+                </span>
+                <span class="absolute bottom-[12%] right-[8%] grid size-9 place-items-center rounded-xl border border-white/10 bg-white/[0.07] text-brand-200 backdrop-blur-md">
+                    <i data-lucide="check" class="size-4"></i>
+                </span>
+                <span class="absolute right-[12%] top-[24%] size-2 rounded-full bg-brand-300/70 shadow-[0_0_18px_4px_rgba(167,139,250,0.4)]"></span>
+                <span class="absolute bottom-[28%] left-[14%] size-1.5 rounded-full bg-brand-200/60"></span>
+            </div>
         </div>
     </section>
 
@@ -55,11 +94,11 @@
     @endif
 
     {{-- Statistik --}}
-    <section class="mt-10" aria-labelledby="ringkasan-aktivitas">
+    <section class="mt-8" aria-labelledby="ringkasan-aktivitas">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h2 id="ringkasan-aktivitas" class="text-lg font-semibold tracking-tight text-ink">{{ __('Ringkasan Aktivitas') }}</h2>
-                <p class="mt-1 text-sm leading-relaxed text-muted">{{ __('Angka dihitung dari aktivitas belajarmu sendiri di EduMindAI.') }}</p>
+                <p class="mt-1 text-sm text-muted">{{ __('Angka dihitung dari aktivitas belajarmu sendiri di EduMindAI.') }}</p>
             </div>
         </div>
 
@@ -109,8 +148,8 @@
     </section>
 
     {{-- Aktivitas belajar --}}
-    <section class="mt-10 grid gap-4 lg:grid-cols-3" aria-labelledby="aktivitas-belajar">
-        <div class="rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6 lg:col-span-2">
+    <section class="mt-8 grid gap-4 lg:grid-cols-3" aria-labelledby="aktivitas-belajar">
+        <div class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6 lg:col-span-2">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 id="aktivitas-belajar" class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
@@ -157,7 +196,7 @@
                         @endforeach
                     </svg>
 
-                    <div class="mt-2 flex justify-between text-[0.7rem] font-medium uppercase tracking-[0.1em] text-muted/60">
+                    <div class="mt-2 flex justify-between text-[0.65rem] font-medium uppercase tracking-[0.1em] text-muted/60">
                         @foreach ($activityBuckets as $point)
                             <span>{{ $point['label'] }}</span>
                         @endforeach
@@ -169,21 +208,21 @@
 
             <div class="mt-6 grid gap-3 border-t border-white/5 pt-5 sm:grid-cols-3">
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted/60">{{ __('Total belajar') }}</p>
+                    <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted/60">{{ __('Total belajar') }}</p>
                     <p class="mt-1 text-lg font-semibold text-ink">{{ $stats['studyDurationLabel'] }}</p>
                 </div>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted/60">{{ __('Materi selesai') }}</p>
+                    <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted/60">{{ __('Materi selesai') }}</p>
                     <p class="mt-1 text-lg font-semibold text-ink">{{ $stats['materialsCompleted'] }}</p>
                 </div>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted/60">{{ __('Latihan dan kuis selesai') }}</p>
+                    <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted/60">{{ __('Latihan dan kuis selesai') }}</p>
                     <p class="mt-1 text-lg font-semibold text-ink">{{ $stats['attemptsCompleted'] }}</p>
                 </div>
             </div>
         </div>
 
-        <div class="rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6">
+        <div class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
             <div class="flex items-start justify-between gap-3">
                 <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Progress Pembelajaran') }}</h2>
                 <i data-lucide="book-open-check" class="size-4.5 text-brand-300"></i>
@@ -197,24 +236,17 @@
                 <div class="mt-5 space-y-5">
                     @foreach ($subjectProgress as $item)
                         <div>
-                            <div class="flex items-center justify-between gap-3 text-sm">
-                                <span class="flex min-w-0 items-center gap-2 text-ink">
-                                    <i data-lucide="{{ $item['icon'] }}" class="size-4 shrink-0 {{ $item['iconClass'] }}"></i>
-                                    <span class="truncate">{{ $item['name'] }}</span>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="flex items-center gap-2 text-ink">
+                                    <i data-lucide="{{ $item['icon'] }}" class="size-4 {{ $item['iconClass'] }}"></i>
+                                    {{ $item['name'] }}
                                 </span>
-                                <span class="shrink-0 text-xs font-semibold text-muted tabular-nums">{{ $item['percent'] }}%</span>
+                                <span class="text-xs font-semibold text-muted">{{ $item['percent'] }}%</span>
                             </div>
-                            <div
-                                role="progressbar"
-                                aria-label="{{ __('Progres') }} {{ $item['name'] }}"
-                                aria-valuenow="{{ max(0, min(100, $item['percent'])) }}"
-                                aria-valuemin="0"
-                                aria-valuemax="100"
-                                class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
-                            >
+                            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
                                 <div class="h-full rounded-full bg-linear-to-r {{ $item['barClass'] }}" style="width: {{ max(0, min(100, $item['percent'])) }}%"></div>
                             </div>
-                            <p class="mt-1.5 text-xs text-muted/70">{{ $item['completed'] }} dari {{ $item['total'] }} materi selesai</p>
+                            <p class="mt-1 text-[0.68rem] text-muted/60">{{ $item['completed'] }} dari {{ $item['total'] }} materi selesai</p>
                         </div>
                     @endforeach
                 </div>
@@ -223,7 +255,7 @@
     </section>
 
     {{-- Aktivitas terbaru --}}
-    <section class="mt-10" aria-labelledby="aktivitas-terbaru">
+    <section class="mt-8" aria-labelledby="aktivitas-terbaru">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h2 id="aktivitas-terbaru" class="text-lg font-semibold tracking-tight text-ink">{{ __('Aktivitas Terbaru') }}</h2>
@@ -236,23 +268,23 @@
                 <x-app.empty-state icon="history" title="{{ __('Belum ada aktivitas') }}" description="{{ __('Aktivitas belajar yang kamu lakukan akan muncul di sini.') }}" />
             </div>
         @else
-            <div class="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-night-800/80 shadow-panel">
-                <ul class="divide-y divide-white/[0.06]">
+            <div class="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+                <ul class="divide-y divide-white/5">
                     @foreach ($recentActivities as $activity)
                         <li>
                             @if ($activity['url'])
-                                <a href="{{ $activity['url'] }}" class="flex items-start gap-3 px-4 py-3.5 transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400/60 sm:px-5">
+                                <a href="{{ $activity['url'] }}" class="flex items-start gap-3 px-4 py-3.5 transition hover:bg-white/5 sm:px-5">
                             @else
                                 <div class="flex items-start gap-3 px-4 py-3.5 sm:px-5">
                             @endif
-                                <span class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-brand-300">
+                                <span class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-brand-200">
                                     <i data-lucide="{{ $activity['icon'] }}" class="size-4"></i>
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-sm font-medium text-ink">{{ $activity['title'] }}</span>
-                                    <span class="mt-0.5 block text-xs leading-relaxed text-muted">{{ $activity['description'] }}</span>
+                                    <span class="mt-0.5 block truncate text-xs text-muted">{{ $activity['description'] }}</span>
                                 </span>
-                                <span class="shrink-0 whitespace-nowrap text-[0.7rem] text-muted/70">{{ $activity['at']->locale(app()->getLocale())->diffForHumans() }}</span>
+                                <span class="shrink-0 text-[0.68rem] text-muted/60">{{ $activity['at']->locale(app()->getLocale())->diffForHumans() }}</span>
                             @if ($activity['url'])
                                 </a>
                             @else
@@ -266,7 +298,7 @@
     </section>
 
     {{-- Materi terbaru --}}
-    <section class="mt-10" aria-labelledby="materi-terbaru">
+    <section class="mt-8" aria-labelledby="materi-terbaru">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h2 id="materi-terbaru" class="text-lg font-semibold tracking-tight text-ink">{{ __('Materi Terbaru') }}</h2>

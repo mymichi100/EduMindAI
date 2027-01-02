@@ -3,8 +3,8 @@
 @section('title', __('Riwayat Latihan Perpustakaan'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
 @endphp
 
 @section('content')
@@ -31,12 +31,12 @@
             ['Rata-rata nilai', $stats['average'], 'chart-column', 'text-sky-200'],
             ['Nilai terbaik', $stats['best'], 'award', 'text-emerald-200'],
         ] as [$label, $value, $icon, $tone])
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/80 px-4 py-3.5">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                     <i data-lucide="{{ $icon }}" class="size-4"></i>
                 </span>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
                     <p class="text-lg font-semibold text-ink">{{ $value }}</p>
                 </div>
             </div>
@@ -50,7 +50,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[46rem] text-left text-sm">
                     <thead>
-                        <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                        <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                             <th class="px-3 py-3">{{ __('Materi / Bab') }}</th>
                             <th class="px-3 py-3">{{ __('Dikumpulkan') }}</th>
                             <th class="px-3 py-3">{{ __('Benar') }}</th>

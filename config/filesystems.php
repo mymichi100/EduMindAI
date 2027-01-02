@@ -30,19 +30,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Pemetaan Storage Lewat Rewrite
-    |--------------------------------------------------------------------------
-    |
-    | Shared hosting tanpa symlink (mis. InfinityFree) memetakan URL /storage
-    | ke storage/app/public lewat .htaccess di root proyek. Set nilai ini true
-    | agar halaman keamanan admin mengenali penyimpanan tanpa symlink.
-    |
-    */
-
-    'public_storage_rewrite' => (bool) env('PUBLIC_STORAGE_REWRITE', false),
-
-    /*
-    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

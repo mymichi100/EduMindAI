@@ -3,9 +3,9 @@
 @section('title', __('Materi Pembelajaran'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
 @endphp
 
 @section('content')
@@ -27,12 +27,12 @@
             ['Draf', $stats['draft'], 'file-text', 'text-amber-200'],
             ['Dengan dokumen', $stats['withDocument'], 'folder-open', 'text-sky-300'],
         ] as [$label, $value, $icon, $tone])
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/80 px-4 py-3.5">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                     <i data-lucide="{{ $icon }}" class="size-4"></i>
                 </span>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
                     <p class="text-lg font-semibold text-ink">{{ number_format($value, 0, ',', '.') }}</p>
                 </div>
             </div>
@@ -102,7 +102,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[60rem] text-left text-sm">
                     <thead>
-                        <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                        <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                             <th class="px-4 py-3 font-semibold sm:px-5">{{ __('Materi') }}</th>
                             <th class="px-3 py-3 font-semibold">{{ __('Mata Pelajaran') }}</th>
                             <th class="px-3 py-3 font-semibold">{{ __('Kategori') }}</th>
@@ -130,28 +130,28 @@
                                 <td class="px-3 py-3.5 text-sm text-muted">{{ $material->materialCategory?->name ?: ($material->category ?: '—') }}</td>
                                 <td class="px-3 py-3.5 text-xs text-muted">{{ $material->grade_level ? $material->gradeLevelLabel() : '—' }}</td>
                                 <td class="px-3 py-3.5">
-                                    <span class="inline-flex rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] {{ $material->status === \App\Models\LearningMaterial::STATUS_PUBLISHED ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-amber-400/20 bg-amber-400/10 text-amber-200' }}">
+                                    <span class="inline-flex rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] {{ $material->status === \App\Models\LearningMaterial::STATUS_PUBLISHED ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-amber-400/20 bg-amber-400/10 text-amber-200' }}">
                                         {{ $material->statusLabel() }}
                                     </span>
                                 </td>
                                 <td class="px-3 py-3.5 text-xs text-muted">{{ $material->created_at?->locale(app()->getLocale())->translatedFormat('d M Y') }}</td>
                                 <td class="px-4 py-3.5 sm:px-5">
                                     <div class="flex items-center justify-end gap-1.5">
-                                        <a href="{{ route('admin.materials.show', $material) }}" title="{{ __('Lihat detail') }}" class="grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                                        <a href="{{ route('admin.materials.show', $material) }}" title="{{ __('Lihat detail') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                                             <i data-lucide="eye" class="size-3.5"></i>
                                             <span class="sr-only">Lihat {{ $material->title }}</span>
                                         </a>
-                                        <a href="{{ route('admin.materials.edit', $material) }}" title="{{ __('Edit materi') }}" class="grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                                        <a href="{{ route('admin.materials.edit', $material) }}" title="{{ __('Edit materi') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                                             <i data-lucide="pencil" class="size-3.5"></i>
                                             <span class="sr-only">Edit {{ $material->title }}</span>
                                         </a>
                                         <x-admin.confirm-modal
                                             :action="route('admin.materials.destroy', $material)"
                                             title="{{ __('Hapus materi ini?') }}"
-                                            :description="'Materi “'.$material->title.'” dan dokumennya akan dihapus permanen.'"
+                                            :description="'Materi \"'.$material->title.'\" dan dokumennya akan dihapus permanen.'"
                                             label="{{ __('Hapus') }}"
                                             icon-only
-                                            button-class="grid size-11 place-items-center rounded-lg lg:size-8 border border-rose-400/20 bg-rose-400/5 text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
+                                            button-class="grid size-8 place-items-center rounded-lg border border-rose-400/20 bg-rose-400/5 text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
                                         />
                                     </div>
                                 </td>

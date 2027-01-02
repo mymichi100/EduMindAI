@@ -5,7 +5,7 @@
 @section('content')
     <x-auth.card>
         <div class="mb-7 space-y-2">
-            <h1 class="font-display text-[1.9rem] leading-[1.15] text-ink sm:text-[2.1rem]">
+            <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
                 {{ __('Lupa Password?') }}
             </h1>
             <p class="text-sm leading-relaxed text-muted">

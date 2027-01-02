@@ -3,9 +3,9 @@
 @section('title', $material->title)
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-wait disabled:opacity-70';
-    $chip = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs lg:min-h-0 lg:px-3 lg:py-1.5 font-medium text-muted transition hover:border-brand-400/40 hover:text-ink disabled:cursor-wait disabled:opacity-70';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-wait disabled:opacity-70';
+    $chip = 'inline-flex items-center justify-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-muted transition hover:border-brand-400/40 hover:text-ink disabled:cursor-wait disabled:opacity-70';
     $chatMessages = $messages->map(fn ($message) => ['role' => $message->role, 'content' => $message->content])->values();
 @endphp
 
@@ -20,27 +20,28 @@
         <span aria-current="page" class="truncate text-brand-200">{{ $material->title }}</span>
     </nav>
 
-    <header class="relative mt-3 overflow-hidden rounded-3xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-7">
+    <header class="relative mt-3 overflow-hidden rounded-3xl border border-white/10 bg-night-800/60 p-5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-7">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <div class="absolute -right-20 -top-24 size-64 rounded-full bg-brand-500/15 blur-[90px]"></div>
             <div class="absolute inset-x-10 top-0 h-px bg-linear-to-r from-transparent via-brand-400/60 to-transparent"></div>
         </div>
 
         <div class="relative">
             <div class="flex flex-wrap items-center gap-2">
                 @if ($subject)
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-brand-200">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-brand-200">
                         <i data-lucide="book-open" class="size-3"></i>
                         {{ $subject->name }}
                     </span>
                 @endif
                 @if ($chapter)
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted">
                         <i data-lucide="layers" class="size-3"></i>
                         {{ $chapter->title }}
                     </span>
                 @endif
                 @if ($progress->isCompleted())
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-emerald-200">
                         <i data-lucide="circle-check" class="size-3"></i>
                         {{ __('Selesai') }}
                     </span>
@@ -63,7 +64,7 @@
                     <span class="font-semibold text-ink">{{ $progress->progress }}%</span>
                 </div>
                 <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow="{{ $progress->progress }}" aria-valuemin="0" aria-valuemax="100">
-                    <div class="h-full rounded-full bg-brand-500" style="width: {{ min(100, (int) $progress->progress) }}%"></div>
+                    <div class="h-full rounded-full bg-linear-to-r from-brand-400 to-brand-600" style="width: {{ min(100, (int) $progress->progress) }}%"></div>
                 </div>
             </div>
         </div>
@@ -167,7 +168,7 @@
                             <div class="rounded-xl border border-white/5 bg-night-900/40 p-4">
                                 <p class="text-sm font-medium text-ink">{{ $example['question'] }}</p>
                                 <div class="mt-2 border-t border-white/5 pt-2">
-                                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-brand-200/80">{{ __('Pembahasan') }}</p>
+                                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-brand-200/80">{{ __('Pembahasan') }}</p>
                                     <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-muted">{{ $example['answer'] }}</p>
                                 </div>
                             </div>
@@ -328,7 +329,7 @@
                 <div class="mt-4 max-h-72 space-y-2.5 overflow-y-auto pr-1" role="log" aria-live="polite">
                     <template x-for="(message, index) in messages" :key="index">
                         <div class="rounded-xl border px-3.5 py-2.5 text-sm leading-relaxed" :class="message.role === 'assistant' ? 'border-white/5 bg-night-900/50 text-muted' : 'border-brand-400/25 bg-brand-500/10 text-brand-100'">
-                            <p class="mb-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em]" :class="message.role === 'assistant' ? 'text-brand-200/80' : 'text-brand-200'" x-text="message.role === 'assistant' ? 'AI Tutor' : 'Kamu'"></p>
+                            <p class="mb-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em]" :class="message.role === 'assistant' ? 'text-brand-200/80' : 'text-brand-200'" x-text="message.role === 'assistant' ? 'AI Tutor' : 'Kamu'"></p>
                             <p class="whitespace-pre-line" x-text="message.content"></p>
                         </div>
                     </template>
@@ -342,13 +343,13 @@
 
                 <form class="mt-3 flex gap-2" x-on:submit.prevent="ask('tanya')">
                     <label for="ai-question" class="sr-only">Pertanyaan untuk AI Tutor</label>
-                    <input id="ai-question" type="text" x-model="question" maxlength="1000" placeholder="Tulis pertanyaanmu..." class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30">
+                    <input id="ai-question" type="text" x-model="question" maxlength="1000" placeholder="Tulis pertanyaanmu..." class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30">
                     <button type="submit" class="{{ $primary }} shrink-0 px-3.5" :disabled="loading" aria-label="Kirim pertanyaan">
                         <i data-lucide="send" class="size-4"></i>
                     </button>
                 </form>
 
-                <p class="mt-2.5 text-[0.7rem] leading-relaxed text-muted/60" x-show="error" x-text="error" role="alert"></p>
+                <p class="mt-2.5 text-[0.68rem] leading-relaxed text-muted/60" x-show="error" x-text="error" role="alert"></p>
             </section>
         </aside>
     </div>

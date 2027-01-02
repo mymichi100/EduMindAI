@@ -3,7 +3,7 @@
 @section('title', __('Cyber Security'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
     $fmt = fn ($value) => $value?->copy()->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?? '—';
     $stateMap = [
         'ok' => [
@@ -40,7 +40,7 @@
             <h2 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">{{ __('Cyber Security') }}</h2>
             <p class="mt-1 text-sm text-muted">{{ __('Pemantauan defensif berdasarkan pemeriksaan konfigurasi dan log nyata.') }}</p>
         </div>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted">
             <i data-lucide="activity" class="size-3.5 text-brand-300"></i>
             Diperiksa {{ $fmt(now()) }}
         </span>
@@ -53,7 +53,7 @@
                     <i data-lucide="{{ $state['icon'] }}" class="size-5"></i>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.08em] {{ $state['text'] }}">{{ __('Status keamanan aplikasi') }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.14em] {{ $state['text'] }}">{{ __('Status keamanan aplikasi') }}</p>
                     <p class="mt-0.5 text-lg font-semibold {{ $state['title'] }}">{{ $state['label'] }}</p>
                     <p class="mt-1 max-w-2xl text-xs leading-relaxed {{ $state['text'] }}">
                         {{ $dangers }} pemeriksaan berisiko dan {{ $warnings }} peringatan dari {{ count($checks) }} pemeriksaan yang tersedia. Status ini tidak menjamin keamanan absolut; gunakan bersama audit dan pemantauan server.
@@ -61,7 +61,7 @@
                 </div>
             </div>
 
-            <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-ink transition hover:border-white/20">
+            <a href="{{ route('admin.users.index', ['role' => 'admin']) }}" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-ink transition hover:border-white/20">
                 <i data-lucide="users" class="size-4"></i>
                 {{ __('Kelola akun admin') }}
             </a>
@@ -75,21 +75,21 @@
             ['IP mencurigakan', number_format($suspicious->count(), 0, ',', '.'), '≥5 gagal', 'radar', 'text-sky-300'],
             ['Sesi aktif', number_format($activeSessionCount, 0, ',', '.'), '30 menit', 'monitor-smartphone', 'text-emerald-200'],
         ] as [$label, $value, $unit, $icon, $tone])
-            <div class="rounded-2xl border border-white/10 bg-night-800/80 p-4">
+            <div class="rounded-2xl border border-white/10 bg-night-800/50 p-4 backdrop-blur-xl">
                 <div class="flex items-center justify-between gap-2">
                     <span class="grid size-9 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                         <i data-lucide="{{ $icon }}" class="size-4"></i>
                     </span>
-                    <span class="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted/60">{{ $unit }}</span>
+                    <span class="text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-muted/60">{{ $unit }}</span>
                 </div>
                 <p class="mt-3 text-xl font-semibold text-ink">{{ $value }}</p>
-                <p class="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted/70">{{ $label }}</p>
+                <p class="text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-muted/70">{{ $label }}</p>
             </div>
         @endforeach
     </section>
 
     <section class="mt-4 grid gap-4 lg:grid-cols-2" aria-label="{{ __('Pemeriksaan keamanan') }}">
-        <div class="{{ $card }} min-w-0">
+        <div class="{{ $card }}">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="clipboard-list" class="size-4.5 text-brand-300"></i>
                 {{ __('Pemeriksaan Konfigurasi') }}
@@ -108,14 +108,14 @@
                         </span>
                         <div class="min-w-0">
                             <p class="text-xs font-medium text-ink">{{ $check['label'] }}</p>
-                            <p class="mt-0.5 text-[0.7rem] leading-relaxed text-muted">{{ $check['detail'] }}</p>
+                            <p class="mt-0.5 text-[0.68rem] leading-relaxed text-muted">{{ $check['detail'] }}</p>
                         </div>
                     </li>
                 @endforeach
             </ul>
         </div>
 
-        <div class="{{ $card }} min-w-0">
+        <div class="{{ $card }}">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="radar" class="size-4.5 text-rose-300"></i>
                 {{ __('Indikasi Login Berulang') }}
@@ -128,7 +128,7 @@
                 <div class="mt-4 overflow-x-auto">
                     <table class="w-full min-w-[26rem] text-left text-sm">
                         <thead>
-                            <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                            <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                                 <th class="pb-2.5 pr-3 font-semibold">{{ __('Alamat IP') }}</th>
                                 <th class="px-3 pb-2.5 font-semibold">{{ __('Percobaan') }}</th>
                                 <th class="pb-2.5 pl-3 font-semibold">{{ __('Terakhir') }}</th>
@@ -139,7 +139,7 @@
                                 <tr>
                                     <td class="py-2.5 pr-3 font-mono text-xs text-ink">{{ $row->ip_address }}</td>
                                     <td class="px-3 py-2.5">
-                                        <span class="inline-flex rounded-full border border-rose-400/20 bg-rose-400/10 px-2 py-0.5 text-[0.7rem] font-semibold text-rose-300">{{ $row->attempts }}×</span>
+                                        <span class="inline-flex rounded-full border border-rose-400/20 bg-rose-400/10 px-2 py-0.5 text-[0.62rem] font-semibold text-rose-300">{{ $row->attempts }}×</span>
                                     </td>
                                     <td class="pl-3 py-2.5 text-xs text-muted">{{ \Illuminate\Support\Carbon::parse($row->last_attempt)->locale(app()->getLocale())->diffForHumans() }}</td>
                                 </tr>
@@ -158,9 +158,9 @@
                         <li class="flex items-start justify-between gap-3 text-xs">
                             <span class="min-w-0">
                                 <span class="block truncate text-ink">{{ $attempt->email }}</span>
-                                <span class="block font-mono text-[0.7rem] text-muted">{{ $attempt->ip_address ?: 'IP tidak tersedia' }}</span>
+                                <span class="block font-mono text-[0.65rem] text-muted">{{ $attempt->ip_address ?: 'IP tidak tersedia' }}</span>
                             </span>
-                            <span class="shrink-0 text-[0.7rem] text-muted/70">{{ $fmt($attempt->created_at) }}</span>
+                            <span class="shrink-0 text-[0.65rem] text-muted/70">{{ $fmt($attempt->created_at) }}</span>
                         </li>
                     @endforeach
                 </ul>
@@ -169,7 +169,7 @@
     </section>
 
     <section class="mt-4 grid gap-4 lg:grid-cols-2" aria-label="{{ __('Riwayat keamanan') }}">
-        <div class="{{ $card }} min-w-0">
+        <div class="{{ $card }}">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="log-in" class="size-4.5 text-emerald-300"></i>
                 {{ __('Riwayat Login Admin') }}
@@ -184,16 +184,16 @@
                         <li class="flex items-start justify-between gap-3 py-2.5">
                             <div class="min-w-0">
                                 <p class="truncate text-xs font-medium text-ink">{{ $attempt->user?->name ?? $attempt->email }}</p>
-                                <p class="truncate text-[0.7rem] text-muted">{{ $attempt->ip_address ?: 'IP tidak tersedia' }} &middot; {{ $attempt->user_agent ? \Illuminate\Support\Str::limit($attempt->user_agent, 42) : 'Perangkat tidak tercatat' }}</p>
+                                <p class="truncate text-[0.65rem] text-muted">{{ $attempt->ip_address ?: 'IP tidak tersedia' }} &middot; {{ $attempt->user_agent ? \Illuminate\Support\Str::limit($attempt->user_agent, 42) : 'Perangkat tidak tercatat' }}</p>
                             </div>
-                            <span class="shrink-0 text-[0.7rem] text-muted/70">{{ $fmt($attempt->created_at) }}</span>
+                            <span class="shrink-0 text-[0.65rem] text-muted/70">{{ $fmt($attempt->created_at) }}</span>
                         </li>
                     @endforeach
                 </ul>
             @endif
         </div>
 
-        <div class="{{ $card }} min-w-0">
+        <div class="{{ $card }}">
             <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
                 <i data-lucide="history" class="size-4.5 text-amber-300"></i>
                 {{ __('Riwayat Perubahan Data Penting') }}
@@ -212,7 +212,7 @@
                                     <span class="font-medium">{{ $activity->actionLabel() }}</span>
                                     <span class="text-muted">— {{ $activity->description }}</span>
                                 </p>
-                                <p class="text-[0.7rem] text-muted/60">{{ $activity->user?->name ?? 'Sistem' }} &middot; {{ $fmt($activity->created_at) }}</p>
+                                <p class="text-[0.65rem] text-muted/60">{{ $activity->user?->name ?? 'Sistem' }} &middot; {{ $fmt($activity->created_at) }}</p>
                             </div>
                         </li>
                     @endforeach
@@ -247,18 +247,18 @@
                                 <p class="truncate text-xs font-medium text-ink">
                                     {{ $first->name }}
                                     @if ((int) $userId === auth()->id())
-                                        <span class="ml-1 rounded-full border border-brand-400/20 bg-brand-500/10 px-1.5 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-brand-200">{{ __('Sesi ini') }}</span>
+                                        <span class="ml-1 rounded-full border border-brand-400/20 bg-brand-500/10 px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.08em] text-brand-200">{{ __('Sesi ini') }}</span>
                                     @endif
                                 </p>
-                                <p class="truncate text-[0.7rem] text-muted">{{ $first->email }} &middot; {{ $otherSessions }} sesi</p>
-                                <p class="truncate text-[0.7rem] text-muted/60">{{ $sessions->pluck('ip_address')->filter()->unique()->implode(', ') ?: 'IP tidak tersedia' }} &middot; aktif {{ $lastActivity->locale(app()->getLocale())->diffForHumans() }}</p>
+                                <p class="truncate text-[0.65rem] text-muted">{{ $first->email }} &middot; {{ $otherSessions }} sesi</p>
+                                <p class="truncate text-[0.62rem] text-muted/60">{{ $sessions->pluck('ip_address')->filter()->unique()->implode(', ') ?: 'IP tidak tersedia' }} &middot; aktif {{ $lastActivity->locale(app()->getLocale())->diffForHumans() }}</p>
                             </div>
                         </div>
 
                         <form method="POST" action="{{ route('admin.security.sessions.destroy', $userId) }}">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[0.7rem] font-medium text-muted transition hover:border-rose-400/30 hover:text-rose-300">
+                            <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[0.68rem] font-medium text-muted transition hover:border-rose-400/30 hover:text-rose-300">
                                 <i data-lucide="log-out" class="size-3.5"></i>
                                 {{ __('Akhiri sesi lain') }}
                             </button>

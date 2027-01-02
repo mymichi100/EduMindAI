@@ -3,9 +3,9 @@
 @section('title', $summary->title)
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 outline-none transition duration-300 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
 @endphp
 
 @section('content')
@@ -83,7 +83,7 @@
                     {{ __('PDF') }}
                 </a>
 
-                <button type="button" x-on:click="confirmDelete = true" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-2.5 text-sm font-medium text-rose-200 outline-none transition hover:border-rose-400/40 hover:bg-rose-400/15 focus-visible:ring-2 focus-visible:ring-rose-400/60">
+                <button type="button" x-on:click="confirmDelete = true" class="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-2.5 text-sm font-medium text-rose-200 outline-none transition hover:border-rose-400/40 hover:bg-rose-400/15 focus-visible:ring-2 focus-visible:ring-rose-400/60">
                     <i data-lucide="trash-2" class="size-4"></i>
                     {{ __('Hapus') }}
                 </button>
@@ -216,7 +216,7 @@
                             <dd class="text-right text-ink">{{ $summary->created_at?->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}</dd>
                         </div>
                     </dl>
-                    <p class="mt-3 flex items-start gap-1.5 rounded-lg border border-white/5 bg-white/[0.02] px-2.5 py-2 text-[0.7rem] leading-relaxed text-muted/60">
+                    <p class="mt-3 flex items-start gap-1.5 rounded-lg border border-white/5 bg-white/[0.02] px-2.5 py-2 text-[0.68rem] leading-relaxed text-muted/60">
                         <i data-lucide="info" class="mt-0.5 size-3.5 shrink-0"></i>
                         {{ __('Rangkuman dibuat AI berdasarkan materi yang kamu berikan. Periksa kembali bagian yang penting.') }}
                     </p>
@@ -229,14 +229,14 @@
             x-show="confirmDelete"
             x-cloak
             x-transition.opacity
-            class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
+            class="fixed inset-0 z-50 flex items-center justify-center px-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="judul-hapus-rangkuman"
             x-on:keydown.escape.window="confirmDelete = false"
         >
             <div class="absolute inset-0 bg-night-950/80 backdrop-blur-sm" x-on:click="confirmDelete = false" aria-hidden="true"></div>
-            <div class="relative max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-night-800 p-5 shadow-2xl">
+            <div class="relative w-full max-w-sm rounded-2xl border border-white/10 bg-night-800 p-5 shadow-2xl">
                 <div class="flex items-start gap-3">
                     <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-rose-400/10 text-rose-300 ring-1 ring-rose-400/20">
                         <i data-lucide="triangle-alert" class="size-5"></i>
@@ -247,13 +247,13 @@
                     </div>
                 </div>
                 <div class="mt-5 flex justify-end gap-2">
-                    <button type="button" x-on:click="confirmDelete = false" class="min-h-11 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:text-ink">
+                    <button type="button" x-on:click="confirmDelete = false" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-muted transition hover:text-ink">
                         {{ __('Batal') }}
                     </button>
                     <form method="POST" action="{{ route('summaries.destroy', $summary) }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-rose-500/90 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500">
+                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/90 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500">
                             <i data-lucide="trash-2" class="size-3.5"></i>
                             {{ __('Hapus') }}
                         </button>

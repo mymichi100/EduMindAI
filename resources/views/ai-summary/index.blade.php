@@ -3,10 +3,10 @@
 @section('title', __('Rangkuman AI'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 outline-none transition duration-300 disabled:cursor-not-allowed disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
-    $field = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink sm:text-sm outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $pager = 'inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
+    $field = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $pager = 'inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60';
 @endphp
 
 @section('content')
@@ -27,7 +27,7 @@
             </p>
         </div>
 
-        <span class="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/80 sm:self-auto">
+        <span class="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted/80 sm:self-auto">
             <i data-lucide="notebook-pen" class="size-3.5 text-brand-300"></i>
             {{ $totalSummaries }} rangkuman tersimpan
         </span>
@@ -36,7 +36,7 @@
     <div class="mt-6 grid gap-5 lg:grid-cols-12 lg:items-start">
         {{-- Form --}}
         <section
-            class="{{ $card }} relative min-w-0 overflow-hidden lg:col-span-7"
+            class="{{ $card }} relative overflow-hidden lg:col-span-7"
             aria-labelledby="buat-rangkuman"
             x-data="{
                 source: @js(old('source_type', 'teks')),
@@ -89,14 +89,14 @@
                         <div class="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-night-900/60 p-1">
                             <label class="cursor-pointer">
                                 <input type="radio" name="source_choice" id="source-teks" value="teks" class="peer sr-only" x-model="source">
-                                <span class="flex items-center justify-center gap-1.5 min-h-11 rounded-lg px-2 py-2 text-xs font-medium text-muted transition peer-checked:bg-brand-500/20 peer-checked:text-brand-100 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/60">
+                                <span class="flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium text-muted transition peer-checked:bg-brand-500/20 peer-checked:text-brand-100 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/60">
                                     <i data-lucide="file-text" class="size-3.5"></i>
                                     {{ __('Teks') }}
                                 </span>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="source_choice" id="source-file" value="file" class="peer sr-only" x-model="source">
-                                <span class="flex items-center justify-center gap-1.5 min-h-11 rounded-lg px-2 py-2 text-xs font-medium text-muted transition peer-checked:bg-brand-500/20 peer-checked:text-brand-100 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/60">
+                                <span class="flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium text-muted transition peer-checked:bg-brand-500/20 peer-checked:text-brand-100 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400/60">
                                     <i data-lucide="paperclip" class="size-3.5"></i>
                                     {{ __('File') }}
                                 </span>
@@ -116,7 +116,7 @@
                                         <i data-lucide="{{ $value === 'singkat' ? 'minus' : ($value === 'lengkap' ? 'layers' : 'list-checks') }}" class="size-3.5 text-brand-300"></i>
                                         {{ $label }}
                                     </span>
-                                    <span class="text-[0.7rem] leading-relaxed text-muted/80">
+                                    <span class="text-[0.68rem] leading-relaxed text-muted/80">
                                         {{ ['singkat' => 'Inti materi saja', 'sedang' => 'Seimbang & jelas', 'lengkap' => 'Detail dan mendalam'][$value] }}
                                     </span>
                                 </span>
@@ -132,7 +132,7 @@
                 <div x-show="source === 'teks'" x-cloak>
                     <label for="material" class="mb-1.5 flex items-center justify-between gap-2 text-xs font-medium text-muted">
                         <span>{{ __('Materi pelajaran') }}</span>
-                        <span class="tabular-nums text-[0.7rem] text-muted/60" x-text="chars.toLocaleString('id-ID') + ' / 50.000 karakter'"></span>
+                        <span class="tabular-nums text-[0.68rem] text-muted/60" x-text="chars.toLocaleString('id-ID') + ' / 50.000 karakter'"></span>
                     </label>
                     <textarea
                         id="material"
@@ -211,7 +211,7 @@
         </section>
 
         {{-- Riwayat --}}
-        <aside class="min-w-0 space-y-5 lg:col-span-5">
+        <aside class="space-y-5 lg:col-span-5">
             <section class="{{ $card }}" aria-labelledby="riwayat-rangkuman">
                 <div class="flex items-start justify-between gap-3">
                     <div>
@@ -242,7 +242,7 @@
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm font-medium text-ink">{{ $item->title }}</span>
-                                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.7rem] text-muted/70">
+                                        <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.68rem] text-muted/70">
                                             <span class="inline-flex items-center gap-1 rounded-full bg-white/5 px-1.5 py-0.5">
                                                 <i data-lucide="graduation-cap" class="size-3"></i>
                                                 {{ $item->subject }}

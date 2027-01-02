@@ -5,9 +5,9 @@
     $done = $progress?->isCompleted();
 @endphp
 
-<article class="group flex flex-col rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel transition duration-300 hover:border-white/20">
+<article class="group flex flex-col rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl transition duration-300 hover:border-white/20">
     <div class="flex items-start justify-between gap-3">
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-brand-200">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-brand-200">
             <i data-lucide="{{ $document->isAi ? 'sparkles' : 'book-open' }}" class="size-3"></i>
             {{ \Illuminate\Support\Str::limit($document->category ?? 'Materi', 22) }}
         </span>
@@ -33,7 +33,7 @@
     </p>
 
     <div class="mt-auto pt-5">
-        <div class="flex flex-wrap items-center gap-2 text-[0.7rem] text-muted">
+        <div class="flex flex-wrap items-center gap-2 text-[0.68rem] text-muted">
             <span class="inline-flex items-center gap-1 rounded-full border border-white/10 px-2 py-0.5">
                 <i data-lucide="graduation-cap" class="size-3"></i>
                 {{ $document->gradeLabel() }}

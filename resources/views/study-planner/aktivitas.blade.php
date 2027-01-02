@@ -21,9 +21,9 @@
         ['key' => 'aktivitas', 'label' => 'Aktivitas', 'icon' => 'timer'],
     ];
 
-    $secondaryButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
-    $iconButton = 'grid size-11 shrink-0 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
-    $fieldClass = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink sm:text-sm outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $secondaryButton = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand-400/40 hover:bg-brand-500/10 hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $iconButton = 'grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60';
+    $fieldClass = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
     $activeFiltersCount = (int) ($filters['subject'] !== '') + (int) ($filters['from'] !== null) + (int) ($filters['to'] !== null);
 @endphp
 
@@ -71,7 +71,7 @@
         @endif
 
         {{-- Navigasi tab planner --}}
-        <nav aria-label="{{ __('Bagian Study Planner') }}" class="mt-5 flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-night-800/70 p-1.5">
+        <nav aria-label="{{ __('Bagian Study Planner') }}" class="mt-5 flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-night-800/40 p-1.5 backdrop-blur-xl">
             @foreach ($tabs as $item)
                 <a
                     href="{{ route('study-planner', ['tab' => $item['key']]) }}"
@@ -119,7 +119,7 @@
         </section>
 
         {{-- Filter --}}
-        <section aria-label="{{ __('Filter riwayat aktivitas') }}" class="mt-5 rounded-3xl border border-white/10 bg-night-800/80 p-4 shadow-panel sm:p-5">
+        <section aria-label="{{ __('Filter riwayat aktivitas') }}" class="mt-5 rounded-3xl border border-white/10 bg-night-800/50 p-4 shadow-[0_25px_70px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <span class="grid size-9 place-items-center rounded-xl border border-white/10 bg-white/5 text-brand-200">
@@ -132,7 +132,7 @@
                 </div>
 
                 @if ($hasActiveFilters)
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-400/25 bg-brand-500/10 px-2.5 py-1 text-[0.7rem] font-semibold text-brand-200">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-400/25 bg-brand-500/10 px-2.5 py-1 text-[0.65rem] font-semibold text-brand-200">
                         <i data-lucide="filter" class="size-3"></i>
                         {{ $activeFiltersCount }} filter aktif
                     </span>
@@ -165,7 +165,7 @@
                 <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-2">
                     <button
                         type="submit"
-                        class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
+                        class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
                     >
                         <i data-lucide="search" class="size-4"></i>
                         {{ __('Terapkan') }}
@@ -187,7 +187,7 @@
         <div class="mt-5 grid gap-5 lg:grid-cols-5">
             @unless ($demoMode)
                 {{-- Focus Timer --}}
-                <section class="min-w-0 rounded-3xl border border-brand-400/25 bg-night-800/80 p-5 shadow-panel sm:p-6 lg:col-span-2">
+                <section class="min-w-0 rounded-3xl border border-brand-400/25 bg-linear-to-br from-brand-700/25 via-night-800/70 to-night-900/80 p-5 shadow-[0_25px_70px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6 lg:col-span-2">
                     <div class="flex items-center gap-2.5">
                         <span class="grid size-10 place-items-center rounded-xl border border-brand-400/25 bg-brand-500/15 text-brand-200">
                             <i data-lucide="timer" class="size-5"></i>
@@ -242,26 +242,26 @@
                             <button
                                 type="button"
                                 x-on:click="startTimer()"
-                                class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
                             >
                                 <i data-lucide="play" class="size-4"></i>
                                 {{ __('Mulai Belajar') }}
                             </button>
-                            <a href="{{ route('study-planner.sessions.create') }}" class="mt-2 flex min-h-11 items-center justify-center gap-1.5 text-xs font-medium text-brand-200 transition hover:text-brand-100">
+                            <a href="{{ route('study-planner.sessions.create') }}" class="mt-2 flex items-center justify-center gap-1.5 text-[0.7rem] font-medium text-brand-200 transition hover:text-brand-100">
                                 <i data-lucide="plus" class="size-3.5"></i>
                                 {{ __('Catat aktivitas yang sudah selesai') }}
                             </a>
                         </div>
 
                         <div x-show="timer.running" x-cloak class="rounded-2xl border border-white/10 bg-night-950/40 p-4 text-center">
-                            <p class="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted/70">{{ __('Sedang berjalan') }}</p>
+                            <p class="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-muted/70">{{ __('Sedang berjalan') }}</p>
                             <p class="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-white" x-text="elapsedLabel()">00:00</p>
 
                             <div class="mt-3 flex flex-col gap-2 sm:flex-row">
                                 <button
                                     type="button"
                                     x-on:click="finishTimer()"
-                                    class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/15 px-3 py-2 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                                    class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/15 px-3 py-2 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-400/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
                                 >
                                     <i data-lucide="square" class="size-3.5"></i>
                                     {{ __('Selesaikan Sesi') }}
@@ -269,7 +269,7 @@
                                 <button
                                     type="button"
                                     x-on:click="cancelTimer()"
-                                    class="min-h-11 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                                    class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                                 >
                                     {{ __('Batal') }}
                                 </button>
@@ -280,7 +280,7 @@
             @endunless
 
             {{-- Riwayat Aktivitas --}}
-            <section class="min-w-0 rounded-3xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6 {{ $demoMode ? 'lg:col-span-5' : 'lg:col-span-3' }}">
+            <section class="min-w-0 rounded-3xl border border-white/10 bg-night-800/50 p-5 shadow-[0_25px_70px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6 {{ $demoMode ? 'lg:col-span-5' : 'lg:col-span-3' }}">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="min-w-0">
                         <h2 class="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
@@ -291,11 +291,11 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-400/20 bg-brand-500/10 px-2.5 py-1 text-[0.7rem] font-semibold tabular-nums text-brand-200">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-400/20 bg-brand-500/10 px-2.5 py-1 text-[0.65rem] font-semibold tabular-nums text-brand-200">
                             <i data-lucide="hourglass" class="size-3"></i>
                             {{ $formatMinutes($filteredMinutes) }}
                         </span>
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.7rem] font-semibold tabular-nums text-muted">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[0.65rem] font-semibold tabular-nums text-muted">
                             <i data-lucide="list" class="size-3"></i>
                             {{ $sessionCount }} aktivitas
                         </span>
@@ -333,10 +333,10 @@
                                         </span>
                                         <p class="truncate text-xs font-semibold text-ink">{{ $group['label'] }}</p>
                                         @if ($group['date']->isToday())
-                                            <span class="shrink-0 rounded-full border border-brand-400/25 bg-brand-500/10 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-brand-200">{{ __('Hari Ini') }}</span>
+                                            <span class="shrink-0 rounded-full border border-brand-400/25 bg-brand-500/10 px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-brand-200">{{ __('Hari Ini') }}</span>
                                         @endif
                                     </div>
-                                    <p class="inline-flex items-center gap-1.5 text-[0.7rem] font-medium tabular-nums text-muted">
+                                    <p class="inline-flex items-center gap-1.5 text-[0.65rem] font-medium tabular-nums text-muted">
                                         {{ $group['sessions']->count() }} sesi
                                         <span aria-hidden="true" class="text-muted/40">·</span>
                                         {{ $formatMinutes($group['total_minutes']) }}
@@ -357,10 +357,10 @@
 
                                             <div class="min-w-0 flex-1">
                                                 <div class="flex flex-wrap items-center gap-1.5">
-                                                    <span class="inline-flex max-w-full items-center gap-1 rounded-full border border-brand-400/20 bg-brand-500/10 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-brand-200">
+                                                    <span class="inline-flex max-w-full items-center gap-1 rounded-full border border-brand-400/20 bg-brand-500/10 px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-brand-200">
                                                         <span class="truncate">{{ $subjectName }}</span>
                                                     </span>
-                                                    <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.7rem] font-medium tabular-nums text-muted">
+                                                    <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.62rem] font-medium tabular-nums text-muted">
                                                         <i data-lucide="timer" class="size-2.5"></i>
                                                         {{ $formatMinutes((int) $session->duration_minutes) }}
                                                     </span>
@@ -368,7 +368,7 @@
 
                                                 <p class="mt-1.5 break-words text-sm font-medium leading-snug {{ $session->notes ? 'text-ink' : 'text-muted' }}">{{ $title }}</p>
 
-                                                <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.7rem] text-muted">
+                                                <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.68rem] text-muted">
                                                     <span class="inline-flex items-center gap-1">
                                                         <i data-lucide="calendar" class="size-3 text-muted/60"></i>
                                                         {{ $session->started_at->locale(app()->getLocale())->translatedFormat('d M Y') }}
@@ -406,14 +406,14 @@
                 x-show="deleteTarget !== null"
                 x-cloak
                 x-transition.opacity
-                class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-night-950/80 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-night-950/80 p-4 backdrop-blur-sm"
             >
                 <div
                     x-on:click.outside="deleteTarget = null"
                     role="alertdialog"
                     aria-modal="true"
                     aria-label="{{ __('Konfirmasi hapus') }}"
-                    class="max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-sm overflow-y-auto overscroll-contain rounded-3xl border border-white/10 bg-night-800 p-5 shadow-panel sm:p-6"
+                    class="w-full max-w-sm rounded-3xl border border-white/10 bg-night-800 p-5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.9)] sm:p-6"
                 >
                     <span class="grid size-11 place-items-center rounded-xl border border-rose-400/20 bg-rose-400/10 text-rose-300">
                         <i data-lucide="trash-2" class="size-5"></i>
@@ -428,14 +428,14 @@
                         <button
                             type="button"
                             x-on:click="deleteTarget = null"
-                            class="min-h-11 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                            class="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                         >
                             {{ __('Batal') }}
                         </button>
                         <button
                             type="button"
                             x-on:click="runDelete()"
-                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/70"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/70"
                         >
                             <i data-lucide="trash-2" class="size-4"></i>
                             {{ __('Ya, Hapus') }}

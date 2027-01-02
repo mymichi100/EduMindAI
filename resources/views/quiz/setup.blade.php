@@ -4,9 +4,9 @@
 
 @php
     $preselectSubject = (int) request('subject');
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
     $label = 'mb-1.5 block text-xs font-medium text-muted';
-    $primary = 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 outline-none transition duration-300 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
+    $primary = 'inline-flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 outline-none transition duration-300 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900';
 @endphp
 
 @section('content')
@@ -76,7 +76,7 @@
             <input type="hidden" name="quiz_id" :value="quizId">
 
             <div class="space-y-5 lg:col-span-7">
-                <section class="rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6">
+                <section class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
                     <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Materi Latihan') }}</h2>
                     <p class="mt-0.5 text-xs text-muted">{{ __('Pilih kategori, materi, lalu tingkat kesulitan.') }}</p>
 
@@ -158,14 +158,14 @@
                                         <input type="radio" name="mode" value="untimed" x-model="mode" class="mt-0.5 size-4 accent-brand-500">
                                         <span class="min-w-0">
                                             <span class="block text-sm font-medium text-ink">{{ __('Tanpa batas waktu') }}</span>
-                                            <span class="block text-[0.7rem] text-muted">{{ __('Kerjakan dengan tenang.') }}</span>
+                                            <span class="block text-[0.68rem] text-muted">{{ __('Kerjakan dengan tenang.') }}</span>
                                         </span>
                                     </label>
                                     <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 transition has-[:checked]:border-brand-400/60 has-[:checked]:bg-brand-500/10">
                                         <input type="radio" name="mode" value="timed" x-model="mode" class="mt-0.5 size-4 accent-brand-500">
                                         <span class="min-w-0">
                                             <span class="block text-sm font-medium text-ink">{{ __('Dengan batas waktu') }}</span>
-                                            <span class="block text-[0.7rem] text-muted">{{ __('Waktu dihitung dari server.') }}</span>
+                                            <span class="block text-[0.68rem] text-muted">{{ __('Waktu dihitung dari server.') }}</span>
                                         </span>
                                     </label>
                                 </div>
@@ -186,7 +186,7 @@
             </div>
 
             <aside class="lg:sticky lg:top-24 lg:col-span-5">
-                <section class="rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6">
+                <section class="rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
                     <h2 class="text-base font-semibold tracking-tight text-ink">{{ __('Ringkasan Latihan') }}</h2>
 
                     <dl class="mt-4 space-y-2.5 border-t border-white/5 pt-4 text-sm">

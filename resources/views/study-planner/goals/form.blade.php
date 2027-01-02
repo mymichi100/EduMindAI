@@ -32,7 +32,7 @@
     <form
         method="POST"
         action="{{ $goal ? route('study-planner.goals.update', $goal) : route('study-planner.goals.store') }}"
-        class="mt-6 max-w-3xl rounded-3xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6"
+        class="mt-6 max-w-3xl rounded-3xl border border-white/10 bg-night-800/50 p-5 shadow-[0_25px_70px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6"
         x-data="{
             type: @js($typeDefault),
             period: @js($periodDefault),
@@ -87,7 +87,7 @@
                     name="type"
                     required
                     x-model="type"
-                    class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink sm:text-sm outline-none transition hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30"
+                    class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30"
                 >
                     @foreach ($typeOptions as $value => $label)
                         <option value="{{ $value }}" @selected($typeDefault === $value)>{{ $label }}</option>
@@ -108,7 +108,7 @@
                     required
                     x-model="period"
                     x-on:change="applyPeriod()"
-                    class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink sm:text-sm outline-none transition hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30"
+                    class="w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30"
                 >
                     @foreach ($periodOptions as $value => $label)
                         <option value="{{ $value }}" @selected($periodDefault === $value)>{{ $label }}</option>
@@ -169,13 +169,13 @@
         <div class="mt-6 flex flex-col-reverse gap-2.5 border-t border-white/5 pt-5 sm:flex-row sm:justify-end">
             <a
                 href="{{ route('study-planner', ['tab' => 'target']) }}"
-                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
             >
                 {{ __('Batal') }}
             </a>
             <button
                 type="submit"
-                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-panel transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_18px_40px_-18px_rgba(124,58,237,0.9)] transition hover:from-brand-400 hover:to-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70"
             >
                 <i data-lucide="save" class="size-4"></i>
                 {{ __('Simpan Target') }}

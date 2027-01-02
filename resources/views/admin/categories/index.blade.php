@@ -3,8 +3,8 @@
 @section('title', __('Kategori Materi'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
 @endphp
 
 @section('content')
@@ -35,7 +35,7 @@
             <div class="w-full max-w-full overflow-x-auto">
                 <table class="w-full min-w-[48rem] text-left text-sm">
                     <thead>
-                        <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                        <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                             <th class="px-4 py-3 font-semibold sm:px-5">{{ __('Kategori') }}</th>
                             <th class="px-3 py-3 font-semibold">{{ __('Slug') }}</th>
                             <th class="px-3 py-3 font-semibold">{{ __('Materi') }}</th>
@@ -55,14 +55,14 @@
                                 <td class="px-3 py-3.5 text-sm text-ink">{{ $category->study_materials_count + $category->learning_materials_count }}</td>
                                 <td class="px-3 py-3.5 text-sm text-muted">{{ $category->sort_order }}</td>
                                 <td class="px-3 py-3.5">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold {{ $category->is_active ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-rose-400/20 bg-rose-400/10 text-rose-300' }}">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold {{ $category->is_active ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-rose-400/20 bg-rose-400/10 text-rose-300' }}">
                                         <span class="size-1.5 rounded-full {{ $category->is_active ? 'bg-emerald-400' : 'bg-rose-400' }}"></span>
                                         {{ $category->is_active ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-3.5 sm:px-5">
                                     <div class="flex items-center justify-end gap-1.5">
-                                        <a href="{{ route('admin.categories.edit', $category) }}" title="{{ __('Edit kategori') }}" class="grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                                        <a href="{{ route('admin.categories.edit', $category) }}" title="{{ __('Edit kategori') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                                             <i data-lucide="pencil" class="size-3.5"></i>
                                             <span class="sr-only">Edit {{ $category->name }}</span>
                                         </a>
@@ -73,7 +73,7 @@
                                             :description="'Kategori '.$category->name.' akan dihapus permanen. Materi yang masih memakai kategori ini akan mencegah penghapusan.'"
                                             label="{{ __('Hapus') }}"
                                             icon-only
-                                            button-class="grid size-11 place-items-center rounded-lg lg:size-8 border border-rose-400/20 bg-rose-400/5 text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
+                                            button-class="grid size-8 place-items-center rounded-lg border border-rose-400/20 bg-rose-400/5 text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
                                         />
                                     </div>
                                 </td>

@@ -3,9 +3,9 @@
 @section('title', 'Knowledge Base AI')
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
 @endphp
 
 @section('content')
@@ -27,12 +27,12 @@
             ['Kategori', $stats['categories'], 'layers', 'text-amber-200'],
             ['Pencarian 30 hari', $stats['searches_30'], 'search', 'text-sky-200'],
         ] as [$label, $value, $icon, $tone])
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/80 px-4 py-3.5">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                     <i data-lucide="{{ $icon }}" class="size-4"></i>
                 </span>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
                     <p class="text-lg font-semibold text-ink">{{ number_format($value, 0, ',', '.') }}</p>
                 </div>
             </div>
@@ -91,7 +91,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[52rem] text-left text-sm">
                     <thead>
-                        <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                        <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                             <th class="px-4 py-3 font-semibold sm:px-5">Pengetahuan</th>
                             <th class="px-3 py-3 font-semibold">Kategori</th>
                             <th class="px-3 py-3 font-semibold">Status</th>
@@ -108,7 +108,7 @@
                                 </td>
                                 <td class="px-3 py-3.5 text-xs text-muted">{{ $entry->category?->name ?? 'Umum' }}</td>
                                 <td class="px-3 py-3.5">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold {{ $entry->is_active ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-white/5 text-muted' }}">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold {{ $entry->is_active ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-white/5 text-muted' }}">
                                         <span class="size-1.5 rounded-full {{ $entry->is_active ? 'bg-emerald-400' : 'bg-slate-400' }}"></span>
                                         {{ $entry->is_active ? 'Aktif' : 'Nonaktif' }}
                                     </span>
@@ -116,13 +116,13 @@
                                 <td class="px-3 py-3.5 text-xs text-muted">{{ $entry->updated_at?->isoFormat('D MMM YYYY HH:mm') }}</td>
                                 <td class="px-4 py-3.5 text-right sm:px-5">
                                     <div class="inline-flex items-center gap-1">
-                                        <a href="{{ route('admin.ai-assistant.knowledge.edit', $entry) }}" class="grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-brand-400/40 hover:text-brand-200" aria-label="Edit {{ $entry->title }}">
+                                        <a href="{{ route('admin.ai-assistant.knowledge.edit', $entry) }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-brand-400/40 hover:text-brand-200" aria-label="Edit {{ $entry->title }}">
                                             <i data-lucide="pencil" class="size-3.5"></i>
                                         </a>
                                         <form method="POST" action="{{ route('admin.ai-assistant.knowledge.destroy', $entry) }}" onsubmit="return confirm('Hapus pengetahuan ini? Tindakan tidak bisa dibatalkan.')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-rose-400/40 hover:text-rose-300" aria-label="Hapus {{ $entry->title }}">
+                                            <button type="submit" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-rose-400/40 hover:text-rose-300" aria-label="Hapus {{ $entry->title }}">
                                                 <i data-lucide="trash-2" class="size-3.5"></i>
                                             </button>
                                         </form>

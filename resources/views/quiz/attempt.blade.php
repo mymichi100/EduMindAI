@@ -3,7 +3,7 @@
 @section('title', __('Kerjakan Latihan'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
     $total = $attempt->answers->count();
 @endphp
 
@@ -81,7 +81,7 @@
         <header class="{{ $card }} p-5 sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted/60">
+                    <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted/60">
                         {{ $attempt->quiz->subject?->name }} &middot; {{ $attempt->quiz->topic?->name }}
                     </p>
                     <h1 class="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">
@@ -97,7 +97,7 @@
                     <div class="flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5" x-bind:class="remaining !== null && remaining <= 60 ? 'border-rose-400/30 bg-rose-400/10 text-rose-200' : 'border-white/10 bg-white/5 text-ink'">
                         <i data-lucide="timer" class="size-4.5"></i>
                         <div class="leading-tight">
-                            <p class="text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted/70">{{ __('Sisa waktu') }}</p>
+                            <p class="text-[0.6rem] font-medium uppercase tracking-[0.12em] text-muted/70">{{ __('Sisa waktu') }}</p>
                             <p class="text-lg font-semibold tabular-nums" x-text="remaining === null ? '--:--' : formatTime(remaining)">--:--</p>
                         </div>
                     </div>
@@ -110,7 +110,7 @@
                     <span x-text="progress + '%'">0%</span>
                 </div>
                 <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
-                    <div class="h-full rounded-full bg-brand-500 transition-all duration-300" x-bind:style="'width: ' + progress + '%'"></div>
+                    <div class="h-full rounded-full bg-linear-to-r from-brand-400 to-brand-600 transition-all duration-300" x-bind:style="'width: ' + progress + '%'"></div>
                 </div>
             </div>
         </header>
@@ -126,12 +126,12 @@
                         aria-labelledby="question-{{ $answer->question_id }}"
                     >
                         <div class="flex items-start justify-between gap-3">
-                            <p class="text-xs font-semibold uppercase tracking-[0.08em] text-brand-200">Soal {{ $index + 1 }}</p>
+                            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-brand-200">Soal {{ $index + 1 }}</p>
                             <button
                                 type="button"
                                 x-on:click="toggleMark({{ $index }})"
                                 x-bind:class="isMarked({{ $index }}) ? 'border-amber-300/40 bg-amber-400/10 text-amber-200' : 'border-white/10 bg-white/5 text-muted hover:text-ink'"
-                                class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[0.7rem] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                                class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[0.65rem] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                             >
                                 <i data-lucide="bookmark" class="size-3.5"></i>
                                 <span x-text="isMarked({{ $index }}) ? __t('Ditandai') : __t('Tandai')">{{ __('Tandai') }}</span>
@@ -173,7 +173,7 @@
                         type="button"
                         x-on:click="goTo(current - 1)"
                         x-bind:disabled="current === 0"
-                        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-not-allowed disabled:opacity-40"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <i data-lucide="chevron-left" class="size-4"></i>
                         {{ __('Sebelumnya') }}
@@ -184,7 +184,7 @@
                             type="button"
                             x-on:click="goTo(current + 1)"
                             x-bind:disabled="isLast"
-                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-not-allowed disabled:opacity-40"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted outline-none transition hover:border-white/20 hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             {{ __('Selanjutnya') }}
                             <i data-lucide="chevron-right" class="size-4"></i>
@@ -193,7 +193,7 @@
                         <button
                             type="button"
                             x-on:click="confirmSubmit()"
-                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/10 outline-none transition focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-emerald-500 to-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/30 ring-1 ring-white/10 outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-900"
                         >
                             <i data-lucide="check-check" class="size-4"></i>
                             {{ __('Kumpulkan Jawaban') }}
@@ -217,7 +217,7 @@
                                     isAnswered({{ $i }}) ? 'border-brand-400/40 bg-brand-500/20 text-brand-100' : 'border-white/10 bg-white/[0.03] text-muted',
                                     isMarked({{ $i }}) ? 'border-amber-300/50! text-amber-200!' : '',
                                 ]"
-                                class="relative grid h-11 place-items-center rounded-lg border text-xs font-semibold transition hover:border-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
+                                class="relative grid h-9 place-items-center rounded-lg border text-xs font-semibold transition hover:border-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60"
                             >
                                 {{ $i + 1 }}
                                 <span x-show="isMarked({{ $i }})" class="absolute right-1 top-1 size-1.5 rounded-full bg-amber-300" aria-hidden="true"></span>
@@ -244,7 +244,7 @@
                     <button
                         type="button"
                         x-on:click="confirmSubmit()"
-                        class="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2.5 text-sm font-semibold text-emerald-200 outline-none transition hover:bg-emerald-400/15 focus-visible:ring-2 focus-visible:ring-emerald-300/70"
+                        class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2.5 text-sm font-semibold text-emerald-200 outline-none transition hover:bg-emerald-400/15 focus-visible:ring-2 focus-visible:ring-emerald-300/70"
                     >
                         <i data-lucide="check-check" class="size-4"></i>
                         {{ __('Kumpulkan Jawaban') }}

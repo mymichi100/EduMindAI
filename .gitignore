@@ -3,7 +3,6 @@
 .env
 .env.backup
 .env.production
-.env.local
 .phpactor.json
 .phpunit.result.cache
 /.codex
@@ -43,5 +42,3 @@ Thumbs.db
 
 # Abaikan seluruh file Markdown
 *.md
-# Hasil build ZIP deployment lokal (berisi .env, jangan di-commit)
-/dist

@@ -3,9 +3,9 @@
 @section('title', __('Manajemen Pengguna'))
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 shadow-panel';
-    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/40 sm:text-sm hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl';
+    $input = 'w-full rounded-xl border border-white/10 bg-night-900/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/40 hover:border-white/20 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-500/30';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
     $initial = fn ($name) => mb_strtoupper(mb_substr((string) $name, 0, 1));
 @endphp
 
@@ -28,12 +28,12 @@
             ['Admin', $stats['admins'], 'shield-check', 'text-amber-200'],
             ['Nonaktif', $stats['inactive'], 'user-x', 'text-rose-300'],
         ] as [$label, $value, $icon, $tone])
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/80 px-4 py-3.5">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                     <i data-lucide="{{ $icon }}" class="size-4"></i>
                 </span>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
                     <p class="text-lg font-semibold text-ink">{{ number_format($value, 0, ',', '.') }}</p>
                 </div>
             </div>
@@ -93,7 +93,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[56rem] text-left text-sm">
                     <thead>
-                        <tr class="border-b border-white/5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
+                        <tr class="border-b border-white/5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/60">
                             <th class="px-4 py-3 font-semibold sm:px-5">{{ __('Pengguna') }}</th>
                             <th class="px-3 py-3 font-semibold">{{ __('Role') }}</th>
                             <th class="px-3 py-3 font-semibold">{{ __('Status') }}</th>
@@ -107,7 +107,7 @@
                             <tr class="transition hover:bg-white/[0.03]">
                                 <td class="px-4 py-3.5 sm:px-5">
                                     <div class="flex items-center gap-3">
-                                        <span class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-600 text-sm font-semibold text-white ring-1 ring-white/20">
+                                        <span class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-linear-to-br from-brand-400 via-brand-500 to-brand-700 text-sm font-semibold text-white ring-1 ring-white/20">
                                             {{ $initial($user->name) }}
                                             @if ($user->avatar_path)
                                                 <img src="{{ $user->avatarUrl() }}" alt="" class="size-full object-cover" loading="lazy" decoding="async" onerror="this.remove()">
@@ -120,12 +120,12 @@
                                     </div>
                                 </td>
                                 <td class="px-3 py-3.5">
-                                    <span class="inline-flex rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] {{ $user->isAdmin() ? 'border-brand-400/25 bg-brand-500/10 text-brand-200' : 'border-white/10 bg-white/5 text-muted' }}">
+                                    <span class="inline-flex rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] {{ $user->isAdmin() ? 'border-brand-400/25 bg-brand-500/10 text-brand-200' : 'border-white/10 bg-white/5 text-muted' }}">
                                         {{ $user->roleLabel() }}
                                     </span>
                                 </td>
                                 <td class="px-3 py-3.5">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold {{ $user->isActive() ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-rose-400/20 bg-rose-400/10 text-rose-300' }}">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold {{ $user->isActive() ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-rose-400/20 bg-rose-400/10 text-rose-300' }}">
                                         <span class="size-1.5 rounded-full {{ $user->isActive() ? 'bg-emerald-400' : 'bg-rose-400' }}"></span>
                                         {{ $user->isActive() ? 'Aktif' : 'Nonaktif' }}
                                     </span>
@@ -136,11 +136,11 @@
                                 </td>
                                 <td class="px-4 py-3.5 sm:px-5">
                                     <div class="flex flex-wrap items-center justify-end gap-1.5">
-                                        <a href="{{ route('admin.users.show', $user) }}" title="{{ __('Lihat detail') }}" class="grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                                        <a href="{{ route('admin.users.show', $user) }}" title="{{ __('Lihat detail') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                                             <i data-lucide="eye" class="size-3.5"></i>
                                             <span class="sr-only">Lihat detail {{ $user->name }}</span>
                                         </a>
-                                        <a href="{{ route('admin.users.edit', $user) }}" title="{{ __('Edit pengguna') }}" class="grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
+                                        <a href="{{ route('admin.users.edit', $user) }}" title="{{ __('Edit pengguna') }}" class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted transition hover:border-white/20 hover:text-ink">
                                             <i data-lucide="pencil" class="size-3.5"></i>
                                             <span class="sr-only">Edit {{ $user->name }}</span>
                                         </a>
@@ -154,7 +154,7 @@
                                                 :description="$user->isActive() ? 'Akun '.$user->email.' tidak akan bisa login dan seluruh sesinya diakhiri.' : 'Akun '.$user->email.' akan dapat login kembali ke EduMindAI.'"
                                                 :label="$user->isActive() ? 'Nonaktifkan' : 'Aktifkan'"
                                                 icon-only
-                                                button-class="grid size-11 place-items-center rounded-lg lg:size-8 border border-white/10 bg-white/5 transition hover:border-white/20 {{ $user->isActive() ? 'text-amber-300' : 'text-emerald-300' }}"
+                                                button-class="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/5 transition hover:border-white/20 {{ $user->isActive() ? 'text-amber-300' : 'text-emerald-300' }}"
                                             />
 
                                             <x-admin.confirm-modal
@@ -163,10 +163,10 @@
                                                 :description="'Akun '.$user->email.' akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.'"
                                                 label="{{ __('Hapus') }}"
                                                 icon-only
-                                                button-class="grid size-11 place-items-center rounded-lg lg:size-8 border border-rose-400/20 bg-rose-400/5 text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
+                                                button-class="grid size-8 place-items-center rounded-lg border border-rose-400/20 bg-rose-400/5 text-rose-300 transition hover:border-rose-400/40 hover:bg-rose-400/10"
                                             />
                                         @else
-                                            <span class="inline-flex items-center rounded-full border border-brand-400/20 bg-brand-500/10 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-brand-200">{{ __('Akunmu') }}</span>
+                                            <span class="inline-flex items-center rounded-full border border-brand-400/20 bg-brand-500/10 px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-brand-200">{{ __('Akunmu') }}</span>
                                         @endif
                                     </div>
                                 </td>

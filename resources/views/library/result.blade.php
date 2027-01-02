@@ -3,9 +3,9 @@
 @section('title', 'Hasil Latihan: '.$chapter->title)
 
 @php
-    $card = 'rounded-2xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-6';
-    $primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white  ring-1 ring-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
-    $secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
+    $card = 'rounded-2xl border border-white/10 bg-night-800/50 p-5 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-brand-500 via-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-700/30 ring-1 ring-white/10 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
+    $secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-muted transition hover:border-white/20 hover:text-ink';
     $scoreTone = $attempt->score >= 75 ? 'emerald' : ($attempt->score >= 60 ? 'amber' : 'rose');
     $durationMinutes = intdiv((int) $attempt->duration_seconds, 60);
     $durationSeconds = (int) $attempt->duration_seconds % 60;
@@ -20,10 +20,13 @@
         <span class="text-brand-200">Hasil latihan</span>
     </nav>
 
-    <header class="relative mt-3 overflow-hidden rounded-3xl border border-white/10 bg-night-800/80 p-5 shadow-panel sm:p-7">
+    <header class="relative mt-3 overflow-hidden rounded-3xl border border-white/10 bg-night-800/60 p-5 shadow-[0_25px_70px_-25px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-7">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <div class="absolute -right-20 -top-24 size-64 rounded-full bg-brand-500/15 blur-[90px]"></div>
+        </div>
         <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0">
-                <p class="text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-brand-200/80">{{ $subject->name }} · Hasil latihan</p>
+                <p class="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-brand-200/80">{{ $subject->name }} · Hasil latihan</p>
                 <h1 class="mt-1 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">{{ $chapter->title }}</h1>
                 <p class="mt-2 max-w-2xl text-sm leading-relaxed text-brand-100/75">{{ $motivation }}</p>
                 <p class="mt-2 text-xs text-muted">
@@ -37,7 +40,7 @@
                 <div class="grid size-28 place-items-center rounded-full border-4 {{ $scoreTone === 'emerald' ? 'border-emerald-400/40 bg-emerald-400/10' : ($scoreTone === 'amber' ? 'border-amber-400/40 bg-amber-400/10' : 'border-rose-400/40 bg-rose-400/10') }}">
                     <div class="text-center">
                         <p class="text-3xl font-semibold text-ink">{{ $attempt->score }}</p>
-                        <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted">Nilai</p>
+                        <p class="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted">Nilai</p>
                     </div>
                 </div>
             </div>
@@ -51,12 +54,12 @@
             ['Belum tepat', max(0, $attempt->question_count - $attempt->correct_count), 'circle-x', 'text-rose-200'],
             ['Nilai akhir', $attempt->score, 'award', 'text-amber-200'],
         ] as [$label, $value, $icon, $tone])
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/80 px-4 py-3.5">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-night-800/50 px-4 py-3.5 backdrop-blur-xl">
                 <span class="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 {{ $tone }}">
                     <i data-lucide="{{ $icon }}" class="size-4"></i>
                 </span>
                 <div>
-                    <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
+                    <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">{{ $label }}</p>
                     <p class="text-lg font-semibold text-ink">{{ $value }}</p>
                 </div>
             </div>
@@ -111,11 +114,11 @@
                     <div class="flex items-start gap-3">
                         <span class="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-xs font-semibold text-ink">{{ $index + 1 }}</span>
                         <div>
-                            <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted">{{ $detail['type_label'] ?? '' }}</span>
+                            <span class="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-muted">{{ $detail['type_label'] ?? '' }}</span>
                             <h3 id="pembahasan-soal-{{ $index }}" class="mt-2 whitespace-pre-line text-sm font-medium leading-relaxed text-ink">{{ $detail['question'] }}</h3>
                         </div>
                     </div>
-                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.1em] {{ $isCorrect ? ($isOpen ? 'border-sky-400/25 bg-sky-400/10 text-sky-200' : 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200') : 'border-rose-400/25 bg-rose-400/10 text-rose-200' }}">
+                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] {{ $isCorrect ? ($isOpen ? 'border-sky-400/25 bg-sky-400/10 text-sky-200' : 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200') : 'border-rose-400/25 bg-rose-400/10 text-rose-200' }}">
                         <i data-lucide="{{ $isCorrect ? ($isOpen ? 'pencil-line' : 'check') : 'x' }}" class="size-3"></i>
                         {{ $isCorrect ? ($isOpen ? 'Terjawab' : 'Benar') : 'Belum tepat' }}
                     </span>
@@ -132,9 +135,9 @@
                                 <span class="font-semibold">{{ chr(65 + $optionIndex) }}.</span>
                                 <span class="flex-1">{{ $option }}</span>
                                 @if ($isKey)
-                                    <span class="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-emerald-200">Kunci</span>
+                                    <span class="text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-emerald-200">Kunci</span>
                                 @elseif ($isChosen)
-                                    <span class="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-rose-200">Pilihanmu</span>
+                                    <span class="text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-rose-200">Pilihanmu</span>
                                 @endif
                             </li>
                         @endforeach
@@ -144,12 +147,12 @@
                     @endif
                 @else
                     <div class="mt-3 rounded-xl border border-white/5 bg-night-900/40 p-3.5">
-                        <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted/70">Jawabanmu</p>
+                        <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted/70">Jawabanmu</p>
                         <p class="mt-1 whitespace-pre-line text-sm leading-relaxed {{ $given === '' ? 'text-rose-200' : 'text-ink' }}">{{ $given === '' ? 'Tidak dijawab.' : $given }}</p>
                     </div>
                     @if (($detail['correct_answer'] ?? '') !== '')
                         <div class="mt-3 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.05] p-3.5">
-                            <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-emerald-200/80">{{ $isOpen ? 'Contoh jawaban' : 'Jawaban benar' }}</p>
+                            <p class="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-emerald-200/80">{{ $isOpen ? 'Contoh jawaban' : 'Jawaban benar' }}</p>
                             <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-emerald-50/85">{{ $detail['correct_answer'] }}</p>
                         </div>
                     @endif
@@ -157,7 +160,7 @@
 
                 @if (! empty($detail['explanation']))
                     <div class="mt-3 rounded-xl border border-brand-400/15 bg-brand-500/[0.06] p-3.5">
-                        <p class="flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-brand-200/80">
+                        <p class="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-brand-200/80">
                             <i data-lucide="lightbulb" class="size-3.5"></i>
                             Pembahasan
                         </p>
